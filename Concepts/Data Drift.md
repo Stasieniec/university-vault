@@ -1,6 +1,6 @@
 ---
 type: concept
-aliases: [data drift, drift, distribution shift, data distribution shift, feature drift, concept drift, covariate shift, PSI, population stability index]
+aliases: [data drift, distribution shift, data distribution shift, feature drift, concept drift, covariate shift, PSI, population stability index]
 course: [EPRM]
 tags: [mlops, monitoring, production]
 status: draft

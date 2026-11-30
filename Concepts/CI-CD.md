@@ -1,6 +1,6 @@
 ---
 type: concept
-aliases: ["CI/CD", CI, CD, continuous integration, continuous deployment, continuous delivery, CI pipeline, CD pipeline, GitHub Actions]
+aliases: ["CI/CD", continuous integration, continuous deployment, continuous delivery, CI pipeline, CD pipeline, GitHub Actions]
 course: [EPRM]
 tags: [software-engineering, process, mlops, deployment]
 status: draft

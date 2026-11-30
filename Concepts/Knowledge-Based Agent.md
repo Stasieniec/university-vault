@@ -40,7 +40,7 @@ where:
 - **Model checking** enumerates all models and checks $\alpha$ in each one where $KB$ holds (exponential in the number of propositions).
 - **Theorem proving** searches for a proof from $KB$ to $\alpha$; it can be more efficient because a proof can ignore irrelevant propositions.
 
-**Planning by inference:** build a sentence with the initial state, the possible actions and the goal; give it and the KB to a solver; distil the plan from the resulting model.
+**Planning by inference:** build a sentence with the initial state, the possible actions and the goal; give it and the KB to a solver; distil the plan from the resulting model. (From outside the lecture: actions are written as propositions with time steps, and the actions true in the solver's model, in time order, are the plan.)
 
 ## Key Properties / Variants
 
@@ -48,7 +48,7 @@ where:
 - **Frame problem:** axioms describe what actions change; what remains unchanged is not represented.
 - **Qualification problem:** rules about actions have exceptions, and specifying all of them is not feasible.
 - **Belief state:** the agent tracks the set of all possible current states of the world (see [[Belief State]] for the probabilistic version).
-- **Grounding:** nothing guarantees that the KB's sentences are true in the real world; the link runs through sensors or learning.
+- **Grounding:** Onnes's open question, how do we know that what is in the KB is true in the real world? She points at the agent's sensors and at learning rules as candidate links.
 - **Under uncertainty** ([[Partial Observability|partial observability]], nondeterministic actions), the KB becomes a probability distribution queried with Bayes' rule, and the agent chooses by maximum expected utility (decision theory = probability theory + utility theory).
 - **Strengths:** strong reasoning, interpretable. **Weakness:** fragile in new settings. Subsymbolic agents, which learn implicit knowledge from data and map percepts to actions with learned functions, have the opposite profile.
 

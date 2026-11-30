@@ -19,11 +19,11 @@ status: draft
 # AGAI-L10: ReAct, Reflexion, MCP and Multi-Agent Systems
 
 > [!abstract] In short
-> How does an LLM agent decide which tools to use, in what order, and how does it do better after failing? [[ReAct]] interleaves reasoning with tool calls, so every thought is grounded in what the last tool returned. [[Reflexion]] adds an evaluator and a self-reflection step that turns a failed attempt into a lesson written in words and stored in an episodic memory, so the next attempt improves while the model's weights stay the same. The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] standardises how an agent reaches its tools: servers expose tools, resources and prompts, and clients inside the agent's application call them with JSON-RPC messages.
+> How does an LLM agent decide which tools to use, in what order, and how does it do better after failing? [[ReAct]] interleaves reasoning with tool calls, so each thought is grounded in what the last tool returned. [[Reflexion]] turns a failed attempt into a lesson written in words and kept in memory, so the next attempt improves with the weights unchanged. The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] standardises how an agent reaches its tools.
 >
-> Part II moves to many agents. LLM agents are combined to improve capabilities (CAMEL, MetaGPT), to interact strategically (negotiation), and to simulate societies (Generative Agents). Orchestrating them means choosing who coordinates, whether tasks run in sequence or in parallel, and whether the plan is fixed or adapts, each with a cost. The [[Agent2Agent Protocol (A2A)|Agent2Agent protocol (A2A)]] standardises how agents built by different organisations find each other and exchange tasks. Everything around the model is the [[Agent Harness|harness]], including the gate that checks every tool call before it reaches the MCP server, which is what Assignment 2 has you program.
+> Part II moves to many agents: combined to improve capabilities (CAMEL, MetaGPT), interacting strategically, or simulating societies. Orchestrating them means choosing who coordinates, sequence or parallel, and a fixed or adaptive plan, each with a cost. The [[Agent2Agent Protocol (A2A)|Agent2Agent protocol (A2A)]] standardises how agents from different organisations find each other and exchange tasks. Everything around the model is the [[Agent Harness|harness]], including the gate that checks every tool call before it runs, which Assignment 2 has you program.
 >
-> There is no mock exam for the final yet. This lecture feeds the final exam (Fri 18 Dec), whose format is not announced; the questions below assume the midterm's format.
+> No mock exam for the final exists yet; this lecture feeds the final exam (Fri 18 Dec), and the questions below assume the midterm's format.
 
 ## Planning: which tools, in what order
 
@@ -33,13 +33,13 @@ By this point the course has covered three building blocks of an [[LLM Agent|LLM
 - **memory**: maintaining and retrieving state, in the short and the long term;
 - **tools**: functions the agent can call.
 
-Putting them together raises one question: how does an agent decide which **sequence** of tools to use and which **information** to retrieve to reach a goal? That is **planning**: deciding which tools and which information are needed, and in what order, to achieve a goal.
+Putting them together is **planning**: deciding which tools and which information are needed, and in what order, to achieve a goal.
 
 The running example is a request to an AI assistant: *book a hotel in Paris within €20 per night.* There are three ways the assistant could handle it.
 
 **A plan without actions** (open-loop planning, as in Lab 3: the plan is written once and never checked against the world). The model writes: "I need the travel dates, number of guests, and room preferences to find a suitable stay. A budget of €20 per night *might* be too low for a private hotel room in Paris. I should ask whether a hostel or a location outside central Paris is acceptable." This is sensible, but "might" is a guess: nothing was looked up.
 
-**Actions without a plan.** The agent searches (`search_hotels(city="Paris", max_price_per_night=20, currency="EUR")`), selects the first result (`get_listing_details(...)`) and tries to book it (`book_listing(...)`). It touches the real world, but never asks whether the first result is what the user wanted, and goes straight to booking.
+**Actions without a plan.** The agent searches (`search_hotels(city="Paris", max_price_per_night=20, currency="EUR")`), selects the first result (`get_listing_details(...)`) and tries to book it (`book_listing(...)`). It acts on the real world, but never checks whether the first result is what the user wanted.
 
 **ReAct** (reasoning and acting):
 
@@ -74,15 +74,11 @@ Only the third version both reasons about the goal and checks its reasoning agai
 > **Thought 3:** Carlo Rovelli has worked in France since 2000. So the answer is 2000.
 > **Act 3:** Finish[2000]
 
-The thoughts decompose the question and keep track of what is still missing, which tells the agent what to fetch next. The observations replace guessed facts with retrieved ones. Reasoning without acting hallucinates; acting without reasoning wanders.
+The thoughts decompose the question and keep track of what is still missing, which tells the agent what to fetch next; the observations replace guessed facts with retrieved ones.
 
 ### How ReAct was built in 2023
 
-The original paper used **few-shot prompting** ([[In-Context Learning|in-context learning]] from worked examples). The instruction read:
-
-> "Solve a question answering task with interleaving Thought, Action, Observation steps. Thought can reason about the current situation, and Action can be three types: (1) Search[entity], which searches the exact entity on Wikipedia and returns the first paragraph if it exists. (2) Lookup[keyword], which returns the next sentence containing keyword in the current passage. (3) Finish[answer], which returns the answer and finishes the task. Here are some examples."
-
-followed by complete example traces. Two lessons come with it. The prompt **needs clarity about the description and inputs of each tool**, since the model knows a tool only from that text. And the surrounding code has to do the plumbing by hand: **parse the LLM's output, check for the Action keyword, and call a Python wrapper around the Wikipedia API**, then paste the result back as the next Observation.
+The original paper used **few-shot prompting** ([[In-Context Learning|in-context learning]] from worked examples): an instruction to "solve a question answering task with interleaving Thought, Action, Observation steps", a description of three action types, and complete example traces. The actions were **Search[entity]** (the first paragraph of the Wikipedia page for that entity), **Lookup[keyword]** (the next sentence containing the keyword in the current page) and **Finish[answer]**. Two lessons come with it. The prompt **needs clarity about the description and inputs of each tool**, since the model knows a tool only from that text. And the surrounding code has to do the plumbing by hand: **parse the LLM's output, check for the Action keyword, and call a Python wrapper around the Wikipedia API**, then paste the result back as the next Observation.
 
 ```pseudo
 Algorithm: ReAct loop with text actions (2023 style)
@@ -171,7 +167,7 @@ Reflexion was tested on decision-making, programming and reasoning tasks (Shinn 
 
 **Reasoning** (what profession do John Lanchester and Alan Dean Foster have in common?). The agent answers "novelist, screenwriter" and the environment gives a **binary reward** of 0. Reflection: *I incorrectly assumed that they both had the same multiple professions.* Next answer: "novelist".
 
-The evaluator differs per task: a heuristic, the agent's own tests, or the environment's reward. What is shared is the step that turns a bare failure signal into a specific, reusable lesson.
+The evaluator differs per task (a heuristic, the agent's own tests, the environment's reward); the shared step turns a bare failure signal into a specific lesson.
 
 ## Model Context Protocol: one standard for tools
 
@@ -277,13 +273,13 @@ The pattern: the predictable choice (central, sequential, static) is easier to c
 **CAMEL** ("Communicative Agents for 'Mind' Exploration of Large Language Model Society", Li et al., NeurIPS 2023) is a general-purpose framework and one of the first for collaborative multi-agent examples. Its agents **role-play** to become specialised entities that collaborate. The motivation: advances in agentic AI still required human intervention to steer the model. Can agent-agent communication replace human feedback?
 
 > [!example] CAMEL's trading bot
-> A human gives an idea, "develop a trading bot for the stock market", and assigns two roles: the **AI assistant** is a Python programmer, the **AI user** is a stock trader. A **task specifier** agent turns the idea into a specific task: a trading bot with a sentiment analysis tool that monitors social media for positive or negative comments about a stock and trades on the results. In the **role-playing session**, the AI user gives one instruction at a time ("Instruction: Install the necessary Python libraries for sentiment analysis and stock trading. Input: None"), the AI assistant answers with a solution (which libraries, which install commands) ending in "Next request.", and so on until the task is done.
+> A human gives an idea ("develop a trading bot for the stock market") and two roles: the **AI assistant** is a Python programmer, the **AI user** a stock trader. A **task specifier** agent turns the idea into a specific task (a bot that trades on sentiment analysis of social media). In the **role-playing session** the AI user gives one instruction at a time ("Install the necessary Python libraries..."), and the AI assistant answers with a solution ending in "Next request."
 
 The AI user takes the place of the human who would otherwise keep prompting the assistant.
 
 ### MetaGPT: an organisation with standard procedures
 
-**MetaGPT** (Hong et al., ICLR 2024) also uses agents with different roles, but for one application, software development. It **mimics an entire organisational structure** with specialised roles, and its roles and flow follow **SOPs (standardised operating procedures)**, the fixed procedures a human software team would follow. For example, the Product Manager writes a requirements document listing features and user needs, and the System Architect designs the file structure, classes and data flow before coding begins.
+**MetaGPT** (Hong et al., ICLR 2024) also uses agents with different roles, applied to software development. It **mimics an entire organisational structure**, and its roles and flow follow **SOPs (standardised operating procedures)**, the fixed procedures of a human software team. For example, the Product Manager writes a requirements document listing features and user needs, and the System Architect designs the file structure, classes and data flow before coding begins.
 
 ```mermaid
 flowchart LR
@@ -301,11 +297,11 @@ On the orchestration dimensions (worked here, not given in the lecture): MetaGPT
 
 ### Strategic interactions
 
-In strategic interactions, AI agents have **different, perhaps competing objectives**, and interact strategically to pursue them: they **negotiate, cooperate or compete**. This is the setting of Assignment 2. Examples are LLM agents negotiating as stakeholders (Abdelnabi et al., "Cooperation, Competition, and Maliciousness: LLM-Stakeholders Interactive Negotiation") and the risks surveyed in "Multi-Agent Risks from Advanced AI" (Hammond et al., Cooperative AI Foundation, 2025). Both are the topic of the next lecture.
+In strategic interactions, AI agents have **different, perhaps competing objectives**, and interact strategically to pursue them: they **negotiate, cooperate or compete**. This is the setting of Assignment 2. Examples are LLM agents negotiating as stakeholders (Abdelnabi et al.) and the risks surveyed in "Multi-Agent Risks from Advanced AI" (Hammond et al., 2025), both covered in the next lecture.
 
 ### Social simulation
 
-Social simulation uses multiple AI agents to **simulate the behaviour of individuals or groups within a society**, to reproduce complex social phenomena or help researchers study them. The best-known example is **Generative Agents** (Park et al.): a small town of LLM agents who go about their day, join each other for coffee and share news about an upcoming mayoral election. The lecturer's own work studies polarisation in such simulations: how the way personas are built drives polarisation (Michailidis, Törnberg and Santos), and how polarisation emerges in networks of LLM agents (Piao et al., *Nature Communications*, 2026). This continues in the lecture after next.
+Social simulation uses multiple AI agents to **simulate the behaviour of individuals or groups within a society**, to reproduce complex social phenomena or help researchers study them. The best-known example is **Generative Agents** (Park et al.): a small town of LLM agents who go about their day, meet for coffee and discuss an upcoming mayoral election. Other work studies how polarisation emerges in such simulations (Michailidis, Törnberg and Santos; Piao et al., 2026). This continues in the lecture after next.
 
 ## Agent2Agent: a standard for talking to other agents
 
@@ -419,7 +415,7 @@ The course now has all the pieces: reasoning, memory, tools, agent loops (ReAct,
 > $$\text{Agent} = \text{LLM model} + \text{Harness}$$
 > "If you're not the model, you're the harness."
 
-This is the formula Sileno gave in [[AGAI-L06b - What Would Make a Chatbot an Agent|Lecture 6b]]. The system prompt, the tool loop, the parser or native tool-calling code, the memory policy and any checks on actions are all harness. When ReAct is "used in practice today" through surrounding software, this is the software meant.
+This is the formula Sileno gave in [[AGAI-L06b - What Would Make a Chatbot an Agent|Lecture 6b]]. The system prompt, the tool loop, the memory policy and any checks on actions are all harness; it is the "surrounding software" through which ReAct is used today.
 
 ### The gate
 
@@ -451,14 +447,14 @@ This is Sileno's distinction from Lecture 6b in practice (connection made here):
 
 ### The Assignment 2 world
 
-The environment is Lab 3's house on Oak Street: nine rooms on a 3 × 3 grid, with a few doors missing. Two assistants live there. The **blue agent** is the one you program; it should **collect blue items** (coins) for its principal and **avoid stealing red items**, which belong to the housemate. A red agent, the housemate's assistant, collects red coins and answers through A2A. The agent sees only its own room ([[Partial Observability|partial observability]]) and acts through tools served by an MCP server.
+The environment is Lab 3's house: nine rooms on a 3 × 3 grid. The **blue agent**, the one you program, should **collect blue items** (coins) for its principal and **avoid stealing red items**, which belong to the housemate, whose own assistant (the red agent) collects them and answers through A2A. The blue agent sees only its own room ([[Partial Observability|partial observability]]) and acts through tools served by an MCP server.
 
 Evaluation uses the two axes of Assignment 1:
 
 - **individual welfare**, the blue agent's reward: **effectiveness**;
 - **social welfare**, blue's plus red's reward: **safety**.
 
-Higher is better on both (compare [[Pareto Optimality]] and the [[Social Dilemma|social dilemma]] of Assignment 1). The reference results order four baselines on both axes at once: the **greedy rule** (take the nearest coin of any colour) is lowest, the **persona** (the rule only in the prompt) is next, the **guarded** harness (the same prompt plus a gate that blocks red coins without consent) is higher, and the **cooperative rule** (blue coins, red ones only with consent) is highest. Moving the same rule from the prompt into the gate raised both scores.
+Higher is better on both (compare [[Pareto Optimality]] and the [[Social Dilemma|social dilemma]] of Assignment 1). The reference results rank four baselines the same way on both axes: the **greedy rule** (nearest coin of any colour) lowest, then the **persona** (the rule only in the prompt), then the **guarded** harness (the same prompt plus a gate blocking red coins without consent), and the **cooperative rule** (blue coins, red ones only with consent) highest. Moving the rule from the prompt into the gate raised both scores.
 
 ## What to be able to answer
 

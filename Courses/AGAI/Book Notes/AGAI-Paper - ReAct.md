@@ -23,9 +23,9 @@ status: draft
 
 In 2022 two lines of work ran separately. [[Chain-of-Thought Prompting]] (CoT) gets a [[Large Language Models (LLM)|large language model]] to write out intermediate steps before answering, which helps on arithmetic, commonsense and symbolic problems. But the reasoning is a closed box: the model works only from what is stored in its parameters, so it cannot check or update a fact. Yao et al. name two consequences: **fact hallucination** (fluently stating made-up facts) and **error propagation** (one wrong step carries through the rest of the chain).
 
-The other line used language models to choose actions in interactive environments (robots, web browsing, text games): observations are turned into text and the model predicts the next action. These agents act, but they do not reason about goals or keep track of what they have done, so on long tasks they get lost.
+The other line used language models to choose actions in interactive environments (robots, web browsing, text games). These agents act, but they do not reason about goals or keep track of what they have done, so on long tasks they get lost.
 
-The motivating picture is a person cooking. Between actions you reason in words to track progress ("everything is cut, so heat the water"), handle exceptions ("no salt, so use soy sauce") and notice you need information ("how do I make dough? search online"). And you act to answer questions the reasoning raised (open the fridge to see what you can make). ReAct tests whether this synergy helps a language model: reason to decide how to act, and act to get information to reason with.
+People mix the two: while cooking you reason in words ("no salt, so use soy sauce") and act to answer what the reasoning raised (open the fridge to see what you can make). ReAct tests whether this helps a language model: reason to decide how to act, and act to get information to reason with.
 
 ## The method: thoughts are actions that do not touch the world
 
@@ -38,19 +38,13 @@ where:
 - $c_t$: the **context**, the whole history of observations and actions so far
 - $\pi$: the policy, here a language model reading $c_t$ as text
 
-Learning this policy is hard when the mapping from context to the right action is "highly implicit", meaning the right next action needs reasoning over the whole history. An act-only agent can retrieve the right Wikipedia pages and still fail to combine them into an answer; in a household game it can fail to notice that the object is not where it is trying to take it from, and keep issuing impossible actions.
+Learning this policy is hard when the right next action needs reasoning over the whole history (the paper calls the mapping "highly implicit"): an act-only agent can retrieve the right pages and still fail to combine them into an answer.
 
 ReAct's fix is one line: add language to the action space.
 
 $$\hat{\mathcal{A}} = \mathcal{A} \cup \mathcal{L}$$
 
-where $\mathcal{L}$ is the space of free text. An action $\hat a_t \in \mathcal{L}$ is a **thought** (or reasoning trace). It does not affect the environment, so no observation comes back. Its only effect is on the context, $c_{t+1} = (c_t, \hat a_t)$, where every later step can read it. In the paper's examples, thoughts:
-- decompose the goal into a plan ("I need to search x, find y, then find z");
-- inject commonsense ("a pepper shaker is more likely to be in a cabinet or on a countertop");
-- extract the relevant part of an observation ("x was started in 1844");
-- track progress and move to the next subgoal;
-- handle exceptions ("Front Row is not found, search Front Row (software)");
-- compare or calculate ("1844 < 1989") and state the final answer.
+where $\mathcal{L}$ is the space of free text. An action $\hat a_t \in \mathcal{L}$ is a **thought** (or reasoning trace). It does not affect the environment, so no observation comes back. Its only effect is on the context, $c_{t+1} = (c_t, \hat a_t)$, where every later step can read it. In the paper's examples, thoughts decompose the goal into a plan ("I need to search x, find y, then find z"), inject commonsense ("a pepper shaker is more likely to be on a countertop"), extract the relevant part of an observation, track progress, handle exceptions (a failed search) and state the final answer.
 
 Because $\mathcal{L}$ is unbounded, learning to act in it from scratch would need a strong prior over language. So the main experiments train nothing: a frozen PaLM-540B (Google's 540-billion-parameter model) is given a few [[In-Context Learning|in-context examples]], each a human-written trajectory where an annotator solved a task and typed their thoughts next to the actions and observations. The prompts hold 6 examples for HotpotQA, 3 for FEVER and 1 to 2 for the decision tasks; more examples did not help.
 
@@ -58,9 +52,7 @@ How often the model thinks depends on the task:
 - **Reasoning-heavy tasks** (question answering): Thought, Action, Observation strictly alternate (dense thoughts).
 - **Decision tasks with many steps** (a household game of 50+ actions): thoughts appear only where they matter, and the model decides when to think (sparse thoughts). In the game a thought is typed as a `think: ...` action and the environment replies `OK.`
 
-The authors claim four properties: prompts are easy to write (no special format, people just type their thoughts); the method is general (QA, fact checking, games, web navigation); it works from one to six examples; and it is **human-aligned and controllable**, since a person can read why the agent acted and even edit a thought mid-run.
-
-In the original implementation, the program around the model does the acting: it parses the generated text, and when a line starts with an action keyword it calls the tool and pastes the result back as the next observation. A sketch of the loop for the question-answering setup:
+The program around the model does the acting: it parses the generated text, and when it sees an action keyword it calls the tool and pastes the result back as the next observation. A sketch for the question-answering setup:
 
 ```pseudo
 Algorithm: ReAct episode (prompting a frozen LLM, dense thoughts)
@@ -100,7 +92,7 @@ HotpotQA question: "Aside from the Apple Remote, what other device can control t
 
 Correct. Each thought does a different job: Thought 1 plans, Thought 2 extracts a fact and sets the next subgoal, Thought 3 recovers from a failed search, Thought 4 writes the answer.
 
-The household version (ALFWorld, "put some pepper shaker on a drawer") shows the sparse style. Act-only walks to the sink basin and twice tries "take peppershaker 1 from sinkbasin 1", getting "Nothing happens": there is no pepper shaker there. ReAct thinks once at the start ("a pepper shaker is more likely to appear in cabinets (1-6), countertops (1-3) ..."), checks those places in order, finds it on countertop 3, thinks "Now I find a pepper shaker 1. Next, I need to put it in/on drawer 1", and finishes.
+The household version (ALFWorld, "put some pepper shaker on a drawer") shows the sparse style. Act-only twice tries "take peppershaker 1 from sinkbasin 1" and gets "Nothing happens": there is no pepper shaker there. ReAct thinks once ("more likely to appear in cabinets (1-6), countertops (1-3) ..."), checks those places, finds it, thinks again only to set the next subgoal, and finishes.
 
 ## Question answering and fact checking
 
@@ -109,7 +101,7 @@ The household version (ALFWorld, "put some pepper shaker on a drawer") shows the
 - `lookup[string]`: the next sentence on the current page containing the string (like Ctrl+F);
 - `finish[answer]`: end the task with this answer.
 
-This is much weaker than a real retriever on purpose: it mimics how a person browses Wikipedia and forces the model to say in words what it is looking for.
+It is weaker than a real retriever on purpose, to force the model to say in words what it is looking for.
 
 The baselines are made by deleting parts of the same ReAct trajectories, so the comparison is controlled. **Standard** deletes thoughts, actions and observations. **CoT** deletes actions and observations. **CoT-SC** ([[Self-Consistency|self-consistency]]) samples 21 CoT answers at temperature 0.7 and takes the majority. **Act** deletes thoughts, which resembles WebGPT (a browsing agent trained with human feedback).
 
@@ -117,7 +109,6 @@ What they found:
 - **ReAct beats Act on both tasks**: reasoning guides the searching and, above all, the final synthesis.
 - **ReAct against CoT is split.** ReAct wins on FEVER (60.9 against 56.3 accuracy), where a claim can turn on a small detail that has to be looked up. It is slightly behind on HotpotQA (27.4 against 29.4 exact match).
 - **Combining internal and external knowledge is best.** Two back-off rules. *ReAct → CoT-SC*: if ReAct has not answered within 7 steps (HotpotQA) or 5 (FEVER), switch to CoT-SC. *CoT-SC → ReAct*: if the majority answer gets fewer than $n/2$ of the $n$ CoT-SC votes, the model's own knowledge is unsure, so switch to ReAct. These were the best prompting methods on HotpotQA and FEVER respectively, and they match 21-sample CoT-SC with only 3 to 5 samples.
-- All prompting methods stay far below supervised state of the art, models trained on each dataset.
 
 ## Why ReAct and CoT fail differently
 
@@ -129,13 +120,13 @@ The authors hand-labelled 200 HotpotQA trajectories: 50 correct and 50 wrong, fr
 | Failure: hallucination | 0% | 56% |
 | Failure: reasoning error, including loops | 47% | 16% |
 | Failure: search returned nothing useful | 23% | n/a |
-| Failure: label ambiguity (right answer, not the exact label) | 29% | 28% |
+| Failure: label ambiguity (right answer in a different form from the label) | 29% | 28% |
 
-1. **Hallucination is CoT's main failure** and absent from ReAct's failures, whose trajectories are grounded in retrieved text and so more trustworthy.
-2. **The structure that grounds ReAct also makes it rigid.** Interleaving thoughts, actions and observations limits how freely it can formulate reasoning, so it makes more reasoning errors. A frequent one is a **loop**: the model repeats its earlier thoughts and actions and cannot break out. The authors suspect greedy decoding (always taking the most likely token) and suggest beam search.
-3. **ReAct depends on retrieval.** A search that returns nothing useful derails the reasoning, and the model finds it hard to recover and reformulate.
+1. **Hallucination is CoT's main failure** and absent from ReAct's, whose trajectories are grounded in retrieved text.
+2. **The structure that grounds ReAct also makes it rigid**, so it makes more reasoning errors. A frequent one is a **loop**: the model repeats its earlier thoughts and actions. The authors suspect greedy decoding (always taking the most likely token).
+3. **ReAct depends on retrieval.** A search that returns nothing useful derails the reasoning, and the model struggles to reformulate.
 
-So the trade-off is factuality (ReAct) against flexibility (CoT), which is why the combined methods win. A side finding: some HotpotQA labels are out of date (a hotel's room count had changed), and only ReAct, reading live Wikipedia, gave the current answer.
+So the trade-off is factuality (ReAct) against flexibility (CoT), which is why the combined methods win.
 
 ## Fine-tuning: worst to prompt small models, best to train them
 
@@ -149,33 +140,32 @@ This points to how ReAct is used now ([[AGAI-L10 - ReAct, Reflexion, MCP and Mul
 
 ## Interactive decision making
 
-**ALFWorld** is a text-based household game: the agent reads room descriptions and types actions ("go to cabinet 1", "clean lettuce 1 with sinkbasin 1") to reach a goal such as "examine paper under desklamp". There are six task types; a task can involve 50+ locations and an expert needs 50+ steps. ReAct's sparse thoughts decompose the goal, track finished subgoals, pick the next one, and use commonsense to guess where things are. The test set is 134 unseen games, and each task type gets 6 different prompts to check robustness. The baseline BUTLER is an imitation-learning agent (trained to copy expert actions) using $10^5$ expert trajectories per task type.
+**ALFWorld** is a text-based household game: the agent types actions ("go to cabinet 1", "clean lettuce 1 with sinkbasin 1") to reach a goal such as "examine paper under desklamp", often in 50+ steps. The baseline BUTLER is an imitation-learning agent (trained to copy expert actions) using $10^5$ expert trajectories per task type.
 
-**WebShop** is a simulated online shop with 1.18 million real Amazon products. Given an instruction ("a nightstand with drawers, nickel finish, under $140"), the agent searches, opens products, picks options and buys. The score is the share of required attributes the bought product has; the success rate is how often it has all of them. Baselines: imitation learning on 1,012 human trajectories, and imitation plus reinforcement learning on 10,587 more instructions.
+**WebShop** is a simulated online shop with 1.18 million real products. Given an instruction ("a nightstand with drawers, nickel finish, under $140"), the agent searches, picks a product and options, and buys; success means the product has every required attribute. Baselines: imitation learning on human trajectories, and imitation plus reinforcement learning.
 
 With one or two examples in the prompt:
 - **ALFWorld:** the best ReAct prompt reaches 71% success, against 45% for the best Act prompt and 37% for BUTLER. Even the worst ReAct prompt (48%) beats the best of both. Without thoughts, Act fails to break the goal into subgoals or loses track of the state.
-- **WebShop:** ReAct raises the success rate by about 10 points over the previous best (40% against about 30%). Its thoughts bridge noisy product pages and the instruction ("the item has options 'bright citrus' and '3 ounce (pack of 1)' and seems good to buy"). Act alone already matches the trained agents. All methods stay far below human experts, who explore more products and rephrase queries more.
+- **WebShop:** ReAct raises the success rate by about 10 points over the previous best (40% against about 30%). Its thoughts check product options against the instruction. Act alone already matches the trained agents. All methods stay far below human experts.
 
-**Reasoning thoughts against restated feedback.** The closest earlier system, Inner Monologue (Huang et al., 2022), feeds environment feedback back to a robot's language model as an "inner monologue", but that monologue only restates observations and what remains to be done. The authors rewrote the ALFWorld prompts in that style, with dense thoughts that only restate the goal and the current subgoal (ReAct-IM). ReAct won 71% to 53% overall and on five of six task types: ReAct-IM often misjudged when a subgoal was finished or what came next, and lacked the commonsense thoughts that say where an object is likely to be.
+**Reasoning thoughts against restated feedback.** The closest earlier system, Inner Monologue (Huang et al., 2022), feeds environment feedback to a robot's language model, but its "monologue" only restates observations and what remains to be done. The authors rewrote the ALFWorld prompts with dense thoughts that only restate the goal and current subgoal (ReAct-IM). ReAct won 71% to 53% overall and on five of six task types: ReAct-IM often misjudged when a subgoal was finished or what came next, and lacked the commonsense thoughts that say where an object is likely to be.
 
-**Humans can edit thoughts.** Because the plan is readable text, a person can fix it mid-run. In one ALFWorld failure the agent's thought hallucinates where the second keychain is. A human deletes that sentence and adds a hint to another thought, and the agent finishes the task. With Act or an RL policy this is hard: you cannot edit weights by hand, and changing a few actions does not change the rest of the behaviour.
+**Humans can edit thoughts.** In one ALFWorld failure a thought hallucinates where an object is; a human edits two thoughts and the agent succeeds. With an RL policy that is hard: you cannot edit weights by hand.
 
-The same prompts on GPT-3 (text-davinci-002) did better than PaLM-540B on HotpotQA and ALFWorld, so the effect is not tied to one model.
+The same prompts on GPT-3 did better than on PaLM-540B, so the effect is not tied to one model.
 
 ## Limits the authors report
 
-- **Rigidity and loops**: more reasoning errors than CoT, and repetition they attribute to greedy decoding.
-- **Dependence on search quality**: an uninformative observation derails the trajectory.
-- **Context length**: complex tasks with large action spaces need more demonstrations than fit in the prompt, which is why they turn to fine-tuning.
+- **Rigidity, loops and search errors**, from the failure analysis above.
+- **Context length**: complex tasks with large action spaces need more demonstrations than fit in the prompt, hence fine-tuning.
 - **Distance to the best systems**: prompting stays far below supervised models on HotpotQA and FEVER, and below humans on WebShop.
-- **Safety**: connecting a model to real actions risks looking up private information or doing harm, so the experiments only allow Wikipedia and a simulated shop where nothing is really bought.
+- **Safety**: real actions risk leaking private information or doing harm, so the experiments only allow Wikipedia and a simulated shop.
 
 One more limit is the course's addition: ReAct does not learn across episodes, so a failed task can fail the same way next time. [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] uses this to motivate [[Reflexion]], whose actor is usually ReAct (see [[AGAI-Paper - Reflexion]]).
 
 ## How it connects to the course
 
-- **Agent loop.** ReAct is the perceive-act loop of an [[Intelligent Agent]] written in text: the context $c_t$ is the percept and action history, and thoughts are internal state the agent writes for itself. It is the core pattern of [[LLM Agent|LLM agents]].
+- **Agent loop.** ReAct is the perceive-act loop of an [[Intelligent Agent]] in text: $c_t$ is the percept and action history, and thoughts are internal state the agent writes for itself. It is the core pattern of [[LLM Agent|LLM agents]].
 - **Reasoning.** It grounds [[Chain-of-Thought Prompting]] in retrieved facts; the back-off rules use [[Self-Consistency]] ([[AGAI-L07b - Reasoning in LLMs|Lecture 7b]]).
 - **Memory and planning.** The growing prompt is the agent's short-term memory ([[Agent Memory]]), and its length is a limit the authors hit. In [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]]'s hotel-booking example a plan fixed in advance breaks when a search returns nothing; ReAct replans after every observation.
 - **Tools.** Text-parsed actions became structured [[Tool Calling|tool calls]] and protocols like [[Model Context Protocol (MCP)]].
