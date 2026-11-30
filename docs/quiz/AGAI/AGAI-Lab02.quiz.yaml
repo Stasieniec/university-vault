@@ -10,6 +10,7 @@ note: "AGAI-Lab02 - Learning Agents"
 questions:
 
   - id: agai-xf96ar
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -35,6 +36,7 @@ questions:
       lately, a noisy quantity.
 
   - id: agai-nhwfut
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -60,6 +62,7 @@ questions:
       the Stag Hunt (C,C) is an equilibrium, so missing it is a coordination failure.
 
   - id: agai-vkz7pb
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -88,6 +91,7 @@ questions:
       its D does the same to me.
 
   - id: agai-t9gffa
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -144,6 +148,7 @@ questions:
       until after six stag hunts it is below 2 for good.
 
   - id: agai-9fxfxf
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -171,6 +176,7 @@ questions:
       2.77, below Q(D), and the partner follows within a few rounds.
 
   - id: agai-s3h3ez
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -185,6 +191,7 @@ questions:
       learners drift to (D,D) and stay.
 
   - id: agai-wv78k5
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -209,6 +216,7 @@ questions:
       your own pays +1. Leaving the other's coins alone is the cooperative pattern.
 
   - id: agai-yf46pb
+    status: retired
     type: cloze
     difficulty: easy
     level: understand
@@ -260,6 +268,7 @@ questions:
       to random agents' 0.
 
   - id: agai-ye4gr2
+    status: retired
     type: multi
     difficulty: hard
     level: analyze
@@ -288,6 +297,7 @@ questions:
       environment cannot reward or punish it. The result is mutual defection.
 
   - id: agai-p7rrmt
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -342,6 +352,7 @@ questions:
       next state's value both lower it.
 
   - id: agai-brre55
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -367,6 +378,7 @@ questions:
       deterministic too early.
 
   - id: agai-mc8vzd
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember
@@ -380,6 +392,7 @@ questions:
       by contrast, falls towards random play.
 
   - id: agai-9pfak7
+    status: retired
     type: truefalse
     difficulty: hard
     level: analyze
@@ -393,6 +406,7 @@ questions:
       as in the replicator dynamics, so fresh networks that play C about half the time drift to (D,D).
 
   - id: agai-zpurmt
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -420,6 +434,7 @@ questions:
       pays +1, so taking every reachable coin is best for an agent's own reward.
 
   - id: agai-w83qzu
+    status: retired
     type: cloze
     difficulty: easy
     level: apply
@@ -447,6 +462,7 @@ questions:
       best-response threshold of Lab 1.
 
   - id: agai-ststa3
+    status: retired
     type: single
     difficulty: easy
     level: apply
@@ -473,6 +489,7 @@ questions:
       such a partner, so D looks better.
 
   - id: agai-hzc962
+    status: retired
     type: single
     difficulty: easy
     level: apply
@@ -499,6 +516,7 @@ questions:
       position state: 1,458 · 2^8 = 373,248 rows.
 
   - id: agai-f8scd7
+    status: retired
     type: single
     difficulty: easy
     level: apply
@@ -526,6 +544,7 @@ questions:
       about 105 decisions per row without lamps and 0.4 with 8 lamps.
 
   - id: agai-64284u
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -557,6 +576,7 @@ questions:
       than changing one table entry.
 
   - id: agai-2g62eg
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand

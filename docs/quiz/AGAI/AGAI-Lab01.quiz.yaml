@@ -9,6 +9,7 @@ note: "AGAI-Lab01 - Simple Agents, Complex Dynamics"
 questions:
 
   - id: agai-82mx7c
+    status: retired
     type: cloze
     difficulty: medium
     level: understand
@@ -34,6 +35,7 @@ questions:
       Hunt an agent sure that its partner hunts stag hunts stag too.
 
   - id: agai-t3zrug
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -47,6 +49,7 @@ questions:
       Fixing beliefs works in the Stag Hunt, a trust problem.
 
   - id: agai-2vn4ft
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -75,6 +78,7 @@ questions:
       encounter in nine.
 
   - id: agai-jy7j53
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -103,6 +107,7 @@ questions:
       is below 1/2.
 
   - id: agai-kp4y28
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -131,6 +136,7 @@ questions:
       cannot react to the partner at all.
 
   - id: agai-45phqz
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -158,6 +164,7 @@ questions:
       TFT comes out on top.
 
   - id: agai-cscjtg
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -170,6 +177,7 @@ questions:
       3 per round from each other. From 4 rounds on, TFT beats AllD.
 
   - id: agai-axsm4c
+    status: retired
     type: single
     difficulty: easy
     level: understand
@@ -195,6 +203,7 @@ questions:
       every other round.
 
   - id: agai-2xznrc
+    status: retired
     type: single
     difficulty: easy
     level: apply
@@ -223,6 +232,7 @@ questions:
       equilibrium.
 
   - id: agai-f9samb
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -248,6 +258,7 @@ questions:
       (x = 1), both stable.
 
   - id: agai-vvgk6g
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -349,6 +360,7 @@ questions:
       reward; the reward just ignores what moving costs.
 
   - id: agai-hrhdtv
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -376,6 +388,7 @@ questions:
       best-respond.
 
   - id: agai-cj82bd
+    status: retired
     type: single
     difficulty: medium
     level: understand

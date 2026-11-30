@@ -10,6 +10,7 @@ note: "AGAI-L05 - Deep MARL, Part II"
 questions:
 
   - id: agai-ecjsxt
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -35,6 +36,7 @@ questions:
       non-stationarity and possible suboptimal equilibria.
 
   - id: agai-w38d83
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -63,6 +65,7 @@ questions:
       execute on each robot's own history.
 
   - id: agai-wmpcca
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember
@@ -76,6 +79,7 @@ questions:
       agents that cannot share one controller.
 
   - id: agai-9zu8my
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -104,6 +108,7 @@ questions:
       bottleneck, and coordination is hard when local information is not enough.
 
   - id: agai-q8nm5u
+    status: retired
     type: truefalse
     difficulty: easy
     level: understand
@@ -117,6 +122,7 @@ questions:
       with the number of agents.
 
   - id: agai-pcvvrt
+    status: retired
     type: match
     difficulty: medium
     level: apply
@@ -149,6 +155,7 @@ questions:
       Acting on everyone's pooled observations is centralised throughout.
 
   - id: agai-dcj45z
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -177,6 +184,7 @@ questions:
       what makes the theorem a CTDE recipe.
 
   - id: agai-psdcfq
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -199,6 +207,7 @@ questions:
       history, and gets z's benefit through the advantage.
 
   - id: agai-b8w532
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -226,6 +235,7 @@ questions:
       weights the gradient by sampled returns.
 
   - id: agai-h8ddes
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -253,6 +263,7 @@ questions:
       happened otherwise, which helps with credit assignment.
 
   - id: agai-nstvnz
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -280,6 +291,7 @@ questions:
       motivates learning one utility per agent.
 
   - id: agai-phestp
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -305,6 +317,7 @@ questions:
       best joint action.
 
   - id: agai-u7yt6j
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -362,6 +375,7 @@ questions:
       why the per-agent functions are called utilities.
 
   - id: agai-yvgb2w
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -387,6 +401,7 @@ questions:
       agent's history and action gives VDN.
 
   - id: agai-7f49sj
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -414,6 +429,7 @@ questions:
       the agents learn no reason to match.
 
   - id: agai-z2r8pt
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -445,6 +461,7 @@ questions:
       credit, and each agent still acts on its own utility.
 
   - id: agai-snscjc
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -470,6 +487,7 @@ questions:
       for IGM, and linearity, VDN's case, is stricter than needed.
 
   - id: agai-4jxanz
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -483,6 +501,7 @@ questions:
       utility networks.
 
   - id: agai-sxuxxy
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -495,6 +514,7 @@ questions:
       function. QMIX can represent everything VDN can, and more.
 
   - id: agai-4yjz2w
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -520,6 +540,7 @@ questions:
       that dependence; QTRAN goes beyond both decompositions.
 
   - id: agai-wrkh8y
+    status: retired
     type: match
     difficulty: medium
     level: understand
@@ -552,6 +573,7 @@ questions:
       produces from the state.
 
   - id: agai-5qqhbm
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -577,6 +599,7 @@ questions:
       loss.
 
   - id: agai-qbh2rf
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -604,6 +627,7 @@ questions:
       and uses it in its targets.
 
   - id: agai-9kp4ka
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -629,6 +653,7 @@ questions:
       partly for how it steers the opponent's learning.
 
   - id: agai-jm6s8w
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -654,6 +679,7 @@ questions:
       is what parameter sharing needs.
 
   - id: agai-9w8wxz
+    status: retired
     type: multi
     difficulty: hard
     level: apply
@@ -685,6 +711,7 @@ questions:
       policies, so those agents are only weakly homogeneous.
 
   - id: agai-ssk566
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -713,6 +740,7 @@ questions:
       act like different policies for different agents.
 
   - id: agai-nkvhj9
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -742,6 +770,7 @@ questions:
       networks let the two policies differ.
 
   - id: agai-3a4tfg
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -755,6 +784,7 @@ questions:
       applies to less restrictive domains.
 
   - id: agai-qc25hc
+    status: retired
     type: multi
     difficulty: medium
     level: remember
@@ -783,6 +813,7 @@ questions:
       game tree, which Monte Carlo tree search provides.
 
   - id: agai-3vew76
+    status: retired
     type: order
     difficulty: easy
     level: remember
@@ -802,6 +833,7 @@ questions:
       sends up the path, updating N and Q.
 
   - id: agai-7h7qa4
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -854,6 +886,7 @@ questions:
       of earlier policies stops it chasing only the latest one.
 
   - id: agai-495ypp
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -882,6 +915,7 @@ questions:
       which improves sample efficiency.
 
   - id: agai-s6c2mp
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -907,6 +941,7 @@ questions:
       that must reach two different landmarks.
 
   - id: agai-zae9g5
+    status: retired
     type: multi
     difficulty: medium
     level: understand

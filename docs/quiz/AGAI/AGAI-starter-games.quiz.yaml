@@ -34,6 +34,7 @@ questions:
       the rest of the profile.
 
   - id: agai-vjhvvh
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -83,6 +84,7 @@ questions:
       of the game that is not Pareto optimal.
 
   - id: agai-k479np
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember
@@ -214,6 +216,7 @@ questions:
       its own.
 
   - id: agai-rx7723
+    status: retired
     type: truefalse
     difficulty: medium
     level: remember
@@ -251,6 +254,7 @@ questions:
       value. Equilibria may still need mixed strategies.
 
   - id: agai-ajpj6z
+    status: retired
     type: multi
     difficulty: hard
     level: analyze
@@ -278,6 +282,7 @@ questions:
       prisoner's dilemma, with s = (C, C), is the standard case.
 
   - id: agai-nhjk32
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -302,6 +307,7 @@ questions:
       says nothing about efficiency.
 
   - id: agai-v8zdtu
+    status: retired
     type: single
     difficulty: medium
     level: apply

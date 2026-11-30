@@ -10,6 +10,7 @@ note: "AGAI-L04 - Deep RL and Intro to Deep MARL"
 questions:
 
   - id: agai-yvq3ve
+    status: retired
     type: single
     difficulty: easy
     level: understand
@@ -38,6 +39,7 @@ questions:
       visited many times.
 
   - id: agai-tdyfme
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember
@@ -50,6 +52,7 @@ questions:
       table keeps them as separate rows that share nothing.
 
   - id: agai-8h7qsf
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -78,6 +81,7 @@ questions:
       that learns nothing from the others.
 
   - id: agai-tv6g97
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -128,6 +132,7 @@ questions:
       history. That matters when one observation does not reveal the full state.
 
   - id: agai-s29z4q
+    status: retired
     type: single
     difficulty: easy
     level: understand
@@ -152,6 +157,7 @@ questions:
       gives every action's value, and the greedy action is the largest output.
 
   - id: agai-w37rzd
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember
@@ -165,6 +171,7 @@ questions:
       target.
 
   - id: agai-vg7why
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -196,6 +203,7 @@ questions:
       guarantee and costs more computation per decision.
 
   - id: agai-jgccnd
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -225,6 +233,7 @@ questions:
       replay buffer mix experience from many regions.
 
   - id: agai-69jzr6
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -253,6 +262,7 @@ questions:
       regresses towards a stable goal.
 
   - id: agai-pkany8
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -277,6 +287,7 @@ questions:
       correlated data. The two fixes are complementary, so DQN uses both.
 
   - id: agai-jckxtd
+    status: retired
     type: order
     difficulty: medium
     level: remember
@@ -302,6 +313,7 @@ questions:
       them. At set intervals θ̄ is copied from θ.
 
   - id: agai-neqyed
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -327,6 +339,7 @@ questions:
       from older versions of the agent stays usable.
 
   - id: agai-natcbn
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -339,6 +352,7 @@ questions:
       network keeps the targets fixed between copies, a different problem.
 
   - id: agai-2y3jgy
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -364,6 +378,7 @@ questions:
       are out of reach.
 
   - id: agai-nxrxpd
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -393,6 +408,7 @@ questions:
       actions.
 
   - id: agai-gzzeq6
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -418,6 +434,7 @@ questions:
       transition model. The theorem's expression has no such term.
 
   - id: agai-4xpvx3
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -443,6 +460,7 @@ questions:
       G_t ∇log π(a_t | s_t).
 
   - id: agai-h7y25f
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -471,6 +489,7 @@ questions:
       varying returns, so the gradient estimates jump around.
 
   - id: agai-9368vm
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -484,6 +503,7 @@ questions:
       actions go up and worse ones down.
 
   - id: agai-qxjt7v
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -508,6 +528,7 @@ questions:
       value estimate, used in place of REINFORCE's Monte Carlo return.
 
   - id: agai-84kx4c
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -539,6 +560,7 @@ questions:
       and is one more component with its own hyperparameters.
 
   - id: agai-bn7w8k
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -563,6 +585,7 @@ questions:
       expected. Minimising −Adv · log π(a | s) then lowers π(a | s).
 
   - id: agai-jhhchr
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -587,6 +610,7 @@ questions:
       [1 − ε, 1 + ε] removes any gradient that would push it further out.
 
   - id: agai-thgsrx
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -614,6 +638,7 @@ questions:
       collected the data.
 
   - id: agai-7dfa8v
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -642,6 +667,7 @@ questions:
       discarded afterwards, and the clip is no strict guarantee.
 
   - id: agai-wyd28b
+    status: retired
     type: match
     difficulty: medium
     level: understand
@@ -671,6 +697,7 @@ questions:
       the new-to-old probability ratio for stable updates.
 
   - id: agai-cc4d7p
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -696,6 +723,7 @@ questions:
       means conditioning on the agent's own history h_i^t alone.
 
   - id: agai-4m3v6x
+    status: retired
     type: match
     difficulty: hard
     level: apply
@@ -728,6 +756,7 @@ questions:
       built separately. CTDE shares information in training and acts locally.
 
   - id: agai-ntd8b5
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -753,6 +782,7 @@ questions:
       observations.
 
   - id: agai-49bnne
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -781,6 +811,7 @@ questions:
       own old actions, while agent 2 belongs to its environment.
 
   - id: agai-8xhfmm
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -794,6 +825,7 @@ questions:
       and makes it worse.
 
   - id: agai-2sdy84
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -822,6 +854,7 @@ questions:
       returns and advantages also vary as the others keep changing.
 
   - id: agai-8en89k
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -847,6 +880,7 @@ questions:
       IA2C does not solve credit assignment.
 
   - id: agai-6qusw6
+    status: retired
     type: multi
     difficulty: easy
     level: understand
@@ -875,6 +909,7 @@ questions:
       fixed budget many rows are rarely or never visited.
 
   - id: agai-tsz9em
+    status: retired
     type: single
     difficulty: easy
     level: understand
@@ -900,6 +935,7 @@ questions:
       the input.
 
   - id: agai-9jw2f2
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -925,6 +961,7 @@ questions:
       largest output.
 
   - id: agai-cua6c4
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -949,6 +986,7 @@ questions:
       the last reward.
 
   - id: agai-7bp4qc
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -977,6 +1015,7 @@ questions:
       times, so experience is re-used.
 
   - id: agai-2gkrme
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -1005,6 +1044,7 @@ questions:
       lets DQN learn from data collected by older policies.
 
   - id: agai-fpuh2h
+    status: retired
     type: single
     difficulty: medium
     level: remember
@@ -1029,6 +1069,7 @@ questions:
       replaces Q^π by the Monte Carlo return G_t.
 
   - id: agai-b5msm7
+    status: retired
     type: cloze
     difficulty: medium
     level: understand
@@ -1054,6 +1095,7 @@ questions:
       is needed.
 
   - id: agai-4wjex5
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -1079,6 +1121,7 @@ questions:
       to [1 − ε, 1 + ε] limits each update.
 
   - id: agai-bk3czb
+    status: retired
     type: multi
     difficulty: easy
     level: understand
@@ -1104,6 +1147,7 @@ questions:
       passes over a batch but stays generally on-policy.
 
   - id: agai-3mtfu3
+    status: retired
     type: multi
     difficulty: hard
     level: analyze
@@ -1132,6 +1176,7 @@ questions:
       transition be reweighted by how likely the others are to act that way now.
 
   - id: agai-2fzmqm
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -1157,6 +1202,7 @@ questions:
       old policies.
 
   - id: agai-4rh26v
+    status: retired
     type: single
     difficulty: easy
     level: understand
@@ -1182,6 +1228,7 @@ questions:
       raises π(a | s).
 
   - id: agai-95mcxz
+    status: retired
     type: single
     difficulty: easy
     level: apply

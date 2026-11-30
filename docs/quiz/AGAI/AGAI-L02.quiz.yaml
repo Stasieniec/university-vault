@@ -9,6 +9,7 @@ note: "AGAI-L02 - Game Theory and Population Dynamics"
 questions:
 
   - id: agai-49ynt8
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -59,6 +60,7 @@ questions:
       travelling shapes such as the glider.
 
   - id: agai-r99h7r
+    status: retired
     type: single
     difficulty: easy
     level: apply
@@ -85,6 +87,7 @@ questions:
       their interests coincide. Zero-sum and general-sum are the other two classes.
 
   - id: agai-ufkuqs
+    status: retired
     type: cloze
     difficulty: medium
     level: remember
@@ -109,6 +112,7 @@ questions:
       other strategy from Lab 1, copies the opponent's last action.
 
   - id: agai-a9absg
+    status: retired
     type: multi
     difficulty: easy
     level: remember
@@ -137,6 +141,7 @@ questions:
       Observation sets and functions turn it into a POSG.
 
   - id: agai-vzk33e
+    status: retired
     type: truefalse
     difficulty: easy
     level: understand
@@ -149,6 +154,7 @@ questions:
       state, and so which game is played tomorrow.
 
   - id: agai-v222zj
+    status: retired
     type: single
     difficulty: easy
     level: apply
@@ -174,6 +180,7 @@ questions:
       games with hidden hands are the standard cases.
 
   - id: agai-7qwj8c
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -199,6 +206,7 @@ questions:
       policies condition on their own observation histories.
 
   - id: agai-bw9jwf
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -227,6 +235,7 @@ questions:
       observation histories.
 
   - id: agai-agqt5x
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -251,6 +260,7 @@ questions:
       expected return by changing its policy while the others keep theirs.
 
   - id: agai-9bkgpd
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -275,6 +285,7 @@ questions:
       best against a partner who plays C and D against one who plays D.
 
   - id: agai-xfd7se
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -288,6 +299,7 @@ questions:
       hold more than one.
 
   - id: agai-tg3fng
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -301,6 +313,7 @@ questions:
       mixed policies are allowed.
 
   - id: agai-s8ykd6
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -355,6 +368,7 @@ questions:
       equilibria, and no account of off-path play or of how agents get there.
 
   - id: agai-6chd9c
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -381,6 +395,7 @@ questions:
       not what happens off the equilibrium path, nor how agents reach it.
 
   - id: agai-n8p6z9
+    status: retired
     type: multi
     difficulty: hard
     level: apply
@@ -413,6 +428,7 @@ questions:
       (4, 4) dominates both bottom cells.
 
   - id: agai-2udsum
+    status: retired
     type: truefalse
     difficulty: hard
     level: analyze
@@ -427,6 +443,7 @@ questions:
       fairness.
 
   - id: agai-ge7728
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -453,6 +470,7 @@ questions:
       (5, 5) and (9, 1), welfare is 10 for both while fairness is 25 against 9.
 
   - id: agai-ub9bab
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -485,6 +503,7 @@ questions:
       with the actions listed in reverse order.
 
   - id: agai-5sndw9
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -510,6 +529,7 @@ questions:
       strategies.
 
   - id: agai-d465cf
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -535,6 +555,7 @@ questions:
       strategy nobody uses cannot spread.
 
   - id: agai-6a8fm4
+    status: retired
     type: multi
     difficulty: easy
     level: remember
@@ -563,6 +584,7 @@ questions:
       science.
 
   - id: agai-z69du2
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -576,6 +598,7 @@ questions:
       sets the direction.
 
   - id: agai-afqzc8
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -602,6 +625,7 @@ questions:
       the way to zero. Populations starting over 2/3 C go to all C instead.
 
   - id: agai-pmnhka
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -626,6 +650,7 @@ questions:
       defectors earn P. If P > S the cooperators shrink back, so all-D is stable.
 
   - id: agai-caad7g
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -652,6 +677,7 @@ questions:
       defectors always earn more, and from any mix the population ends fully D.
 
   - id: agai-gu95e7
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -677,6 +703,7 @@ questions:
       strategy spreads, and the population settles at a stable mix.
 
   - id: agai-5jderg
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -705,6 +732,7 @@ questions:
       4/9 C.
 
   - id: agai-6dg2fs
+    status: retired
     type: truefalse
     difficulty: hard
     level: analyze
@@ -718,6 +746,7 @@ questions:
       Hawk-Dove's is where the population ends.
 
   - id: agai-g64sxa
+    status: retired
     type: multi
     difficulty: easy
     level: remember
@@ -749,6 +778,7 @@ questions:
       distribution. Observations belong to a POSG, and policies to the agents.
 
   - id: agai-a8vjz5
+    status: retired
     type: single
     difficulty: easy
     level: apply
@@ -777,6 +807,7 @@ questions:
       choice with payoffs set by the action pair.
 
   - id: agai-vp2bkq
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -805,6 +836,7 @@ questions:
       game.
 
   - id: agai-g25csm
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -833,6 +865,7 @@ questions:
       is guaranteed, and any number of players is allowed.
 
   - id: agai-tyaxd7
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -860,6 +893,7 @@ questions:
       sign of fC − fD decides the direction.
 
   - id: agai-vzhvhw
+    status: retired
     type: single
     difficulty: easy
     level: understand
@@ -885,6 +919,7 @@ questions:
       fits imitation and reinforcement learning.
 
   - id: agai-hhux2d
+    status: retired
     type: single
     difficulty: medium
     level: apply

@@ -11,6 +11,7 @@ sort: 93
 questions:
 
   - id: agai-hpwzh7
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -35,6 +36,7 @@ questions:
       exploited by a defector only once.
 
   - id: agai-rw8buh
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -150,6 +152,7 @@ questions:
       so its average reward cannot rise by deviating.
 
   - id: agai-uzpf3c
+    status: retired
     type: multi
     difficulty: medium
     level: understand

@@ -123,6 +123,7 @@ questions:
       is the multi-agent credit assignment problem.
 
   - id: agai-uzx2ka
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -147,6 +148,7 @@ questions:
       Multi-agent actor-critic methods with a centralised critic are typical.
 
   - id: agai-56qhna
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -171,6 +173,7 @@ questions:
       each agent's greedy action still yields the greedy joint action.
 
   - id: agai-ue2vxa
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -198,6 +201,7 @@ questions:
       with environment noise. Still, they are often competitive in practice.
 
   - id: agai-gegxcm
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -266,6 +270,7 @@ questions:
       keeps learning from outdated successes.
 
   - id: agai-5w5kvc
+    status: retired
     type: multi
     difficulty: hard
     level: apply

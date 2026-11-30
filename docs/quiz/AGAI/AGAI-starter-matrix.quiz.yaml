@@ -9,6 +9,7 @@ sort: 96
 questions:
 
   - id: agai-h97c4y
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -39,6 +40,7 @@ questions:
       reply is R (2 > 0). In (B, R) neither player can gain alone.
 
   - id: agai-d7whd3
+    status: retired
     type: multi
     difficulty: hard
     level: apply

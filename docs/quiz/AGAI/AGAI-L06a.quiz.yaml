@@ -11,6 +11,7 @@ note: "AGAI-L06a - From Deep MARL to Reasoning"
 questions:
 
   - id: agai-wc9pep
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -39,6 +40,7 @@ questions:
       misses, which is why AlphaGo learns from self-play.
 
   - id: agai-ccer5t
+    status: retired
     type: match
     difficulty: medium
     level: understand
@@ -70,6 +72,7 @@ questions:
       from here?" and scores the newly expanded nodes.
 
   - id: agai-mq7c8c
+    status: retired
     type: order
     difficulty: easy
     level: remember
@@ -89,6 +92,7 @@ questions:
       regressed on the outcomes of those self-play games.
 
   - id: agai-5enchc
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -113,6 +117,7 @@ questions:
       positions and moves, makes the expert's move likely in each position.
 
   - id: agai-rskvx2
+    status: retired
     type: single
     difficulty: easy
     level: understand
@@ -138,6 +143,7 @@ questions:
       after a win, every move becomes more likely.
 
   - id: agai-eev2ut
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -166,6 +172,7 @@ questions:
       learns to predict the winners of those self-play games.
 
   - id: agai-3ty4f9
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -190,6 +197,7 @@ questions:
       search uses that estimate to evaluate newly expanded nodes.
 
   - id: agai-ectg4q
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -219,6 +227,7 @@ questions:
       problem of plain rollouts.
 
   - id: agai-rnfrks
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -231,6 +240,7 @@ questions:
       deciding which moves the search explores first.
 
   - id: agai-z2ty86
+    status: retired
     type: single
     difficulty: easy
     level: understand
@@ -253,6 +263,7 @@ questions:
       self-play.
 
   - id: agai-ed6dwz
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -278,6 +289,7 @@ questions:
       only game-specific part.
 
   - id: agai-emrg9f
+    status: retired
     rev: 2
     type: multi
     difficulty: medium
@@ -303,6 +315,7 @@ questions:
       policies. AlphaGo's first stage copies expert human moves.
 
   - id: agai-dce848
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -330,6 +343,7 @@ questions:
       can have different roles, actions and observations.
 
   - id: agai-7kq6jy
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -357,6 +371,7 @@ questions:
       observations break that, and population-based training is used instead.
 
   - id: agai-ba4b3y
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -382,6 +397,7 @@ questions:
       and evaluation starts again.
 
   - id: agai-re9uf7
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -397,6 +413,7 @@ questions:
       best performers spreads what works, and random changes add variation.
 
   - id: agai-gadab3
+    status: retired
     type: order
     difficulty: medium
     level: remember
@@ -420,6 +437,7 @@ questions:
       grows the meta-game for the next generation.
 
   - id: agai-fz4n4u
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -448,6 +466,7 @@ questions:
       policy per agent, whose new pairings have to be simulated.
 
   - id: agai-af62xv
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -461,6 +480,7 @@ questions:
       to train new policies.
 
   - id: agai-22tvng
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -513,6 +533,7 @@ questions:
       cooperation and some competition should be expected, as in human society.
 
   - id: agai-nu5a8y
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -540,6 +561,7 @@ questions:
       which is the cycling self-play PSRO avoids.
 
   - id: agai-v3hcec
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember
@@ -684,6 +706,7 @@ questions:
       mixed-motive conflict that AI agents can make easier to pursue.
 
   - id: agai-g8g399
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -709,6 +732,7 @@ questions:
       a Nash equilibrium then weights the populations.
 
   - id: agai-eha5zj
+    status: retired
     type: multi
     difficulty: medium
     level: understand

@@ -9,6 +9,7 @@ note: "AGAI-L03 - Intro to Multi-Agent Reinforcement Learning"
 questions:
 
   - id: agai-awfbeu
+    status: retired
     type: single
     difficulty: easy
     level: understand
@@ -34,6 +35,7 @@ questions:
       inputs untouched.
 
   - id: agai-xkqgtx
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember
@@ -46,6 +48,7 @@ questions:
       the agent acts. The second half is right: there are no labels, only reward.
 
   - id: agai-cr5vc5
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -74,6 +77,7 @@ questions:
       cell alone is no longer Markov.
 
   - id: agai-mv37ex
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -99,6 +103,7 @@ questions:
       greedy policy is optimal.
 
   - id: agai-5pcr26
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -124,6 +129,7 @@ questions:
       learning rate averages the noise out over visits.
 
   - id: agai-mcvg9z
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember
@@ -136,6 +142,7 @@ questions:
       and the target is r alone.
 
   - id: agai-x69rmn
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -164,6 +171,7 @@ questions:
       later estimates.
 
   - id: agai-q584xq
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -189,6 +197,7 @@ questions:
       actions more often.
 
   - id: agai-btqwtz
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -217,6 +226,7 @@ questions:
       high τ nearly uniform, and the right τ depends on the Q-values.
 
   - id: agai-fqxzb7
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -242,6 +252,7 @@ questions:
       prompt counter-changes.
 
   - id: agai-9m583w
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -255,6 +266,7 @@ questions:
       so both cannot be better off at once.
 
   - id: agai-92cq38
+    status: retired
     rev: 2
     type: truefalse
     difficulty: easy
@@ -268,6 +280,7 @@ questions:
       game is a repeated normal-form game. Each single step is the one-shot game.
 
   - id: agai-3wpbqr
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -293,6 +306,7 @@ questions:
       cooperated last time".
 
   - id: agai-qtn8gj
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -318,6 +332,7 @@ questions:
       social welfare or robustness to opponents.
 
   - id: agai-654xyz
+    status: retired
     type: multi
     difficulty: medium
     level: remember
@@ -346,6 +361,7 @@ questions:
       since my best policy depends on yours.
 
   - id: agai-r5tc76
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -370,6 +386,7 @@ questions:
       and so on. Best responses chase each other around the 0.5 equilibrium.
 
   - id: agai-wfez43
+    status: retired
     type: multi
     difficulty: hard
     level: analyze
@@ -398,6 +415,7 @@ questions:
       those two notions they have converged.
 
   - id: agai-ekkc9k
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -426,6 +444,7 @@ questions:
       i's transitions and expected rewards, and its learning targets go stale.
 
   - id: agai-3ydr4d
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -451,6 +470,7 @@ questions:
       environment, and bootstrapped targets go stale.
 
   - id: agai-q6zhcg
+    status: retired
     type: cloze
     difficulty: medium
     level: remember
@@ -476,6 +496,7 @@ questions:
       counterfactuals: what if this agent had acted differently?
 
   - id: agai-x2r5es
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -504,6 +525,7 @@ questions:
       what the others do.
 
   - id: agai-ntt472
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -529,6 +551,7 @@ questions:
       desirable ones are often harder to reach.
 
   - id: agai-umba2s
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -557,6 +580,7 @@ questions:
       nothing and a plant pays +1, so both learn that plants are safe.
 
   - id: agai-89bkk6
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -570,6 +594,7 @@ questions:
       yet be unreachable.
 
   - id: agai-bwq9f7
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -594,6 +619,7 @@ questions:
       states grow the same way, which makes every other challenge worse.
 
   - id: agai-8aqrs7
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -622,6 +648,7 @@ questions:
       avoids −30. Both drift to c and get stuck at (c, c) = 5.
 
   - id: agai-rggjeb
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -653,6 +680,7 @@ questions:
       recipe generalises and is a standard baseline.
 
   - id: agai-tarbf4
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -681,6 +709,7 @@ questions:
       which pays off once the joint space blows up, as in level-based foraging.
 
   - id: agai-dz5bma
+    status: retired
     type: truefalse
     difficulty: hard
     level: analyze
@@ -694,6 +723,7 @@ questions:
       when the partner also plays a.
 
   - id: agai-76s4hd
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -719,6 +749,7 @@ questions:
       experiences, so its MDP is not fixed.
 
   - id: agai-cygx8v
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -743,6 +774,7 @@ questions:
       needs one entry per state-action pair, too many for complex environments.
 
   - id: agai-3xgrja
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -767,6 +799,7 @@ questions:
       unavailable or intractable, while Q-learning needs only sampled transitions.
 
   - id: agai-ufwad2
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -795,6 +828,7 @@ questions:
       non-stationary environment and no guarantees.
 
   - id: agai-kvbk5a
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -819,6 +853,7 @@ questions:
       action and chooses the joint action for everyone.
 
   - id: agai-ppqwgb
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -846,6 +881,7 @@ questions:
       the number of agents, and it needs central control of everyone.
 
   - id: agai-gftyan
+    status: retired
     type: single
     difficulty: easy
     level: apply
