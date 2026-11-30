@@ -1,0 +1,390 @@
+# Paper: Shinn et al., Reflexion: Language Agents with Verbal Reinforcement
+# Learning (NeurIPS 2023). Actor, Evaluator and Self-Reflection, short and
+# long-term memory, the trial loop, the reinforcement learning framing, the
+# difference from Self-Refine, the HotpotQA and code ablations, self-test false
+# positives, and the limits (weak models, exploration, memory window).
+# Source: the paper note named below. No benchmark scores are keyed; results
+# appear only as directions and comparisons.
+course: AGAI
+lecture: AGAI-Paper-Reflexion
+title: "Paper: Reflexion"
+sort: 19
+note: "AGAI-Paper - Reflexion"
+questions:
+
+  - id: agai-76j6um
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Reflexion, Agent Memory]
+    section: Short and long-term memory
+    prompt: The Reflexion paper calls the store of reflections that the Actor reads on its next attempt ___ memory.
+    options:
+      - id: a
+        text: episodic
+        correct: true
+      - id: b
+        text: semantic
+        why: Semantic memory holds general facts. Reflexion's store holds lessons from the agent's own attempts.
+      - id: c
+        text: working
+        why: Working memory is what is held while in use, here the current trajectory in the prompt.
+    why: >-
+      The paper describes an episodic memory buffer of reflections from earlier
+      attempts, which is placed in the Actor's prompt on the next trial.
+
+  - id: agai-cahk8m
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Reflexion, Reinforcement Learning]
+    section: Why it is called reinforcement learning
+    prompt: In Reflexion, the policy is written as π_θ. What does θ consist of?
+    options:
+      - id: a
+        text: The actor language model and the memory of reflections
+        correct: true
+      - id: b
+        text: The actor's weights and the evaluator's reward function
+        why: The weights stay frozen and the reward function is fixed. Learning happens in the memory.
+      - id: c
+        text: The current trajectory and its scalar reward
+        why: These are inputs to the Self-Reflection model, which writes the next reflection.
+    why: >-
+      θ = {M_a, mem}: a fixed language model together with a memory. Learning
+      appends reflections to mem and never changes the weights.
+
+  - id: agai-ruuqff
+    type: match
+    difficulty: medium
+    level: apply
+    topics: [Reflexion]
+    section: Actor, Evaluator and Self-Reflection
+    prompt: Assign each evaluator to the task where the paper uses it.
+    targets:
+      - Question answering
+      - Household text game
+      - Code generation
+    pairs:
+      - id: a
+        text: Exact match with the reference answer
+        target: Question answering
+      - id: b
+        text: A rule flagging repeated actions or overly long attempts
+        target: Household text game
+      - id: c
+        text: Unit tests the agent writes itself
+        target: Code generation
+    why: >-
+      The evaluator depends on the task. An LLM judge was also tried for the
+      household game and for code; the paper uses no human evaluator.
+
+  - id: agai-ysk9ee
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Reflexion]
+    section: "The problem: agents that repeat their mistakes"
+    prompt: Why is a verbal reflection more useful to the agent than the failure signal alone?
+    options:
+      - id: a
+        text: It says which step went wrong and what to do instead
+        correct: true
+      - id: b
+        text: It turns the failure into a larger numeric reward
+        why: The reflection is text. Its value lies in what it says, since a number carries no direction.
+      - id: c
+        text: It removes the need for an evaluator
+        why: The reflection is written from the evaluator's result, so the evaluator stays.
+    why: >-
+      A failure signal only says that the attempt failed. The reflection does the
+      credit assignment in words, naming the faulty step, which the authors call
+      a semantic gradient.
+
+  - id: agai-kx8b5t
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Reflexion, Agent Memory]
+    section: Reflection fixes answers that retries cannot (HotpotQA)
+    prompt: >-
+      One HotpotQA variant puts only the previous failed trajectory in the prompt;
+      another adds the self-reflection on top. The second improves further. What
+      does this show?
+    options:
+      - id: a
+        text: Explaining why it failed adds learning beyond seeing the failure
+        correct: true
+      - id: b
+        text: Replaying the failed trajectory gives no benefit at all
+        why: Episodic memory of the last trajectory did help a little; the reflection added more.
+      - id: c
+        text: Any longer prompt improves accuracy on multi-hop questions
+        why: Both variants have long prompts. The difference is the explanation written in the reflection.
+    why: >-
+      The authors read this as reflection-guided refinement beating refinement
+      alone: writing down why the attempt failed is what carries the extra
+      learning.
+
+  - id: agai-yegtn7
+    type: truefalse
+    difficulty: medium
+    level: remember
+    topics: [Reflexion]
+    section: Reflection fixes answers that retries cannot (HotpotQA)
+    statement: >-
+      On HotpotQA, baselines given more trials at temperature 0.7 without
+      reflection solved none of the tasks they failed in the first trial.
+    answer: true
+    why: >-
+      Plain retries did nothing. With a reflection in memory, every actor
+      improved over several trials.
+
+  - id: agai-jvf8nz
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [Reflexion]
+    section: Programming
+    prompt: >-
+      An ablation removed parts of Reflexion on hard Rust coding problems. Which
+      statements match its results?
+    options:
+      - id: a
+        text: Without test generation, results fell below the base model
+        correct: true
+      - id: b
+        text: Without the reflection step, there was no gain over the base model
+        correct: true
+      - id: c
+        text: Tests and retries alone recovered most of the full method's gain
+        why: Without reflection there was no gain at all; the tests found errors but the fixes missed them.
+      - id: d
+        text: Reflection without tests still beat the base model
+        why: Without tests the agent could not tell if its code was right and edited working code into broken code.
+    why: >-
+      Both parts are needed: tests give a reliable signal and the reflection
+      turns it into a fix. Blind trial and error does not work on hard tasks.
+
+  - id: agai-qgegse
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Reflexion]
+    section: Programming
+    prompt: Why does Reflexion score below the base model on MBPP Python?
+    options:
+      - id: a
+        text: Its own tests often pass wrong code, which then gets submitted
+        correct: true
+      - id: b
+        text: Its own tests often fail correct code, which then gets rewritten
+        why: These false negatives are the less harmful case, since a reflection can spot the bad test.
+      - id: c
+        text: Python is harder for the model to debug than Rust
+        why: Reflexion improved HumanEval Python. The problem is specific to the tests generated for MBPP.
+    why: >-
+      When all internal tests pass, the agent stops and submits. Flawed tests
+      that pass a wrong solution (false positives) were far more common on MBPP
+      Python than on HumanEval Python.
+
+  - id: agai-nz2529
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Reflexion]
+    section: Programming
+    statement: Reflexion uses the coding benchmark's hidden test cases as feedback during its trials.
+    answer: false
+    why: >-
+      It uses only tests it writes itself, so a result still counts as pass@1.
+      Systems that debug against ground-truth tests are not eligible for pass@1.
+
+  - id: agai-wtnmam
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Reflexion, Self-Refine]
+    section: How it differs from Self-Refine
+    prompt: How does Reflexion differ from Self-Refine, according to its authors?
+    options:
+      - id: a
+        text: It carries lessons across attempts in memory and handles multi-step decisions
+        correct: true
+      - id: b
+        text: It refines a single generation within one attempt and keeps no memory
+        why: That describes Self-Refine.
+      - id: c
+        text: It critiques its output by updating the model's weights
+        why: Neither method changes weights. Both work through text in the prompt.
+    why: >-
+      Self-Refine improves one generation on single-step reasoning tasks.
+      Reflexion learns from a success signal over repeated attempts, including
+      long decision-making tasks.
+
+  - id: agai-8bnpdj
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Reflexion]
+    section: Failure modes and limits
+    prompt: >-
+      A team runs Reflexion with a small open code model and sees no improvement
+      over the plain model. Which explanation does the paper support?
+    options:
+      - id: a
+        text: Useful self-correction appears only in stronger, larger models
+        correct: true
+      - id: b
+        text: The memory window holds too few reflections for code tasks
+        why: The code agent kept a single reflection and still improved with GPT-4.
+      - id: c
+        text: Code tasks need a human evaluator to judge each attempt
+        why: The code agent judges itself with its own unit tests.
+    why: >-
+      With StarChat-beta, Reflexion matched the baseline exactly. The authors
+      conclude that the ability to write useful self-corrections emerges in
+      stronger models.
+
+  - id: agai-2szt6m
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Reflexion]
+    section: Failure modes and limits
+    prompt: Why did Reflexion fail to improve meaningfully on the WebShop shopping task?
+    options:
+      - id: a
+        text: The task needs diverse, creative exploration that reflections did not supply
+        correct: true
+      - id: b
+        text: The prompt overflowed the context window after a few trials
+        why: The memory holds only a few reflections. The problem was unhelpful reflections.
+      - id: c
+        text: The evaluator could not tell a failed purchase from a good one
+        why: The explanation given is about exploration and local minima.
+    why: >-
+      Language-based policy optimisation can get stuck in local minima. In
+      ALFWorld the possible actions are visible in the observations, while
+      shopping search needs varied queries.
+
+  - id: agai-8yn927
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Reflexion, Agent Memory]
+    section: Short and long-term memory
+    statement: In Reflexion, the current trajectory is short-term memory and the stored reflections are long-term memory.
+    answer: true
+    why: >-
+      The Actor's prompt holds both: recent detail from this attempt and lessons
+      from earlier ones, bounded to the last few reflections.
+
+  - id: agai-gch8kb
+    type: order
+    difficulty: easy
+    level: remember
+    topics: [Reflexion]
+    section: The loop
+    prompt: Put one Reflexion trial in order, starting with the attempt.
+    items:
+      - id: a
+        text: The Actor produces a trajectory
+      - id: b
+        text: The Evaluator scores the trajectory
+      - id: c
+        text: The Self-Reflection model writes feedback in words
+      - id: d
+        text: The reflection is appended to memory
+      - id: e
+        text: The next trial reads the memory in its prompt
+    why: >-
+      The loop repeats until a trajectory passes or the trials run out. Only the
+      memory changes between trials.
+
+  - id: agai-6mt2pj
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [Reflexion]
+    section: Failure modes and limits
+    prompt: Which are limits of Reflexion that its authors report?
+    options:
+      - id: a
+        text: It depends on the quality of its self-evaluation
+        correct: true
+      - id: b
+        text: It can get stuck in non-optimal local minima
+        correct: true
+      - id: c
+        text: Its long-term memory is a short sliding window
+        correct: true
+      - id: d
+        text: It must fine-tune the Actor after each failed trial
+        why: Reflexion never updates weights. Its learning is text in memory.
+      - id: e
+        text: It needs a human to label every failed attempt
+        why: The evaluators are automatic, such as exact match, heuristics, an LLM or self-written tests.
+    why: >-
+      The authors also note there is no formal guarantee of success, and that
+      generated code should run in an isolated environment.
+
+  - id: agai-zba42z
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Reflexion]
+    section: Reflection keeps improving where retries plateau (ALFWorld)
+    prompt: >-
+      In ALFWorld, an agent types "use desklamp 1" and gets "Nothing happens"
+      four times in a row. What does Reflexion's heuristic evaluator do?
+    options:
+      - id: a
+        text: Ends the trial as failed and triggers a self-reflection
+        correct: true
+      - id: b
+        text: Waits until the attempt passes 30 actions
+        why: That is the second trigger. Repeating an action with the same response more than 3 times is enough.
+      - id: c
+        text: Resets the game and retries with no reflection
+        why: That is what the baseline does at the same point.
+    why: >-
+      The heuristic flags the same action with the same response more than 3
+      times (a sign of hallucination) or more than 30 actions (inefficient
+      planning).
+
+  - id: agai-8cagmx
+    type: truefalse
+    difficulty: hard
+    level: understand
+    topics: [Reflexion, ReAct]
+    section: Reflection keeps improving where retries plateau (ALFWorld)
+    statement: On ALFWorld, ReAct without reflection keeps improving steadily across trials, only more slowly than with it.
+    answer: false
+    why: >-
+      ReAct alone plateaus after about six trials and keeps failing through
+      hallucination. With reflection the agent keeps improving over 12 trials.
+
+  - id: agai-phufh9
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Reflexion]
+    section: "Worked trace: the mug and the desk lamp"
+    prompt: >-
+      Task: examine the mug with the desk lamp. Trial 1 picks up the mug first,
+      then never manages to use the lamp. Which reflection would best help trial 2?
+    options:
+      - id: a
+        text: "Find the lamp first; it is on desk 1. Then get the mug and use the lamp."
+        correct: true
+      - id: b
+        text: "The trial failed, so try again more carefully."
+        why: This only restates the failure. It names no faulty step and no fix.
+      - id: c
+        text: "Search all drawers before the desks."
+        why: The drawers were searched already, and they hold neither object.
+    why: >-
+      The paper's reflection names the faulty order of subgoals (mug before lamp)
+      and carries a concrete fact into the next attempt. Trial 2 then succeeds in
+      three actions.

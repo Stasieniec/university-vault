@@ -12,7 +12,7 @@ sort: 18
 note: "AGAI-Paper - ReAct"
 questions:
 
-  - id: new
+  - id: agai-erbkh4
     type: cloze
     difficulty: easy
     level: remember
@@ -33,7 +33,7 @@ questions:
       The new action space is the union of the environment's actions and the
       space of language. An action in the language space is a thought.
 
-  - id: new
+  - id: agai-46vx5k
     type: single
     difficulty: medium
     level: understand
@@ -58,7 +58,7 @@ questions:
       later step can read it. It composes useful information by reasoning over
       what is already there.
 
-  - id: new
+  - id: agai-ry93uz
     type: single
     difficulty: medium
     level: apply
@@ -83,7 +83,7 @@ questions:
       (decomposing the goal, noticing a finished subgoal, guessing where an
       object is) and otherwise just acts.
 
-  - id: new
+  - id: agai-936388
     type: match
     difficulty: medium
     level: understand
@@ -109,7 +109,7 @@ questions:
       Act keeps acting without reasoning, CoT keeps reasoning without acting, and
       Standard answers directly.
 
-  - id: new
+  - id: agai-7jyrah
     type: single
     difficulty: medium
     level: understand
@@ -131,7 +131,7 @@ questions:
       matching sentence, so the model has to state in words what to look for
       next, as a person browsing Wikipedia would.
 
-  - id: new
+  - id: agai-xhdxq2
     type: multi
     difficulty: easy
     level: remember
@@ -159,7 +159,7 @@ questions:
       returns the next sentence containing a string, and finish ends the task
       with an answer.
 
-  - id: new
+  - id: agai-nxdv35
     type: single
     difficulty: hard
     level: understand
@@ -185,7 +185,7 @@ questions:
       Chain-of-thought reasons only from what is in its parameters, so it states
       made-up facts. ReAct's trajectories are grounded in retrieved text.
 
-  - id: new
+  - id: agai-4w2qkq
     type: single
     difficulty: hard
     level: analyze
@@ -212,7 +212,7 @@ questions:
       Repeating earlier thoughts and actions is a loop, which the authors count
       as a reasoning error. They suspect greedy decoding as its cause.
 
-  - id: new
+  - id: agai-3d2wv9
     type: truefalse
     difficulty: medium
     level: remember
@@ -224,7 +224,7 @@ questions:
       ReAct is slightly behind chain-of-thought on HotpotQA and ahead on FEVER,
       where a claim can turn on a small detail that has to be looked up.
 
-  - id: new
+  - id: agai-hr6xv2
     type: single
     difficulty: medium
     level: understand
@@ -245,7 +245,7 @@ questions:
       A weak majority among the sampled answers suggests the model's internal
       knowledge is unsure, so it switches to looking things up with ReAct.
 
-  - id: new
+  - id: agai-x8v279
     type: single
     difficulty: hard
     level: analyze
@@ -267,7 +267,7 @@ questions:
       Backing off from one to the other uses internal and external knowledge
       where each is strongest.
 
-  - id: new
+  - id: agai-msdx39
     type: single
     difficulty: medium
     level: understand
@@ -289,7 +289,7 @@ questions:
       facts, which may be hallucinated. ReAct data teaches it how to access
       information, a more general skill.
 
-  - id: new
+  - id: agai-tepknv
     type: truefalse
     difficulty: hard
     level: remember
@@ -302,7 +302,7 @@ questions:
       reasoning and acting from a few examples is too hard for them. Fine-tuned,
       it becomes the best.
 
-  - id: new
+  - id: agai-v3vk7m
     type: order
     difficulty: medium
     level: understand
@@ -322,7 +322,7 @@ questions:
       Hand-written traces do not scale, so the model's own correct trajectories
       (3,000 of them) become the training data, as in STaR.
 
-  - id: new
+  - id: agai-z46rrw
     type: single
     difficulty: medium
     level: analyze
@@ -346,7 +346,7 @@ questions:
       lacked commonsense about where objects are. Echoing feedback does not
       replace reasoning about the task.
 
-  - id: new
+  - id: agai-qkb636
     type: multi
     difficulty: medium
     level: remember
@@ -373,7 +373,7 @@ questions:
       The fourth claimed property is "performant and robust". Prompts are easy to
       write because annotators just type their thoughts next to their actions.
 
-  - id: new
+  - id: agai-afkm38
     type: single
     difficulty: easy
     level: apply
@@ -398,7 +398,7 @@ questions:
       succeed. An RL policy's parameters cannot be edited by hand, and changing a
       few actions may not change the rest of its behaviour.
 
-  - id: new
+  - id: agai-bu6f2z
     type: truefalse
     difficulty: easy
     level: remember
@@ -413,7 +413,7 @@ questions:
       prior. A large pretrained model already has one, so PaLM-540B is simply
       prompted.
 
-  - id: new
+  - id: agai-p6m6c8
     type: truefalse
     difficulty: medium
     level: understand

@@ -14,7 +14,7 @@ sort: 15
 note: "AGAI-L09 - Agentic Retrieval"
 questions:
 
-  - id: new
+  - id: agai-qtdm27
     type: multi
     difficulty: easy
     level: remember
@@ -23,7 +23,7 @@ questions:
     prompt: Which are problems of an LLM that answers from its parameters alone?
     options:
       - id: a
-        text: It cannot memorise all long-tail knowledge
+        text: It misses much rare, long-tail knowledge
         correct: true
       - id: b
         text: Its knowledge goes stale and is hard to update
@@ -42,7 +42,7 @@ questions:
       verify and hallucinates, and is expensive. A datastore can be updated
       without retraining, and answers can cite it.
 
-  - id: new
+  - id: agai-q67et6
     type: single
     difficulty: easy
     level: understand
@@ -51,11 +51,11 @@ questions:
     prompt: Why does a modern RAG pipeline combine dense retrieval with BM25?
     options:
       - id: a
-        text: Dense retrieval misses exact terms such as names and codes, which BM25 matches
-        correct: true
-      - id: b
         text: BM25 captures meaning, which dense retrieval misses
         why: It is the other way round. Dense retrieval captures meaning; BM25 handles exact term matches.
+      - id: b
+        text: Dense retrieval misses exact names, which BM25 matches
+        correct: true
       - id: c
         text: BM25 is needed to rerank the dense results
         why: Reranking is done by a cross-encoder on the combined candidates.
@@ -67,7 +67,7 @@ questions:
       exact names, codes and acronyms. Sparse BM25 handles those. The combined
       candidates are then reranked.
 
-  - id: new
+  - id: agai-pys3yb
     type: single
     difficulty: medium
     level: understand
@@ -76,20 +76,19 @@ questions:
     prompt: Why is a cross-encoder used to rerank a short list of candidates instead of to search the whole corpus?
     options:
       - id: a
-        text: Reading query and passage together is accurate but too slow for every passage
-        correct: true
-      - id: b
-        text: It cannot score passages that contain exact names or codes
+        text: It cannot score passages containing exact names or codes
         why: That is the weakness of dense retrieval. A cross-encoder reads the full text of query and passage.
-      - id: c
-        text: It needs the passages to be prepended to the prompt first
+      - id: b
+        text: It needs the passages prepended to the prompt first
         why: Prepending is what happens to the final passages for generation, after reranking.
+      - id: c
+        text: Joint reading is accurate but too slow for every passage
+        correct: true
     why: >-
-      A cross-encoder reads query and passage together, which gives accurate
-      relevance scores but costs a full model pass per pair, so it only reorders
-      the top candidates.
+      A cross-encoder reads query and passage together, which is accurate but
+      costs a full model pass per pair. So it reorders only the top candidates.
 
-  - id: new
+  - id: agai-a2n87v
     type: truefalse
     difficulty: easy
     level: remember
@@ -103,7 +102,7 @@ questions:
       These distractors are the harder problem. With large context windows the
       bottleneck moves from fitting passages in to filtering them.
 
-  - id: new
+  - id: agai-t7wquw
     type: single
     difficulty: medium
     level: understand
@@ -125,9 +124,9 @@ questions:
         why: Position matters. The passage in first place gives the highest accuracy.
     why: >-
       Models use the beginning and end of their context and largely ignore the
-      middle, so a passage there helps about as much as no passage at all.
+      middle. A passage there helps about as much as none.
 
-  - id: new
+  - id: agai-b9x9j8
     type: single
     difficulty: medium
     level: apply
@@ -138,23 +137,23 @@ questions:
       don't use the euro?" and answers badly. What is the main reason?
     options:
       - id: a
-        text: The answer needs two lists combined, and one query rarely brings back both
-        correct: true
-      - id: b
         text: The question contains exact terms that dense retrieval misses
         why: Hybrid retrieval covers exact terms. The problem is that the answer is in no single passage.
-      - id: c
+      - id: b
         text: The retrieved passages are too long for the context window
         why: Context windows are large enough for many passages. One retrieval step simply does not cover several facts.
-      - id: d
+      - id: c
         text: The model was not fine-tuned on the datastore
         why: RAG works without changing the model. The failure comes from retrieving only once.
+      - id: d
+        text: Two lists must be combined, and one query rarely returns both
+        correct: true
     why: >-
       Standard RAG assumes the answer is in the retrieved documents. A multi-hop
       question needs several facts, each found by its own retrieval, then
       intersected in working memory.
 
-  - id: new
+  - id: agai-4hqmcd
     type: match
     difficulty: medium
     level: understand
@@ -183,7 +182,7 @@ questions:
       few tokens. Self-RAG learns a retrieve token from critic-model labels.
       SEARCH-R1 learns when to write a search query by RL.
 
-  - id: new
+  - id: agai-dry82q
     type: truefalse
     difficulty: medium
     level: understand
@@ -195,32 +194,32 @@ questions:
       It prepends freshly retrieved passages on a fixed schedule. Passages
       retrieved for the text so far explain what comes next.
 
-  - id: new
+  - id: agai-ausu9u
     type: single
     difficulty: medium
     level: understand
     topics: [Reinforcement Learning, Supervised Fine-Tuning (SFT), "Prompting, imitating or learning the search loop"]
     section: "Prompting, imitating or learning the search loop"
-    prompt: What does RL teach a search agent that supervised fine-tuning on search demonstrations does not?
+    prompt: Beyond the syntax of a search call, what does RL teach a search agent?
     options:
       - id: a
+        text: Which retriever to use for each query
+        why: The agent has one search engine. RL teaches when searching pays off and when to reformulate.
+      - id: b
         text: When a search is worth its cost and when to reformulate
         correct: true
-      - id: b
-        text: The syntax of the search call
-        why: Imitating demonstrations already teaches the syntax. RL adds the utility of searching.
       - id: c
         text: How to read the retrieved passages verbatim
         why: The model reads passages in both setups. What RL adds is judging when searching pays off.
       - id: d
-        text: How to imitate a teacher's trajectories exactly
+        text: How to imitate a teacher's search trajectories
         why: That is what SFT does, and its performance is capped by those demonstrations.
     why: >-
       SFT teaches the syntax of calling a search engine. RL, from a verifiable
       outcome reward, teaches its utility: when to search, when to reformulate,
       when the retrieved text is relevant.
 
-  - id: new
+  - id: agai-2hggeq
     type: multi
     difficulty: medium
     level: understand
@@ -244,7 +243,7 @@ questions:
       SFT imitates demonstrations, so it is no better than they are, and
       demonstrations of reasoning plus search are costly to collect at scale.
 
-  - id: new
+  - id: agai-c8snmh
     type: multi
     difficulty: medium
     level: understand
@@ -253,7 +252,7 @@ questions:
     prompt: In the MDP of a reasoning-search agent, which statements are correct?
     options:
       - id: a
-        text: The state includes all passages retrieved so far
+        text: The state includes the passages retrieved so far
         correct: true
       - id: b
         text: An action is the next token
@@ -268,11 +267,11 @@ questions:
         text: The discount is set well below 1 to favour short answers
         why: The discount is typically 1, since the task is episodic.
     why: >-
-      The state is prompt, reasoning tokens and retrieved passages; an action is
-      the next token; appending is deterministic, but after a search the
-      environment appends passages. The reward is +1 for a correct final answer.
+      The state holds the prompt, reasoning tokens and retrieved passages, and an
+      action is the next token. After a search the environment appends passages.
+      The reward is +1 for a correct final answer.
 
-  - id: new
+  - id: agai-2bbs8y
     type: single
     difficulty: easy
     level: remember
@@ -281,20 +280,20 @@ questions:
     prompt: What did R1-Zero show when GRPO was applied to a base model with no SFT?
     options:
       - id: a
-        text: Chain-of-thought and self-correction emerged from outcome rewards alone
-        correct: true
-      - id: b
         text: The model learned to call a search engine by itself
         why: R1 reasons only from parametric memory. Searching is what SEARCH-R1 adds.
-      - id: c
+      - id: b
         text: Training diverged without a cold-start SFT stage
         why: R1-Zero did learn to reason; its problem was hard-to-read outputs, which cold-start SFT addresses in R1.
+      - id: c
+        text: Reasoning and self-correction emerged from outcome rewards
+        correct: true
     why: >-
       Without explicit supervision, chain-of-thought, self-correction and length
       scaling emerged. Its outputs were hard to read, which DeepSeek-R1's
       four-stage pipeline fixes.
 
-  - id: new
+  - id: agai-u87sap
     type: order
     difficulty: medium
     level: remember
@@ -311,36 +310,33 @@ questions:
       - id: d
         text: Alignment RL for helpfulness and safety
     why: >-
-      Cold-start SFT gives a readable format and prevents early divergence;
-      reasoning RL follows; the best RL rollouts are distilled back by SFT; a
-      final RL stage aligns for helpfulness and safety.
+      Cold-start SFT gives a readable format. Reasoning RL follows, the best RL
+      rollouts are distilled back by SFT, and a final RL stage aligns for
+      helpfulness and safety.
 
-  - id: new
+  - id: agai-2k3vpw
     type: cloze
     difficulty: easy
     level: remember
     topics: [SEARCH-R1, ReAct, "SEARCH-R1: training the ReAct loop"]
     section: "SEARCH-R1: training the ReAct loop"
-    prompt: In SEARCH-R1's trajectory, retrieved passages appear inside the ___ tag, which plays the role of ReAct's Observation.
+    prompt: In SEARCH-R1's trajectory, the search tag holding the query plays the role of ReAct's ___.
     options:
       - id: a
-        text: "<think>"
-        why: The think tag holds the model's reasoning, ReAct's Thought.
-      - id: b
-        text: "<search>"
-        why: The search tag holds the query, ReAct's Action.
-      - id: c
-        text: "<information>"
+        text: Action
         correct: true
-      - id: d
-        text: "<answer>"
-        why: The answer tag holds the final answer that the reward scores.
+      - id: b
+        text: Thought
+        why: The think tag is the Thought, free reasoning before acting.
+      - id: c
+        text: Observation
+        why: The information tag, holding retrieved passages, is the Observation.
     why: >-
       Think is the Thought, search the Action and information the Observation.
-      The information tokens come from the search engine and are masked from
-      the loss.
+      Writing a query is the model's action; the engine's reply is what it
+      observes.
 
-  - id: new
+  - id: agai-zwpbts
     type: single
     difficulty: medium
     level: understand
@@ -349,11 +345,11 @@ questions:
     prompt: What does the KL term in SEARCH-R1's objective do?
     options:
       - id: a
-        text: Keeps the policy close to a frozen pre-RL copy of the model
-        correct: true
-      - id: b
         text: Penalises searches that return irrelevant passages
         why: No term scores the retrieved passages. The KL term compares the policy with a reference model.
+      - id: b
+        text: Keeps the policy close to a frozen pre-RL copy of the model
+        correct: true
       - id: c
         text: Gives partial credit for following the tag format
         why: That is the format reward, from the follow-up study.
@@ -361,11 +357,11 @@ questions:
         text: Rewards answers that match the gold answer
         why: That is the exact-match reward term, the other half of the objective.
     why: >-
-      The objective is expected exact-match reward minus beta times the KL
-      divergence from the frozen reference, so the model chases reward without
+      The objective is expected exact-match reward minus a weighted KL
+      divergence from the frozen reference. The model chases reward without
       forgetting how to write.
 
-  - id: new
+  - id: agai-76t8bu
     type: single
     difficulty: medium
     level: understand
@@ -374,23 +370,23 @@ questions:
     prompt: Why does SEARCH-R1 mask the tokens inside the information tags from its RL loss?
     options:
       - id: a
-        text: The model did not write them, so training on them rewards or punishes it for external text
-        correct: true
-      - id: b
         text: The exact-match reward cannot be computed when passages are present
         why: The reward scores only the final answer, so passages do not interfere with it.
-      - id: c
+      - id: b
         text: To stop the model from copying passages into its answer
         why: Masking changes which tokens get gradients. It does not constrain what the answer contains.
-      - id: d
+      - id: c
         text: To save memory during the rollout
         why: Masking is about where gradients flow, and the result is stability and accuracy.
+      - id: d
+        text: They are external text the model did not write
+        correct: true
     why: >-
       Gradients through retrieved tokens would make the model waste capacity
       predicting Wikipedia and destabilise training. With the mask, gradients
       flow only through the model's own decisions.
 
-  - id: new
+  - id: agai-xk45mq
     type: truefalse
     difficulty: medium
     level: understand
@@ -402,25 +398,25 @@ questions:
       The mask applies to the KL term too, so neither part of the update is
       driven by text the model did not write.
 
-  - id: new
+  - id: agai-9wkqjk
     type: single
     difficulty: hard
     level: analyze
     topics: [SEARCH-R1, Retrieved-token loss masking]
     section: Retrieved-token loss masking
     prompt: >-
-      A team trains SEARCH-R1 but lets gradients flow through retrieved tokens.
-      What did the ablations show for this setup?
+      A team drops retrieved-token masking from SEARCH-R1. What did the
+      ablations show for this setup?
     options:
       - id: a
-        text: Lower accuracy, and training reward that can collapse
-        correct: true
-      - id: b
         text: Slower convergence, but the same final accuracy
         why: Masking was the largest single gain, so final accuracy suffers too.
-      - id: c
+      - id: b
         text: Better multi-hop accuracy from learning the corpus
         why: The gain from masking was strongest on multi-hop questions, so these suffer most without it.
+      - id: c
+        text: Lower accuracy, and a reward curve that can collapse
+        correct: true
       - id: d
         text: No change, since the reward only scores the final answer
         why: The reward is unchanged, but the gradient is spread over tokens the model did not write.
@@ -429,7 +425,7 @@ questions:
       multi-hop questions, and without it a 3B model's training reward
       collapsed.
 
-  - id: new
+  - id: agai-v56gsa
     type: order
     difficulty: medium
     level: understand
@@ -446,11 +442,11 @@ questions:
       - id: d
         text: The search counter is incremented and checked against the budget
     why: >-
-      The model writes until a terminator; a search query triggers the engine;
-      results are appended as an information block; the counter rises, and the
-      loop stops once the budget is used up.
+      The model writes until a terminator and a search query triggers the
+      engine. Results are appended as an information block, then the counter
+      rises, and the loop stops once the budget is used up.
 
-  - id: new
+  - id: agai-quj4ed
     type: multi
     difficulty: medium
     level: remember
@@ -474,7 +470,7 @@ questions:
       The template prescribes only the tags; the reward is binary exact match.
       Tag use, query reformulation and self-verification emerged from it.
 
-  - id: new
+  - id: agai-9bsj2d
     type: single
     difficulty: easy
     level: understand
@@ -483,11 +479,11 @@ questions:
     prompt: Why does SEARCH-R1's rollout cap the number of searches with a budget?
     options:
       - id: a
-        text: To prevent endless search loops while still allowing multi-hop reasoning
-        correct: true
-      - id: b
-        text: Because the retriever can return passages for one query only
+        text: Because the retriever answers one query per rollout
         why: The engine answers every search. The cap exists so the loop terminates.
+      - id: b
+        text: To stop endless loops while allowing multi-hop reasoning
+        correct: true
       - id: c
         text: To force the model to answer from parametric memory
         why: The budget still allows several searches, enough for multi-hop questions.
@@ -495,7 +491,7 @@ questions:
       A budget of four searches stops infinite loops but leaves room for
       several hops.
 
-  - id: new
+  - id: agai-7xtrkr
     type: match
     difficulty: medium
     level: understand
@@ -526,7 +522,7 @@ questions:
       goes into its reward. GRPO drops the value model, normalises rewards
       within a group, keeps three copies and subtracts the KL in the loss.
 
-  - id: new
+  - id: agai-rps5z2
     type: single
     difficulty: hard
     level: apply
@@ -537,14 +533,14 @@ questions:
       do the advantages of the tokens in the first rollout compare?
     options:
       - id: a
-        text: Every token in it gets the same positive advantage
-        correct: true
-      - id: b
         text: Tokens after a retrieval get a larger advantage than the ones before
         why: GRPO's baseline is one number per question, the same for every token, and blind to retrieval.
-      - id: c
+      - id: b
         text: Each token's advantage comes from a value model's estimate
         why: GRPO has no value model. That is PPO.
+      - id: c
+        text: Every token in it gets the same positive advantage
+        correct: true
       - id: d
         text: They are all zero, since half the group is correct
         why: A reward above the group mean gives a positive normalised advantage.
@@ -552,7 +548,7 @@ questions:
       GRPO's advantage is the rollout's reward minus the group mean, divided by
       the group standard deviation, and every token of the rollout gets it.
 
-  - id: new
+  - id: agai-vjrkbh
     type: single
     difficulty: medium
     level: understand
@@ -576,7 +572,7 @@ questions:
       GRPO has no critic to warm up, so it starts faster, but its reward
       collapses in long runs. PPO is stable and ends at a comparable reward.
 
-  - id: new
+  - id: agai-2432ae
     type: single
     difficulty: hard
     level: analyze
@@ -585,23 +581,23 @@ questions:
     prompt: What is Kanoulas' own hypothesis for why GRPO collapses when a search engine is in the loop?
     options:
       - id: a
-        text: Its group mean cannot tell better reasoning from luckier evidence
-        correct: true
-      - id: b
         text: Its value model overfits to the retrieved passages
         why: GRPO has no value model. PPO's value model reading the passages is what Kanoulas thinks helps.
-      - id: c
+      - id: b
         text: Its clipping range is too wide for long rollouts
         why: GRPO uses the same clipped form as PPO. The hypothesis is about the baseline.
-      - id: d
+      - id: c
         text: Its KL penalty is masked out by retrieved-token masking
         why: Masking removes retrieved tokens only. The KL penalty itself stays in GRPO's loss.
+      - id: d
+        text: Its group mean cannot tell better reasoning from luckier evidence
+        correct: true
     why: >-
       Rollouts of one question retrieve different evidence, so a higher reward
       may reflect luck. GRPO's group mean never sees the passages, while PPO's
       value model does.
 
-  - id: new
+  - id: agai-j5ydbx
     type: truefalse
     difficulty: medium
     level: understand
@@ -615,7 +611,7 @@ questions:
       R1 without search and SFT both did worse than plain RAG: access to
       retrieval mattered more than training without it.
 
-  - id: new
+  - id: agai-q77cp9
     type: single
     difficulty: medium
     level: understand
@@ -624,20 +620,20 @@ questions:
     prompt: SEARCH-R1 retrieves one, three or five passages per search. Why did three work best?
     options:
       - id: a
-        text: One often misses the relevant passage, and five add noisy context
-        correct: true
-      - id: b
-        text: Five passages exceed the context window
+        text: Five passages exceed the context window, so text is cut
         why: Five fit; top-5 converged fastest before its reward declined from noise.
+      - id: b
+        text: One misses relevant passages; five add noisy context
+        correct: true
       - id: c
-        text: One passage makes training unstable
+        text: One passage makes training unstable from the start
         why: Top-1 trained stably. Its problem was low recall.
     why: >-
       Top-1 has low recall; top-5 converges fast and then declines because of
       noisy context, the distractor problem again; top-3 balances precision and
       recall.
 
-  - id: new
+  - id: agai-gsfded
     type: single
     difficulty: medium
     level: understand
@@ -646,20 +642,20 @@ questions:
     prompt: In SEARCH-R1's own setup, what keeps the "search explosion" in check?
     options:
       - id: a
-        text: The search budget and the KL penalty
-        correct: true
-      - id: b
         text: Retrieved-token masking
         why: Masking controls where gradients flow, and it does not limit how often the model searches.
-      - id: c
+      - id: b
         text: An intermediate reward for retrieving the answer
         why: That reward, from the follow-up study, pushes towards more forced retrievals.
+      - id: c
+        text: The budget B and the KL penalty
+        correct: true
     why: >-
       The model learns that more search means more reward and over-searches
       simple questions. The budget and the KL penalty cap this; the follow-up
       study's format reward also helps.
 
-  - id: new
+  - id: agai-xat3je
     type: single
     difficulty: hard
     level: analyze
@@ -670,10 +666,10 @@ questions:
       raised training reward but lowered test accuracy. Why?
     options:
       - id: a
-        text: It pays wrong answers, so the agent collects it without answering correctly
+        text: It pays wrong outputs whose retrieval was good
         correct: true
       - id: b
-        text: It makes the agent stop searching
+        text: It makes the agent stop searching altogether
         why: It rewards retrieval, pushing the agent towards more forced retrievals.
       - id: c
         text: It conflicts with the masking of retrieved tokens
@@ -686,7 +682,7 @@ questions:
       gold answer. The outcome reward already suffices, and the bonus pushes
       forced retrievals over flexible reasoning.
 
-  - id: new
+  - id: agai-jgrpvj
     type: truefalse
     difficulty: medium
     level: understand
@@ -699,7 +695,7 @@ questions:
       search tags early, which base models need most. Too large a weight makes
       the model fit format over content.
 
-  - id: new
+  - id: agai-kafpaz
     type: single
     difficulty: hard
     level: analyze
@@ -710,11 +706,11 @@ questions:
       RL training and gets every question wrong. Why does GRPO collapse here?
     options:
       - id: a
-        text: Every rollout in a group scores 0, so every advantage is 0
-        correct: true
-      - id: b
         text: Its value model cannot estimate rewards for reasoning models
         why: GRPO has no value model; it is PPO's value function that gives stability here.
+      - id: b
+        text: Every rollout in a group scores 0, so every advantage is 0
+        correct: true
       - id: c
         text: The KL penalty pulls it back to the reasoning model's habits
         why: The issue is the missing learning signal, which comes from all-zero rewards.
@@ -726,7 +722,7 @@ questions:
       learning signal and the policy spirals. The study recommends a
       general-purpose base model.
 
-  - id: new
+  - id: agai-443jz3
     type: match
     difficulty: easy
     level: remember
@@ -752,7 +748,7 @@ questions:
       verbose searcher; dense E5 makes an efficient searcher with the best
       results.
 
-  - id: new
+  - id: agai-ny2cya
     type: truefalse
     difficulty: medium
     level: apply
@@ -766,7 +762,7 @@ questions:
       The learned search strategy transfers across retrievers, so swapping in a
       stronger one at inference is a free gain.
 
-  - id: new
+  - id: agai-kucmxf
     type: single
     difficulty: medium
     level: understand
@@ -775,7 +771,7 @@ questions:
     prompt: Why do search agents need more RL training questions than pure reasoning models?
     options:
       - id: a
-        text: They must learn to reason and to use a tool, interleaved
+        text: They must also learn tool use, interleaved with thinking
         correct: true
       - id: b
         text: Their exact-match reward is noisier than a maths checker
@@ -787,7 +783,7 @@ questions:
       Pure reasoning RL can work with tiny datasets. A search agent needs about
       100 questions for stable search behaviour, and more for multi-hop.
 
-  - id: new
+  - id: agai-2da8hx
     type: single
     difficulty: medium
     level: understand
@@ -796,20 +792,20 @@ questions:
     prompt: In knowledge agent ranking, what is ranked for each question?
     options:
       - id: a
-        text: The knowledge agents, by how well each would answer
-        correct: true
-      - id: b
         text: The passages in each agent's knowledge base
         why: Ranking passages is the older problem. Here the user agent decides which agents to ask.
-      - id: c
+      - id: b
         text: The answers, by how often agents agree on them
         why: The output is a ranking of agents for the question.
+      - id: c
+        text: The knowledge agents, by how well each would answer
+        correct: true
     why: >-
       The retrieval question changes from which documents to read to which
       agents to ask. The TREC Million LLM track scores such rankings with
       nDCG@10.
 
-  - id: new
+  - id: agai-s8atdy
     type: single
     difficulty: hard
     level: apply
@@ -821,11 +817,11 @@ questions:
       complementary-set evaluation, what is the better pick?
     options:
       - id: a
-        text: One of the strong experts plus the complementary one
-        correct: true
-      - id: b
         text: The two strong experts, since each is individually best
         why: Redundancy is penalised, and the best individuals need not form the best set.
+      - id: b
+        text: One of the strong experts plus the complementary one
+        correct: true
       - id: c
         text: All three, since more coverage is always rewarded
         why: Every expert above the cutoff is paid for, so the redundant one adds cost without new coverage.
