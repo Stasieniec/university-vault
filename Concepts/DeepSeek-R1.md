@@ -58,3 +58,6 @@ This contrasts with "System 1" (fast, pattern-matching) typical of standard LLM 
 - [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]] (reasoning LLMs)
 - [[AGAI-L07b - Reasoning in LLMs]] (RL for reasoning, the RL formulation of text generation)
 - [[AGAI-L09 - Agentic Retrieval]] (R1-Zero and the four-stage R1 pipeline, SEARCH-R1)
+- [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
+- [[AGAI-Paper - ReAct]]
+- [[AGAI-Paper - Reflexion]]
