@@ -11,7 +11,7 @@ topics:
   - "[[MLOps]]"
   - "[[Docker]]"
   - "[[Data Drift]]"
-status: draft
+status: complete
 ---
 
 # EPRM-Book Ch13: Planning for Operations
@@ -50,7 +50,7 @@ Observing a system takes **three steps**:
 
 1. **Instrumenting the system to produce telemetry.** In the simplest case, print statements writing to log files: the spam filter logs each analysed comment with its analysis time and spam score. Libraries such as **Prometheus** and **OpenTelemetry** (an open standard and toolkit for telemetry) record counters and distributions from the code: count requests and predicted spam, track inference latency as a distribution. Much infrastructure logs events by itself: web servers log every request, and remote-procedure-call libraries for microservices record which component calls which, how often, with what latency, so adopting one gives a lot of telemetry almost for free.
 2. **Collecting telemetry** from many instances and places into one store. Prometheus pulls metrics from the systems it monitors (explained in [[EPRM-L05 - Telemetry and CI-CD]]); **statsd** is the opposite, **push** design: a server that systems send their metrics to. **Apache Flume** and **LogStash** collect and process logs at scale. The focus is moving large volumes efficiently and with low latency.
-3. **Analysing telemetry**: extracting and aggregating measures (average response time from a server log) for dashboards and threshold alerts (see the lecture), for example phoning a developer if the whole blog has been unreachable for more than three minutes. Specialised tools trace latency through networks of microservices.
+3. **Analysing telemetry**: extracting and aggregating measures (average response time from a server log) for dashboards and threshold alerts ([[EPRM-L05 - Telemetry and CI-CD]]), for example phoning a developer if the whole blog has been unreachable for more than three minutes. Specialised tools trace latency through networks of microservices.
 
 On print statements the two sources differ: Kästner describes them as the simplest case of logging, while the lecture says never to use `print`, because a print has no level or timestamp and cannot be filtered or redirected by configuration ([[EPRM-L05 - Telemetry and CI-CD]]).
 
@@ -173,7 +173,7 @@ The course stack sits in this map: [[Apache Airflow]] for pipelines, [[MLflow]] 
 
 - Define operations and explain why it should be planned during system design.
 - Define service-level objectives and agreements, give examples, and explain why they are negotiated trade-offs.
-- Describe the three steps of observability, and push collection as in statsd.
+- Describe the three steps of observability, and pull (Prometheus) against push (statsd) collection.
 - Explain continuous integration, continuous deployment and canary releases in Kästner's terms.
 - Explain how containers and infrastructure as code make deployments consistent and rollback easy.
 - Say what orchestration and Kubernetes do, and when to adopt them.
@@ -191,7 +191,7 @@ The course stack sits in this map: [[Apache Airflow]] for pipelines, [[MLflow]] 
 > [!card]- What is a service-level objective?
 > A quality requirement for operating a system, such as maximum latency or minimum availability.
 
-> [!card]- Give three typical service-level objectives.
+> [!card]- Name typical service-level objectives.
 > Maximum latency, minimum throughput, minimum availability, maximum error rate, time to deploy.
 
 > [!card]- How does a service-level agreement differ from a service-level objective?
@@ -212,8 +212,8 @@ The course stack sits in this map: [[Apache Airflow]] for pipelines, [[MLflow]] 
 > [!card]- Why can remote-procedure-call libraries give telemetry almost for free?
 > They record which component calls which, how often and with what latency.
 
-> [!card]- What are the two most common analyses of telemetry?
-> Real-time trends on dashboards and threshold-based alerts.
+> [!card]- What is telemetry analysed into, per Kästner?
+> Aggregated measures for dashboards and threshold alerts.
 
 > [!card]- Why plan observability early?
 > Infrastructure with built-in telemetry is easy to adopt at the start, hard to switch to later.
@@ -242,8 +242,11 @@ The course stack sits in this map: [[Apache Airflow]] for pipelines, [[MLflow]] 
 > [!card]- What is AIOps?
 > Using machine learning to automate operations decisions such as scaling.
 
-> [!card]- Name four parts of an incident response plan.
-> Reporting channels, experts on call, recovery, prior telemetry, investigation, public communication.
+> [!card]- Name the preparation parts of an incident response plan.
+> Reporting channels, experts on call, processes for anticipated problems, recovery, telemetry collected in advance.
+
+> [!card]- What does an incident response plan cover after an incident?
+> Investigating the root cause, and public communication.
 
 > [!card]- Why collect telemetry before an incident happens?
 > To diagnose the scope and origin of a problem afterwards.
@@ -251,8 +254,11 @@ The course stack sits in this map: [[Apache Airflow]] for pipelines, [[MLflow]] 
 > [!card]- What is MLOps, relative to DevOps?
 > The variant of DevOps focused on operating ML pipelines and deploying models.
 
-> [!card]- Name four DevOps and MLOps principles.
-> Whole-process view, automation, elastic infrastructure, version everything, frequent releases, observability, shared goals.
+> [!card]- Name five DevOps and MLOps principles.
+> Whole-process view, automation, elastic infrastructure, versioning everything, frequent releases.
+
+> [!card]- Besides automation and frequent releases, which two DevOps principles concern people and visibility?
+> Emphasising observability, and shared goals and responsibilities.
 
 > [!card]- What three goals did MLOps practitioners name in Shankar et al.'s interview study?
 > Velocity, validation, versioning.

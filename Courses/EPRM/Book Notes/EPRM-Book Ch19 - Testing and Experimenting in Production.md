@@ -10,7 +10,7 @@ topics:
   - "[[Data Drift]]"
   - "[[CI-CD]]"
   - "[[Online and Offline Evaluation]]"
-status: draft
+status: complete
 ---
 
 # EPRM-Book Ch19: Testing and Experimenting in Production
@@ -81,7 +81,7 @@ For proxies especially, writing this down is what lets anyone interpret the numb
 
 **Implementing it** uses the observability infrastructure of [[EPRM-Book Ch13 - Planning for Operations]]. Developers add code that produces telemetry: log events through a logging library (loguru and log4j add timestamps and severity levels and write to files; client devices may send logs to a server later), or record numbers with Prometheus counters and histograms ([[EPRM-L05 - Telemetry and CI-CD]]). In the meeting example, the server logs each language-model call with a pointer to its transcript, and the web editor reports each edit to a summary.
 
-Analyses are **time-series** and run over **sliding windows**, so the measure tracks the current state and a change shows up quickly: corrections in the last thirty minutes, average inference latency over the last five. Observability tools express them as declarative queries. In Prometheus, average latency per window is the rate at which total latency grows divided by the rate at which the request count grows. Results go on dashboards such as Grafana, with alerts on thresholds.
+Analyses are **time-series** and run over **sliding windows**, so the measure tracks the current state and a change shows up quickly: corrections in the last thirty minutes, average inference latency over the last five. Observability tools express them as declarative queries. Results go on dashboards such as Grafana, with alerts on thresholds.
 
 **Scaling telemetry.** Telemetry can stress networks, storage and analysis. Decide how much to collect and how long to keep it: **sample** a subset, or store **extracted features** instead of raw inputs (no one wants to keep all raw video from every call). Rare events or uneven subpopulations may need adaptive sampling. Old data can go to a data lake or be dropped after the monitoring window, say two months.
 
@@ -172,8 +172,11 @@ Technically it is the same machinery as A/B testing (feature flags or load balan
 > [!card]- Why is model quality harder to measure in production than system success?
 > You need to know what the correct prediction would have been.
 
-> [!card]- Why are fast feature-level measures useful next to revenue?
-> Revenue reacts in weeks or months; behaviour measures react in minutes.
+> [!card]- Why track fast measures such as time spent reading summaries, besides subscriptions?
+> Subscriptions react in weeks or months; behaviour measures react in minutes.
+
+> [!card]- Why design feature-level success measures?
+> System success is hard to attribute to one component, such as meeting summaries.
 
 > [!card]- What is the wait-and-see strategy?
 > For predictions about the future, record the actual outcome later and compare.
@@ -190,8 +193,8 @@ Technically it is the same machinery as A/B testing (feature flags or load balan
 > [!card]- Why are recorded corrections a noisy quality signal?
 > Unedited output may still be wrong, and edits may add unrelated information.
 
-> [!card]- What is shadow execution?
-> The model predicts on production data, unused, and is compared with what the human did.
+> [!card]- How does shadow execution differ from a shadow release?
+> Shadow execution compares the model with a human's decisions; a shadow release compares new and old model.
 
 > [!card]- On which four dimensions do telemetry designs trade off?
 > Accuracy, reliability, cost, latency.
@@ -226,7 +229,7 @@ Technically it is the same machinery as A/B testing (feature flags or load balan
 > [!card]- How does hashing the user ID help A/B assignment?
 > It gives a stable, effectively random group, like hash mod 100 below 10.
 
-> [!card]- Why is 10 percent of 20 users against 15 percent of 2,158 weak evidence?
+> [!card]- In an A/B test, why is a 10 percent correction rate among 20 treatment users against 15 percent among 2,158 controls weak evidence?
 > The treatment group is too small; the difference may be noise.
 
 > [!card]- Which statistical test is common for A/B results?

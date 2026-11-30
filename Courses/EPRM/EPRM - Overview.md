@@ -109,9 +109,9 @@ Weights are not published. Each Canvas item is worth 10 points. Assignments 1-3 
 | [[EPRM-L03 - Containerization and Software Engineering Processes]] | complete |
 | [[EPRM-L04 - Deployment Patterns]] | draft (independent review pending) |
 | [[EPRM-Book Ch10 - Deploying a Model]] | draft (independent review pending) |
-| [[EPRM-L05 - Telemetry and CI-CD]] | draft |
-| [[EPRM-Book Ch13 - Planning for Operations]] | draft |
-| [[EPRM-Book Ch19 - Testing and Experimenting in Production]] | draft |
+| [[EPRM-L05 - Telemetry and CI-CD]] | complete |
+| [[EPRM-Book Ch13 - Planning for Operations]] | complete |
+| [[EPRM-Book Ch19 - Testing and Experimenting in Production]] | complete |
 
 ---
 

@@ -21,11 +21,11 @@ questions:
     prompt: The Reflexion paper calls the store of reflections that the Actor reads on its next attempt ___ memory.
     options:
       - id: a
-        text: episodic
-        correct: true
-      - id: b
         text: semantic
         why: Semantic memory holds general facts. Reflexion's store holds lessons from the agent's own attempts.
+      - id: b
+        text: episodic
+        correct: true
       - id: c
         text: working
         why: Working memory is what is held while in use, here the current trajectory in the prompt.
@@ -42,14 +42,14 @@ questions:
     prompt: In Reflexion, the policy is written as π_θ. What does θ consist of?
     options:
       - id: a
-        text: The actor language model and the memory of reflections
-        correct: true
-      - id: b
         text: The actor's weights and the evaluator's reward function
         why: The weights stay frozen and the reward function is fixed. Learning happens in the memory.
-      - id: c
+      - id: b
         text: The current trajectory and its scalar reward
         why: These are inputs to the Self-Reflection model, which writes the next reflection.
+      - id: c
+        text: The actor language model and the memory of reflections
+        correct: true
     why: >-
       θ = {M_a, mem}: a fixed language model together with a memory. Learning
       appends reflections to mem and never changes the weights.
@@ -113,14 +113,14 @@ questions:
       does this show?
     options:
       - id: a
-        text: Explaining why it failed adds learning beyond seeing the failure
-        correct: true
-      - id: b
         text: Replaying the failed trajectory gives no benefit at all
         why: Episodic memory of the last trajectory did help a little; the reflection added more.
-      - id: c
+      - id: b
         text: Any longer prompt improves accuracy on multi-hop questions
         why: Both variants have long prompts. The difference is the explanation written in the reflection.
+      - id: c
+        text: Explaining why it failed adds learning beyond seeing the failure
+        correct: true
     why: >-
       The authors read this as reflection-guided refinement beating refinement
       alone: writing down why the attempt failed is what carries the extra
@@ -175,11 +175,11 @@ questions:
     prompt: Why does Reflexion score below the base model on MBPP Python?
     options:
       - id: a
-        text: Its own tests often pass wrong code, which then gets submitted
-        correct: true
-      - id: b
         text: Its own tests often fail correct code, which then gets rewritten
         why: These false negatives are the less harmful case, since a reflection can spot the bad test.
+      - id: b
+        text: Its own tests often pass wrong code, which then gets submitted
+        correct: true
       - id: c
         text: Python is harder for the model to debug than Rust
         why: Reflexion improved HumanEval Python. The problem is specific to the tests generated for MBPP.
@@ -233,11 +233,11 @@ questions:
       over the plain model. Which explanation does the paper support?
     options:
       - id: a
-        text: Useful self-correction appears only in stronger, larger models
-        correct: true
-      - id: b
         text: The memory window holds too few reflections for code tasks
         why: The code agent kept a single reflection and still improved with GPT-4.
+      - id: b
+        text: Writing useful self-corrections needs a stronger base LLM
+        correct: true
       - id: c
         text: Code tasks need a human evaluator to judge each attempt
         why: The code agent judges itself with its own unit tests.
@@ -255,14 +255,14 @@ questions:
     prompt: Why did Reflexion fail to improve meaningfully on the WebShop shopping task?
     options:
       - id: a
-        text: The task needs diverse, creative exploration that reflections did not supply
-        correct: true
-      - id: b
         text: The prompt overflowed the context window after a few trials
         why: The memory holds only a few reflections. The problem was unhelpful reflections.
-      - id: c
+      - id: b
         text: The evaluator could not tell a failed purchase from a good one
         why: The explanation given is about exploration and local minima.
+      - id: c
+        text: The task needs diverse, creative exploration that reflections did not supply
+        correct: true
     why: >-
       Language-based policy optimisation can get stuck in local minima. In
       ALFWorld the possible actions are visible in the observations, while
@@ -355,7 +355,7 @@ questions:
 
   - id: agai-8cagmx
     type: truefalse
-    difficulty: hard
+    difficulty: medium
     level: understand
     topics: [Reflexion, ReAct]
     section: Reflection keeps improving where retries plateau (ALFWorld)
@@ -376,13 +376,13 @@ questions:
       then never manages to use the lamp. Which reflection would best help trial 2?
     options:
       - id: a
-        text: "Find the lamp first; it is on desk 1. Then get the mug and use the lamp."
-        correct: true
-      - id: b
-        text: "The trial failed, so try again more carefully."
+        text: "The trial failed, so retry the same plan more carefully."
         why: This only restates the failure. It names no faulty step and no fix.
+      - id: b
+        text: "Get the lamp on desk 1 first, then the mug."
+        correct: true
       - id: c
-        text: "Search all drawers before the desks."
+        text: "Search every drawer again before going to the desks."
         why: The drawers were searched already, and they hold neither object.
     why: >-
       The paper's reflection names the faulty order of subgoals (mug before lamp)

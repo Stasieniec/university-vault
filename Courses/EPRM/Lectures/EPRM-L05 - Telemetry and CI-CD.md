@@ -13,7 +13,7 @@ topics:
   - "[[GitFlow]]"
   - "[[Docker]]"
   - "[[MLOps]]"
-status: draft
+status: complete
 ---
 
 # EPRM-L05: Telemetry and CI/CD
@@ -129,7 +129,7 @@ Alerts go out by any channel, most often **email**, **instant messaging**, **SMS
 They are handled by an **alert manager**, which **fires** alerts when a rule's condition holds, lets users **manage** them (silence one during planned maintenance, mark it resolved), and **escalates** an alert nobody responds to.
 
 > [!warning] Alert fatigue
-> Too many alerts and people start ignoring them, including the real ones. Too few and issues go uncaptured. Severity lets only critical alerts interrupt someone, and an alert manager cuts the noise by deduplicating repeats and silencing alerts during planned work. A common rule from site reliability practice (from outside the course): only alert on something a person has to act on.
+> Too many alerts and people start ignoring them, including the real ones. Too few and issues go uncaptured. From outside the course: severity lets only critical alerts interrupt someone, and an alert manager cuts the noise by deduplicating repeats (Alertmanager, per its documentation) and silencing alerts during planned work. A common rule from site reliability practice (from outside the course): only alert on something a person has to act on.
 
 ### How the pieces fit: Prometheus
 
@@ -274,7 +274,7 @@ CI/CD makes deploying cheap, so teams deploy often, and telemetry makes that saf
 > [!exam]- Your fraud API has been live for three months. Each day someone checks the logs, a script sends a mock request every hour, and support forwards user complaints. Why is this not enough for an ML system, and what would a proactive setup do instead?
 > **Key points:** these checks are reactive and slow; a mock request only shows the service answers, not that predictions are good; ML fails silently, drift causes no crash; the world and dependent systems change; proactive: capture errors and abnormal activity, alert engineers immediately, so teams can deploy and forget.
 >
-> All three checks are reactive: they assume no complaints means no problem, rely on manual or casual checks, and give no deep picture of normal operation. A problem can run for a day before the log check, and many users leave without complaining, which is a terrible user experience for a system that should not be down long. The hourly mock request proves the API answers, which catches crashes, but an ML model fails silently: when input data drifts away from the training data the API still returns predictions with status 200, only worse ones, and nothing in the logs says so. The world keeps changing (new payment methods, new fraud patterns), and systems the API depends on will have downtime. A proactive setup instruments the system so it reports errors and abnormal activity itself, through logs and metrics on the system, the data and the business, shows them on dashboards, and alerts engineers immediately when something looks wrong. That also lets the team move on to new work and trust that an alert will call them back.
+> All three checks are reactive: they assume no complaints means no problem, rely on manual or casual checks, and give no deep picture of normal operation. A problem can run for a day before the log check, and many users leave without complaining, which is a terrible user experience for a system that should not be down long. The hourly mock request proves the API answers, which catches crashes, but an ML model fails silently: when input data drifts away from the training data the API still returns predictions with status 200, only worse ones, and nothing in the logs says so. The world keeps changing (new payment methods, a pandemic), and systems the API depends on will have downtime. A proactive setup instruments the system so it reports errors and abnormal activity itself, through logs and metrics on the system, the data and the business, shows them on dashboards, and alerts engineers immediately when something looks wrong. That also lets the team move on to new work and trust that an alert will call them back.
 
 > [!exam]- Name the four tools of telemetry. For each, say what it is for and what usually collects or handles it.
 > **Key points:** logs: text per operation, raw, for debugging, collected by a log aggregator; metrics: high-level numbers for what logs cannot easily give, stored in a time-series database; dashboards: visualise metrics so one look gives the status; alerts: notify the responsible people, handled by an alert manager.
@@ -292,9 +292,9 @@ CI/CD makes deploying cheap, so teams deploy often, and telemetry makes that saf
 > System monitoring covers the infrastructure and the general system, without knowing what the application computes or what data it handles: CPU and memory utilisation and latency; request counts, error codes and uptime; and configuration such as the served model version and environment settings, so behaviour changes can be tied to deployments. Data monitoring covers the input data and the model's output, and is mostly drift detection: the number of rows and data size, cardinality and distributions, data quality checks, shifts in feature distributions against training, and shifts in the predicted probabilities and output distribution. Business monitoring covers whether the system succeeds at its purpose: business KPIs, the model's predictive performance on production data, and A/B test results. Drift is caught by data monitoring: the system layer looks healthy because nothing crashes, and business metrics react late or need labels that arrive weeks later, while feature and output distributions change as soon as the data does.
 
 > [!exam]- What is alert fatigue, and how do severity levels and an alert manager help avoid it?
-> **Key points:** too many alerts get ignored, too few miss issues; severity (warning or critical) lets only critical alerts interrupt someone; an alert manager deduplicates repeats, silences alerts during planned work, resolves and escalates; false positives add noise.
+> **Key points:** too many alerts get ignored, too few miss issues; alerts differ in severity (warning or critical); an alert manager fires, silences, resolves and escalates; false positives add noise.
 >
-> Alert fatigue is what happens when a team gets so many alerts that it stops paying attention, so real problems are missed among the noise; the opposite failure, too few alerts, leaves issues uncaptured. Alerts differ in severity, warning or critical, and some are false positives that fire when nothing was wrong, which adds to the noise. Severity lets only critical alerts interrupt someone; warnings can wait. An alert manager handles alerts centrally: it fires them when a rule holds, cuts noise by deduplicating repeats and letting people silence alerts during planned work, lets them mark alerts resolved, and escalates alerts nobody acts on so real issues are not lost. A common rule from practice, from outside the course: only alert on what a person has to act on.
+> Alert fatigue is what happens when a team gets so many alerts that it stops paying attention, so real problems are missed among the noise; the opposite failure, too few alerts, leaves issues uncaptured. Alerts differ in severity, warning or critical, and some are false positives that fire when nothing was wrong, which adds to the noise. An alert manager handles alerts centrally: it fires them when a rule holds, lets people silence alerts during planned work and mark them resolved, and escalates alerts nobody acts on so real issues are not lost. Beyond the course material, severity can be used so only critical alerts interrupt someone while warnings wait, and alert managers such as Alertmanager also deduplicate repeats. A common rule from practice, from outside the course: only alert on what a person has to act on.
 
 > [!exam]- How much telemetry does a system need? Compare a pipeline that produces an internal quarterly report with a mission-critical fraud detection service.
 > **Key points:** depends on criticality; low-impact: basic system and drift monitoring; mission-critical: everything, in detail; plus an incident response plan and a 24h on-call rota; maturity frameworks require monitoring only at higher levels.
@@ -417,7 +417,7 @@ CI/CD makes deploying cheap, so teams deploy often, and telemetry makes that saf
 > An incident response plan and a 24-hour on-call rota.
 
 > [!card]- What does system monitoring cover?
-> Infrastructure, application and configuration, with no application or data logic.
+> Infrastructure, application and configuration, without knowing what the model computes or the data it handles.
 
 > [!card]- Why monitor the served model version?
 > To tie a change in behaviour to a deployment.
@@ -461,11 +461,8 @@ CI/CD makes deploying cheap, so teams deploy often, and telemetry makes that saf
 > [!card]- How does continuous delivery differ from continuous deployment?
 > Delivery keeps every change deployable but a person triggers production; deployment is automatic.
 
-> [!card]- In GitFlow with CD, where does a merge into develop deploy?
-> To acceptance.
-
-> [!card]- In GitFlow with CD, where does a merge into main deploy?
-> To production.
+> [!card]- What triggers continuous deployment to acceptance in GitFlow?
+> A merge into develop that passed CI.
 
 > [!card]- Why does frequent deployment through CD make telemetry more important?
 > Each deployment can change behaviour, and telemetry shows whether it did.

@@ -3,7 +3,7 @@ type: concept
 aliases: [data drift, distribution shift, data distribution shift, feature drift, concept drift, covariate shift, PSI, population stability index]
 course: [EPRM]
 tags: [mlops, monitoring, production]
-status: draft
+status: complete
 ---
 
 # Data Drift
@@ -11,7 +11,7 @@ status: draft
 ## Definition
 
 > [!definition] Data drift
-> **Data drift** is a change, after deployment, in the distribution of the data a model sees in production compared with the data it was trained on. In the EPRM course it is watched at three points: the **input data** (raw characteristics and distributions), the **features** (distribution shift) and the **output** (probability shift, output distribution shift). Drift makes an ML system **fail silently**: nothing crashes, the predictions just get worse.
+> **Data drift** is a change, after deployment, in the distribution of the production data (inputs, labels, or the relation between them) compared with the training data. In the EPRM course it is watched at three points: the **input data** (raw characteristics and distributions), the **features** (distribution shift) and the **output** (probability shift, output distribution shift). Drift makes an ML system **fail silently**: nothing crashes, the predictions just get worse.
 
 ## Intuition
 
@@ -26,7 +26,7 @@ General ML terminology, outside the EPRM slides, splits drift by which part of t
 - **Label shift** (prior shift): $P(Y)$ changes, $P(X \mid Y)$ stays. Example: the share of fraudulent transactions doubles.
 - **Concept drift**: $P(Y \mid X)$ changes: the same input now deserves a different answer. Example: fraudsters change tactics, so a transaction pattern that used to be safe is now suspicious.
 
-Input and feature monitoring can see covariate shift without labels. Concept drift cannot be seen in the inputs, or in the outputs of a fixed model, since neither distribution changes: it needs labels (predictive performance) or shows up in business metrics. Kästner also mentions **schema drift**; in general usage (outside the course) that is a change in the format of upstream data (a renamed column, a unit change), which looks like sudden drift and is really a pipeline problem.
+Input and feature monitoring can see covariate shift without labels. Concept drift cannot be seen in the inputs, or in the outputs of a fixed model, since neither distribution changes: it needs labels (predictive performance) or shows up in business metrics. Kästner also mentions **schema drift**: a silent change in the format of the input data (a renamed column, a unit change), which looks like sudden drift and is really a pipeline problem.
 
 ## Measuring it: the population stability index
 

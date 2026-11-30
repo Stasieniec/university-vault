@@ -3,7 +3,7 @@ type: concept
 aliases: ["CI/CD", continuous integration, continuous deployment, continuous delivery, CI pipeline, CD pipeline, GitHub Actions]
 course: [EPRM]
 tags: [software-engineering, process, mlops, deployment]
-status: draft
+status: complete
 ---
 
 # CI-CD
@@ -33,7 +33,7 @@ flowchart LR
   M -->|CD| PRD[Production]
 ```
 
-**A typical CI pipeline:** run the full test suite ([[Unit Testing|unit]] and [[Integration Testing|integration tests]]), build the [[Docker]] image or package, check formatting, run security checks (vulnerable dependencies, committed secrets), and any other standards the team agreed on.
+**A typical CI pipeline:** run the full test suite ([[Unit Testing|unit]] and [[Integration Testing|integration tests]]), build the [[Docker]] image or package, check formatting, run security checks (such as vulnerable dependencies), and any other standards the team agreed on.
 
 **A typical CD pipeline:** build the Docker image and deploy it to the target environment. In more detail (Kästner): upload the versioned container to a cloud service, start new instances, switch network routing to them, shut down the old ones. Keeping every version makes rollback a switch back to the previous image.
 

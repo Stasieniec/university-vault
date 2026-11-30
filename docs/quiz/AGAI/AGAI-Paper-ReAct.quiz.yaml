@@ -21,11 +21,11 @@ questions:
     prompt: ReAct augments the agent's action space with the space of ___, so that thoughts become actions.
     options:
       - id: a
-        text: language
-        correct: true
-      - id: b
         text: observations
         why: Observations come from the environment. ReAct adds free text that the model writes itself.
+      - id: b
+        text: language
+        correct: true
       - id: c
         text: rewards
         why: ReAct prompting uses no reward. The added actions are free-text thoughts.
@@ -35,21 +35,21 @@ questions:
 
   - id: agai-46vx5k
     type: single
-    difficulty: medium
+    difficulty: easy
     level: understand
     topics: [ReAct]
     section: "The method: thoughts are actions that do not touch the world"
     prompt: What is the effect of a thought in ReAct?
     options:
       - id: a
-        text: It is appended to the context and leaves the environment unchanged
-        correct: true
-      - id: b
         text: It is sent to the environment, which returns an observation of its effect
         why: A thought does not act on the environment, so no observation comes back.
-      - id: c
+      - id: b
         text: It replaces the latest observation in the context
         why: Nothing is replaced. The thought is added to the history, which keeps growing.
+      - id: c
+        text: It is appended to the context and leaves the environment unchanged
+        correct: true
       - id: d
         text: It becomes a training example that updates the model's weights
         why: The main experiments prompt a frozen model, so no weights change.
@@ -60,7 +60,7 @@ questions:
 
   - id: agai-ry93uz
     type: single
-    difficulty: medium
+    difficulty: hard
     level: apply
     topics: [ReAct]
     section: "The method: thoughts are actions that do not touch the world"
@@ -79,13 +79,13 @@ questions:
         text: One plan is written at the start and never revised
         why: Thoughts also track progress and pick the next subgoal along the way.
     why: >-
-      Long decision tasks get sparse thoughts: the model thinks where it matters
+      Long decision tasks get sparse thoughts. The model thinks where it matters
       (decomposing the goal, noticing a finished subgoal, guessing where an
       object is) and otherwise just acts.
 
   - id: agai-936388
     type: match
-    difficulty: medium
+    difficulty: easy
     level: understand
     topics: [ReAct, Chain-of-Thought Prompting]
     section: Question answering and fact checking
@@ -118,18 +118,18 @@ questions:
     prompt: Why did the authors give ReAct a deliberately weak Wikipedia API instead of a strong retriever?
     options:
       - id: a
-        text: To simulate human browsing and make the model say what it looks for
-        correct: true
-      - id: b
         text: To keep the cost of 21 self-consistency samples manageable
         why: The self-consistency baseline does not use the API at all.
-      - id: c
+      - id: b
         text: Because a strong retriever would return the gold supporting paragraphs
         why: No such reason is given. The setup is meant to force explicit reasoning about retrieval.
+      - id: c
+        text: To simulate human browsing and make the model say what it looks for
+        correct: true
     why: >-
-      search returns only the first sentences of a page and lookup finds the next
-      matching sentence, so the model has to state in words what to look for
-      next, as a person browsing Wikipedia would.
+      The API mimics a person browsing Wikipedia. search returns only the first
+      sentences of a page and lookup the next matching sentence, so the model
+      must state in words what to look for next.
 
   - id: agai-xhdxq2
     type: multi
@@ -155,13 +155,13 @@ questions:
         text: "click[link]"
         why: Clicking belongs to WebShop's action space, a different environment.
     why: >-
-      search returns the first 5 sentences of a page or similar titles, lookup
+      search returns the first 5 sentences of a page or similar titles. lookup
       returns the next sentence containing a string, and finish ends the task
       with an answer.
 
   - id: agai-nxdv35
     type: single
-    difficulty: hard
+    difficulty: medium
     level: understand
     topics: [Chain-of-Thought Prompting, ReAct]
     section: Why ReAct and CoT fail differently
@@ -170,11 +170,11 @@ questions:
       of chain-of-thought's failures and none of ReAct's?
     options:
       - id: a
-        text: Hallucinated facts or reasoning
-        correct: true
-      - id: b
         text: Reasoning errors, including loops
         why: These are ReAct's most frequent failure, made worse by its rigid structure.
+      - id: b
+        text: Hallucinated facts or reasoning
+        correct: true
       - id: c
         text: Search results with nothing useful
         why: Chain-of-thought performs no searches, so it cannot fail this way.
@@ -221,8 +221,8 @@ questions:
     statement: With prompting alone, ReAct outperforms chain-of-thought on HotpotQA.
     answer: false
     why: >-
-      ReAct is slightly behind chain-of-thought on HotpotQA and ahead on FEVER,
-      where a claim can turn on a small detail that has to be looked up.
+      ReAct is slightly behind chain-of-thought on HotpotQA. It is ahead on
+      FEVER, where a claim can turn on a small detail that has to be looked up.
 
   - id: agai-hr6xv2
     type: single
@@ -233,17 +233,17 @@ questions:
     prompt: When does the "CoT-SC → ReAct" back-off rule switch from self-consistent chain-of-thought to ReAct?
     options:
       - id: a
-        text: When the majority answer gets fewer than half of the sampled votes
-        correct: true
-      - id: b
         text: When the chain-of-thought answer is not given within a step limit
         why: The step limit belongs to the other rule, which backs off from ReAct to CoT-SC.
+      - id: b
+        text: When the majority answer gets fewer than half of the sampled votes
+        correct: true
       - id: c
         text: When the first chain-of-thought answer is wrong
         why: The model cannot see whether an answer is correct. Disagreement among samples is the signal.
     why: >-
-      A weak majority among the sampled answers suggests the model's internal
-      knowledge is unsure, so it switches to looking things up with ReAct.
+      A weak majority suggests the model's internal knowledge is unsure. So the
+      method switches to looking things up with ReAct.
 
   - id: agai-x8v279
     type: single
@@ -254,14 +254,14 @@ questions:
     prompt: Why do the combinations of ReAct and self-consistent chain-of-thought give the best prompting results?
     options:
       - id: a
-        text: Each method covers the case where the other fails
-        correct: true
-      - id: b
         text: Taking more samples improves any method
         why: The combinations reach the result of 21 chain-of-thought samples with only 3 to 5, so sample count is not the explanation.
-      - id: c
+      - id: b
         text: Retrieval removes every kind of reasoning error
         why: ReAct makes more reasoning errors than chain-of-thought, which is part of why combining helps.
+      - id: c
+        text: Each method covers the case where the other fails
+        correct: true
     why: >-
       ReAct is factual but rigid; chain-of-thought is flexible but hallucinates.
       Backing off from one to the other uses internal and external knowledge
@@ -291,8 +291,8 @@ questions:
 
   - id: agai-tepknv
     type: truefalse
-    difficulty: hard
-    level: remember
+    difficulty: medium
+    level: understand
     topics: [ReAct]
     section: "Fine-tuning: worst to prompt small models, best to train them"
     statement: Prompted on the smallest PaLM model (8B), ReAct is the best of the four prompting methods.
@@ -304,7 +304,7 @@ questions:
 
   - id: agai-v3vk7m
     type: order
-    difficulty: medium
+    difficulty: easy
     level: understand
     topics: [ReAct, Supervised Fine-Tuning (SFT)]
     section: "Fine-tuning: worst to prompt small models, best to train them"
@@ -324,7 +324,7 @@ questions:
 
   - id: agai-z46rrw
     type: single
-    difficulty: medium
+    difficulty: hard
     level: analyze
     topics: [ReAct]
     section: Interactive decision making
@@ -333,11 +333,11 @@ questions:
       the current subgoal (ReAct-IM). What does this show?
     options:
       - id: a
-        text: Thoughts help by reasoning, such as judging when a subgoal is done
-        correct: true
-      - id: b
         text: Dense thoughts work better than sparse ones in long tasks
         why: ReAct-IM is the dense variant, and it lost.
+      - id: b
+        text: Useful thoughts reason about progress and locations
+        correct: true
       - id: c
         text: Environment feedback alone is enough to plan in a long task
         why: ReAct-IM restates that feedback and still fails to judge subgoals or guess where objects are.
@@ -385,14 +385,14 @@ questions:
       with a reinforcement-learning policy?
     options:
       - id: a
-        text: Edit the faulty thought and let the agent continue
-        correct: true
-      - id: b
         text: Change the game's reward so the agent searches elsewhere
         why: ReAct uses no reward. The fix works through the readable plan in the context.
-      - id: c
+      - id: b
         text: Retrain the model on the corrected trajectory before continuing
         why: No retraining is needed. Editing a couple of thoughts mid-run was enough.
+      - id: c
+        text: Rewrite the faulty reasoning step and let the agent continue
+        correct: true
     why: >-
       Because the plan is readable text, editing two thoughts made the agent
       succeed. An RL policy's parameters cannot be edited by hand, and changing a

@@ -3,7 +3,7 @@ type: concept
 aliases: [ML monitoring, model monitoring, telemetry, observability, system monitoring, data monitoring, business monitoring, alert fatigue]
 course: [EPRM]
 tags: [mlops, monitoring, production]
-status: draft
+status: complete
 ---
 
 # ML Monitoring
