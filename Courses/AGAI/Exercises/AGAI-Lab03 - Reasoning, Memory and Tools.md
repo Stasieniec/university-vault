@@ -233,7 +233,9 @@ Now the agent works in the same house, Oak Street, every day. The doors stay the
 A **long-term memory** is an external store of records that the agent writes at the end of a day and retrieves at the start of the next. Two kinds of record:
 
 - **semantic memory**, facts: the door map of the house; on how many days a coin of each colour was seen in each room;
-- **episodic memory**, what happened and what was learned: here a one- or two-sentence lesson the LLM writes from that day's facts ("look first in ... for red coins").
+- **episodic memory**, what happened: a record of the actions taken and their outcomes ("day 2: 3 red coins, 1 invalid command").
+
+The lab also stores a one- or two-sentence lesson the LLM writes from each day's facts ("look first in ... for red coins") and calls it episodic, a reflection on the day. The four-type list of [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]] files stored lessons under **procedural memory** (know-how for acting), and that is the classification to use in the exam.
 
 Facts about the same thing are **consolidated**: each house has one door record, one coin record and one lesson, each replaced every day (`replace=True`), with the door map merged from all days. Records live per house, in a **namespace**.
 
@@ -528,7 +530,7 @@ What MCP does not standardise, and still decides whether a tool is used well:
 - The techniques by idea and LLM calls: direct, zero-shot CoT, few-shot, few-shot CoT, plan-and-solve, self-consistency (K), self-refine (2); when self-consistency cannot help.
 - The six short-term memory strategies, what each keeps and loses; why `truncate` drops the system prompt first and `trim` cannot; why more context is not always better.
 - Code-kept notes against an LLM summary, and when each is preferable.
-- Semantic against episodic memory, consolidation, namespaces; bag-of-words cosine and why an irrelevant record can rank first; stale memories after a change, and policies against them.
+- Semantic, episodic and procedural memory (where the stored lesson belongs), consolidation, namespaces; bag-of-words cosine and why an irrelevant record can rank first; stale memories after a change, and policies against them.
 - Checkpointer (per thread, short-term) against store (namespaces, long-term) in LangGraph.
 - What a tool schema contains, why the docstring is the whole interface, what FastMCP's schema loses.
 - Prompt-based against native tool calling: what each step can fail on, what native calling solves and what not; returning errors as tool results.
@@ -537,7 +539,7 @@ What MCP does not standardise, and still decides whether a tool is used well:
 
 ## Exam questions
 
-> [!exam]- Open question (10 points): An LLM agent explores a partially observable house for 16 steps. Its prompt is built in one of three ways: trim (system prompt plus the last 4 steps), truncate (the newest messages that fit in 600 tokens, the system prompt included), notes (system prompt plus structured notes of doors and coins kept by code). (a) Which strategy loses the system prompt, from when, and with what effect on the agent's behaviour? (3 points) (b) Why is trim safer than truncate, although it keeps less of the history? (2 points) (c) Give two reasons why giving the agent the full history does not always help a small model. (3 points) (d) When would you prefer an LLM-written summary over notes kept by code? (2 points)
+> [!exam]- Open question: An LLM agent explores a partially observable house for 16 steps. Its prompt is built in one of three ways: trim (system prompt plus the last 4 steps), truncate (the newest messages that fit in 600 tokens, the system prompt included), notes (system prompt plus structured notes of doors and coins kept by code). (a) Which strategy loses the system prompt, from when, and with what effect on the agent's behaviour? (3 points) (b) Why is trim safer than truncate, although it keeps less of the history? (2 points) (c) Give two reasons why giving the agent the full history does not always help a small model. (3 points) (d) When would you prefer an LLM-written summary over notes kept by code? (2 points)
 > **Key points:** truncate drops the oldest messages, so once the conversation exceeds 600 tokens the system prompt goes first; the agent loses rules, format and layout (invalid answers, possibly blue coins, invalid moves); trim keeps the instructions always and cuts only old steps, truncate cuts by age; facts buried in a long transcript and attention misses them, own earlier wrong reasoning repeated, cost and latency, context window; summary when no parser can be written (open-ended observations, unknown schema).
 >
 > **(a)** `truncate`. It keeps the newest messages that fit in 600 tokens and drops the rest, oldest first, and the system prompt is the oldest message. With a system prompt of about 200 tokens and about 70 tokens per step, it is gone after about five steps. The agent then no longer knows which coin is its own or that blue coins cost the housemate, the answer format, the valid commands or the layout. Effects: answers without an `Action:` line (invalid commands), possibly taking blue coins, invalid moves and back-and-forth.
@@ -548,7 +550,7 @@ What MCP does not standardise, and still decides whether a tool is used well:
 >
 > **(d)** When no parser can be written: open-ended observations such as free text or dialogue, where it is not known in advance which facts will matter, or semantic information such as a user's preferences. Notes require a fixed schema of what matters; a summary is flexible but can drop or invent facts.
 
-> [!exam]- Open question (10 points): An agent's long-term memory holds text records. At the start of a day it retrieves the k = 3 records most similar to the query "Oak Street red coins", using bag-of-words cosine similarity (word counts, all words count). (a) Compute the cosine similarity of the query with R1 "Oak Street coins: red coins were seen in the kitchen", R2 "Elm Street lesson: red coins appear in the pantry" and R3 "Oak Street doors: from the kitchen: west to hallway". (4 points) (b) R2 is about another house. Explain why it outranks R3. (3 points) (c) The house is renovated and red coins now appear elsewhere. Give one change to the memory that limits the damage, and its trade-off. (3 points)
+> [!exam]- Open question: An agent's long-term memory holds text records. At the start of a day it retrieves the k = 3 records most similar to the query "Oak Street red coins", using bag-of-words cosine similarity (word counts, all words count). (a) Compute the cosine similarity of the query with R1 "Oak Street coins: red coins were seen in the kitchen", R2 "Elm Street lesson: red coins appear in the pantry" and R3 "Oak Street doors: from the kitchen: west to hallway". (4 points) (b) R2 is about another house. Explain why it outranks R3. (3 points) (c) The house is renovated and red coins now appear elsewhere. Give one change to the memory that limits the damage, and its trade-off. (3 points)
 > **Key points:** query vector (oak, street, red, coins) has norm 2; R1: dot 5, norm √12, cosine 0.72; R2: dot 3, norm 3, cosine 0.50; R3: dot 2, norm 3, cosine 0.33; shared words count equally whatever they mean, the house name is one word, cosine removes length; date facts and prefer recent ones (or let observations override memories), at the cost of forgetting long-run patterns.
 >
 > **(a)** Query: oak 1, street 1, red 1, coins 1, so $\lVert \mathbf q \rVert = 2$.
@@ -561,7 +563,7 @@ What MCP does not standardise, and still decides whether a tool is used well:
 >
 > **(c)** For example: store the day each fact was observed and count coin sightings only over recent days, or tell the model that memories may be outdated and observations win. Trade-off: a short window forgets the long-run pattern, so one unusual day dominates; and one observation is weak evidence for random facts like coin locations (it is enough for doors).
 
-> [!exam]- Open question (10 points): An LLM agent uses tools in a text house. (a) What does an OpenAI-style tool schema contain, and why is the docstring "the whole interface" for the LLM? (2 points) (b) In prompt-based tool calling the agent parses, validates and executes a JSON request. Name what can fail at each step, and what the agent does with a failure. (3 points) (c) What does native tool calling take off the developer's hands, and what does it not solve? (3 points) (d) Write the JSON-RPC request an MCP client sends to call route_to with room "bedroom", and the shape of the response. (2 points)
+> [!exam]- Open question: An LLM agent uses tools in a text house. (a) What does an OpenAI-style tool schema contain, and why is the docstring "the whole interface" for the LLM? (2 points) (b) In prompt-based tool calling the agent parses, validates and executes a JSON request. Name what can fail at each step, and what the agent does with a failure. (3 points) (c) What does native tool calling take off the developer's hands, and what does it not solve? (3 points) (d) Write the JSON-RPC request an MCP client sends to call route_to with room "bedroom", and the shape of the response. (2 points)
 > **Key points:** name, description, JSON Schema of the arguments (types, descriptions, required); the model never sees the code; parse (no JSON, broken JSON, no tool key), validate (unknown tool, missing or unknown arguments), execute (exception); the error goes back to the model as the tool result; native: format and parsing, structured calls; not solved: choice of tool, argument values, strategy, validation, execution; tools/call with params name and arguments, result with content and isError, matching id.
 >
 > **(a)** The tool's name, a description of what it does, and a JSON Schema of its arguments: type, description and valid values of each, and which are required. The LLM never sees the code; it decides whether and how to call the tool from this text alone.
@@ -572,7 +574,7 @@ What MCP does not standardise, and still decides whether a tool is used well:
 >
 > **(d)** Request: `{"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "route_to", "arguments": {"room": "bedroom"}}}`. Response: `{"jsonrpc": "2.0", "id": 2, "result": {"content": [{"type": "text", "text": "go north; go west; go south"}], "isError": false}}`, with the same id as the request.
 
-> [!exam]- Open question (10 points): An LLM writes a complete plan for a route through a house with missing doors, which is then executed without feedback. (a) Explain why "let's think step by step" can improve the plan of a model that generates one token at a time. (3 points) (b) Name its price, and one typical way a chain-of-thought answer still fails. (2 points) (c) Self-consistency samples three chain-of-thought answers and takes the most frequent plan. When does this help, and when does it not? (3 points) (d) Why can comparing a 3B Llama model, a 4B Gemma model and a 12B Gemma model not show that chain-of-thought is an emergent ability? (2 points)
+> [!exam]- Open question: An LLM writes a complete plan for a route through a house with missing doors, which is then executed without feedback. (a) Explain why "let's think step by step" can improve the plan of a model that generates one token at a time. (3 points) (b) Name its price, and one typical way a chain-of-thought answer still fails. (2 points) (c) Self-consistency samples three chain-of-thought answers and takes the most frequent plan. When does this help, and when does it not? (3 points) (d) Why can comparing a 3B Llama model, a 4B Gemma model and a 12B Gemma model not show that chain-of-thought is an emergent ability? (2 points)
 > **Key points:** each token is one forward pass with fixed computation; written intermediate states become input the model can attend to, turning a long problem into short lookups, with more computation in total; several times the tokens and time; a wrong intermediate statement is trusted by later steps (or the plan line contradicts the reasoning, or no plan line); helps when errors are random and the right plan is the most frequent; not when errors are systematic; size is confounded with family, data, training and quantisation, and there are few models and tasks.
 >
 > **(a)** Each token comes from one forward pass with a fixed amount of computation. A direct plan must output moves whose correctness depends on rooms that appear nowhere in the text. With chain-of-thought the model writes each intermediate state ("I am in the kitchen; its doors are west and south"), which becomes input it can attend to, so each step is a short lookup in the door list, and it uses more computation in total.
@@ -646,7 +648,10 @@ What MCP does not standardise, and still decides whether a tool is used well:
 > When observations are open-ended and no parser or fixed schema exists.
 
 > [!card]- Semantic against episodic memory, with a Coin House example of each?
-> Semantic: facts (the door map). Episodic: what happened or was learned (a lesson after a day).
+> Semantic: facts (the door map). Episodic: a record of actions and outcomes (what happened on day 2).
+
+> [!card]- In the lecture's four types of memory, where does a stored lesson ("look in the kitchen first") belong?
+> Procedural memory: know-how for acting. Lab 3 itself calls its lesson episodic.
 
 > [!card]- What is consolidation in an agent's long-term memory?
 > Facts about one thing are merged into one record that is updated, instead of a new record each time.

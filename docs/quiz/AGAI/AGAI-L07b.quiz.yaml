@@ -26,7 +26,7 @@ questions:
         correct: true
       - id: b
         text: several candidate final answers
-        why: That is sampling for self-consistency or best-of-N, which may or may not involve reasoning.
+        why: Self-consistency and best-of-N sample several answers; reasoning is the working written before an answer.
       - id: c
         text: a confidence score for its output
         why: A score says how sure the model is. It adds no working towards the answer.
@@ -160,7 +160,7 @@ questions:
         correct: true
       - id: d
         text: Many human-written reasoning demonstrations
-        why: Their point is that reasoning behaviours emerged from RL. Human-annotated demonstrations are the costly route they avoid.
+        why: The authors name hard questions, a reliable verifier and RL compute; demonstrations are not among them.
     why: >-
       With hard questions, a reliable verifier and enough RL compute, behaviours
       such as self-verification and reflection seemed to emerge organically
@@ -479,7 +479,7 @@ questions:
     answer: true
     why: >-
       The LLM generates several possible next steps and also scores these
-      alternatives, so no separate trained verifier is needed.
+      alternatives.
 
   - id: agai-tx6b7a
     type: single
@@ -530,8 +530,9 @@ questions:
         why: Demonstrations lengthen the prompt, but it is still one call.
     why: >-
       Tree of thoughts makes a generation and an evaluation call for every
-      candidate step. Here 2 states times 3 thoughts over 3 steps gives 18
-      candidates, so around 36 calls, more with backtracking.
+      candidate step. The first step starts from one state (3 candidates), the
+      next two from 2 states each (6 each): about 15 candidates, so about 30
+      calls, more with backtracking.
 
   - id: agai-2wtguj
     type: match

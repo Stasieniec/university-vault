@@ -16,7 +16,7 @@ topics:
   - "[[Supervised Fine-Tuning (SFT)]]"
   - "[[DeepSeek-R1]]"
   - "[[GRPO]]"
-status: draft
+status: complete
 ---
 
 # AGAI-L07b: Reasoning in LLMs
@@ -251,7 +251,7 @@ Challenges of reasoning models:
 
 ## What to be able to answer
 
-- What reasoning in an LLM is, its cost and benefit, and why writing steps helps a token-by-token generator.
+- What reasoning in an LLM is, and its cost and benefit.
 - Scaling laws (power law, diminishing returns) and why they motivate test-time compute; train-time against test-time compute; o1 and DeepSeek-R1's claims.
 - Each inference-time method: steps, what it fixes, how it picks the answer, how many LLM calls.
 - Self-consistency against best-of-N against tree of thoughts; tree of thoughts and MCTS.
@@ -264,16 +264,16 @@ Full model answers are in the exam questions below.
 ## Exam questions
 
 > [!exam]- (a) What does "reasoning" mean for an LLM, and what is its trade-off? (b) Explain what scaling laws say and why they pushed research towards test-time compute. (c) Distinguish train-time from test-time compute, with one method of each.
-> **Key points:** generate thoughts or steps before the final answer; more tokens, higher-quality answer; performance improves predictably as a power law in model size, data and compute, with diminishing marginal returns; so spend compute at inference as well (in-context learning, Snell et al.: test-time scaling); train-time: better model by training (SFT, RL); test-time: better answer by more computation at inference (CoT, self-consistency, tree of thoughts); o1 improves with both.
+> **Key points:** thoughts or steps before the final answer, more tokens for a better answer; loss falls as a predictable power law in model size, data and compute, with diminishing returns; so spend compute at inference as well (in-context learning, test-time scaling); train-time compute: a better model by training (SFT, RL); test-time compute: a better answer at inference (CoT, self-consistency).
 >
-> (a) An LLM reasons when it generates thoughts or intermediate steps before the final answer, as in solving the bat-and-ball question by writing $x + (x+1) = 1.10$ first. Each written step becomes context for the next token, so the model can spend more computation on the problem. The trade-off: more tokens (cost, latency) for a higher-quality response.
+> (a) An LLM reasons when it generates thoughts or intermediate steps before the final answer, as in solving the bat-and-ball question by writing $x + (x+1) = 1.10$ first. The trade-off: more tokens (cost, latency) for a higher-quality response.
 >
-> (b) Scaling laws (Kaplan et al., 2020) study how model size, training data and training compute affect performance. Test loss falls as a power law in each, a straight line on log-log axes, so improvements are predictable. But the exponents are small, so returns diminish: each further gain needs a multiple of the previous resources, and ever larger models become very expensive. The question became whether some compute could go to inference instead. In-context learning (Brown et al., 2020) already showed that a large model improves from instructions or examples in its prompt, and Snell et al. (2024) showed that accuracy also scales with test-time compute, in some cases more effectively than scaling parameters.
+> (b) Scaling laws (Kaplan et al., 2020) study how model size, training data and training compute affect performance. Test loss falls as a power law in each, a straight line on log-log axes, so improvements are predictable. But the exponents are small, so returns diminish: each further gain needs a multiple of the previous resources, and ever larger models become very expensive. The question became whether some compute could go to inference as well. In-context learning (Brown et al., 2020) already showed that a large model improves from instructions or examples in its prompt, and Snell et al. (2024) showed that accuracy also scales with test-time compute, in some cases more effectively than scaling parameters.
 >
 > (c) Train-time compute buys a better model through training, for example supervised fine-tuning on reasoning examples or RL as in DeepSeek-R1. Test-time compute buys a better answer through more computation at inference with the same weights, for example chain-of-thought prompting or self-consistency. OpenAI reports o1 improves with both more RL and more thinking time.
 
 > [!exam]- (a) Describe zero-shot chain-of-thought and how it differs from few-shot chain-of-thought. (b) What limitation of zero-shot CoT does plan-and-solve address, and how? (c) Describe self-refine and give its number of LLM calls.
-> **Key points:** few-shot CoT: a few demonstrations with reasoning steps in the prompt (Wei et al.), 1 call; zero-shot CoT: "Let's think step by step", no examples, stage 1 reasoning, stage 2 answer extraction (Kojima et al.), 1 call in Lab 3, 2 with Kojima's separate extraction stage; limitation: no guarantee the reasoning is organised correctly (calculation errors, skipped steps, misunderstanding); plan-and-solve: first develop a plan, then execute it, so fewer skipped steps; self-refine: initial answer, feedback by the same LLM, improve with the feedback, repeat until a stopping condition; $1 + 2R$ calls for $R$ rounds.
+> **Key points:** few-shot CoT: worked demonstrations in the prompt, 1 call; zero-shot CoT: "Let's think step by step", then answer extraction, 1 call (Lab 3) or 2; step by step doesn't ensure organised reasoning (calculation errors, skipped steps, misunderstanding); plan-and-solve: plan first, then execute, fewer skipped steps; self-refine: answer, feedback, improve, repeat, $1 + 2R$ calls.
 >
 > (a) Few-shot CoT puts a few demonstrations of worked reasoning in the prompt and the model imitates their step-by-step format (Wei et al., 2022), in one call. Zero-shot CoT uses no examples: it appends "Let's think step by step" to the question (Kojima et al., 2022). In two stages it first generates the reasoning, then feeds the reasoning back with "The answer is" to extract the final answer, so 2 calls (1 if the prompt asks for the answer on a fixed last line).
 >
@@ -282,20 +282,20 @@ Full model answers are in the exam questions below.
 > (c) Self-refine uses the same LLM to improve its answer: generate an initial answer, ask the LLM for feedback on it, ask it to improve the answer using the feedback, and repeat until a stopping condition (a round limit, or feedback with nothing left to fix). With separate feedback and refinement calls that is $1 + 2R$ calls for $R$ rounds; no training or external reward is used.
 
 > [!exam]- (a) Describe self-consistency and best-of-N, and how many LLM calls each needs. (b) What does best-of-N need that self-consistency does not, and when can it pick a better answer? (c) How does tree of thoughts differ from both, and which method from earlier in the course does it resemble?
-> **Key points:** self-consistency: sample multiple diverse reasoning paths, aggregate by final answer, return majority vote, $K$ calls; best-of-N: sample $N$, score with a reward model (verifier), pick the highest, $N$ calls plus $N$ verifier calls; best-of-N needs a verifier and its quality caps the result; can choose a correct minority answer; tree of thoughts explores reasoning paths directly, evaluating intermediate steps: generate several next steps, LLM evaluates, select promising branches, backtrack; resembles MCTS in AlphaGo (generator like policy network, evaluator like value network); many more calls.
+> **Key points:** self-consistency: diverse chains, majority vote over final answers, $K$ calls; best-of-N: $N$ samples scored by a verifier, $N$ calls plus $N$ evaluations; best-of-N is capped by its verifier but can pick a correct minority answer; tree of thoughts generates, evaluates and prunes intermediate steps, with backtracking; resembles AlphaGo's guided MCTS (proposer as policy network, evaluator as value network), with many more calls.
 >
 > (a) Self-consistency rests on the idea that if several different reasoning paths independently reach the same answer, it is more likely correct. It samples $K$ diverse chain-of-thought answers, groups them by final answer and returns the most common one: $K$ LLM calls, with the vote done in code. Best-of-N also samples $N$ alternatives, but scores each with a reward model (verifier) and returns the highest-scoring one: $N$ generation calls plus $N$ verifier evaluations.
 >
-> (b) Best-of-N needs a verifier, and its answers are only as good as the verifier's judgement. In exchange it can select a correct answer that only a minority of samples reached, which a majority vote would discard, and it works for answers that cannot be compared for equality. Self-consistency needs no extra model but needs comparable final answers.
+> (b) Best-of-N needs a verifier, and its answers are only as good as the verifier's judgement. In exchange it can select a correct answer that only a minority of samples reached, which a majority vote would discard. Self-consistency needs no extra model but needs comparable final answers.
 >
 > (c) Both judge only finished answers. Tree of thoughts explores the reasoning paths directly and evaluates intermediate steps: the LLM proposes several possible next steps, the LLM also evaluates them, promising branches are expanded, and the search backtracks from branches that do not lead to a solution. It resembles tree search in games, AlphaGo's guided MCTS: the LLM as generator plays the policy network (proposing moves), the LLM as evaluator the value network (scoring positions). It needs many more LLM calls: a generation and an evaluation call for every candidate step.
 
 > [!exam]- (a) Formulate reasoning training in DeepSeek-R1 as an RL problem: policy, state, action, reward, and type of MDP. (b) How does GRPO differ from PPO? (c) What do the DeepSeek-R1 authors say is needed, and what emerged? (d) Give the alternative of supervised fine-tuning on reasoning examples, and where such examples can come from.
-> **Key points:** policy is the LLM $\pi_\theta(a_t \mid s_t)$, $\theta$ the LLM parameters; state: question plus tokens so far; action: next token, action space = vocabulary; reward: accuracy + format; finite-horizon, episodic MDP with sparse rewards; GRPO like PPO but no separate critic, relative quality from comparing with other solutions to the same question (group mean as baseline); hard questions, reliable verifier, sufficient compute; self-verification and reflection emerged in RL; SFT on high-quality step-by-step examples from humans (costly) or larger LLMs (large teacher with zero-shot CoT, fine-tune small student).
+> **Key points:** policy = the LLM, state = question plus tokens so far, action = next token, reward = accuracy + format; finite-horizon, episodic MDP with sparse rewards; GRPO: like PPO without a critic, comparing solutions to the same question; hard questions, a reliable verifier and RL compute, with self-verification and reflection emerging; SFT on step-by-step examples from humans or a large teacher's zero-shot CoT.
 >
 > (a) The policy is the language model itself, $\pi_\theta(a_t \mid s_t)$, with $\theta$ the LLM's parameters. The state $s_t$ is the original question plus the tokens generated so far; the action $a_t$ is the next token, so the action space is the token vocabulary. The reward combines accuracy (is the final answer correct) and format (is the response in the required format). It is a finite-horizon, episodic MDP: one response is one episode, ending with the final token. Rewards are sparse because they come only at the end.
 >
-> (b) PPO trains a critic, a second network as large as the LLM that predicts the expected reward from a state, and uses it as the baseline each response is compared against. GRPO, similar to PPO otherwise, avoids the critic to save computation: it samples several solutions to the same question and estimates each one's relative quality by comparing its reward with the others' (in Shao et al.'s formula, the reward minus the group mean, divided by the group standard deviation). The group mean is the baseline; better-than-average solutions become more likely.
+> (b) PPO trains a critic, a second network as large as the LLM that predicts the expected reward from a state, and uses it as the baseline each response is compared against. GRPO, similar to PPO otherwise, avoids the critic to save computation: it samples several solutions to the same question and estimates each one's relative quality by comparing it with the other solutions to the same question. Solutions that compare well become more likely.
 >
 > (c) The authors name hard reasoning questions, a reliable verifier and sufficient compute for RL. Sophisticated behaviours such as self-verification and reflection seemed to emerge organically during RL training: in the RL-only model (DeepSeek-R1-Zero) they were never demonstrated, only rewarded indirectly because they lead to correct answers.
 >
@@ -339,11 +339,11 @@ Full model answers are in the exam questions below.
 > [!card]- What does making an LLM reason cost?
 > More tokens.
 
-> [!card]- Why does writing intermediate steps help a model that generates one token at a time? (background beyond the course)
-> Each written step becomes context for the next tokens, adding computation.
+> [!card]- What is System 1 thinking?
+> Fast and intuitive: immediate action.
 
-> [!card]- What are System 1 and System 2 thinking?
-> System 1: fast and intuitive. System 2: slow and deliberate, such as search.
+> [!card]- What is System 2 thinking?
+> Slow and deliberate, such as search.
 
 > [!card]- Which three resources do scaling laws vary?
 > Model size, training data, training compute.
@@ -363,8 +363,8 @@ Full model answers are in the exam questions below.
 > [!card]- What did Snell et al. (2024) show about test-time compute?
 > Extra computation at test time improves answers, sometimes more than scaling parameters.
 
-> [!card]- In Snell et al.'s results, which way of choosing among samples beats majority vote from two samples up?
-> Best-of-N with votes weighted by a verifier.
+> [!card]- In Snell et al.'s results, what beats a plain majority vote?
+> Choosing with a verifier.
 
 > [!card]- How do train-time and test-time compute differ?
 > Train-time buys a better model; test-time buys a better answer at inference.
@@ -399,8 +399,11 @@ Full model answers are in the exam questions below.
 > [!card]- Which three error types of zero-shot CoT motivate plan-and-solve?
 > Calculation errors, skipped steps, misunderstanding.
 
-> [!card]- Which zero-shot CoT error does planning first mainly reduce, and why?
-> Skipped steps: the plan lists every subtask up front.
+> [!card]- Which zero-shot CoT error does planning first mainly reduce?
+> Skipped steps.
+
+> [!card]- Why does writing a plan first reduce skipped steps?
+> The plan lists every subtask up front.
 
 > [!card]- What are the two steps of plan-and-solve?
 > Develop a plan, then execute it.
@@ -408,7 +411,7 @@ Full model answers are in the exam questions below.
 > [!card]- How many LLM calls does plan-and-solve take?
 > 1 with plan and execution in one prompt (Lab 3); 2 with a separate plan or extraction call.
 
-> [!card]- Why might a harness split plan-and-solve into two calls?
+> [!card]- Why might plan-and-solve use two calls?
 > So the plan can be checked before it is executed.
 
 > [!card]- What are the steps of self-refine?
@@ -451,7 +454,7 @@ Full model answers are in the exam questions below.
 > A verifier can pick a correct minority answer that a vote discards.
 
 > [!card]- What does tree of thoughts evaluate that self-consistency and best-of-N do not?
-> Intermediate reasoning steps, as well as finished answers.
+> Intermediate reasoning steps (partial solutions).
 
 > [!card]- What are the four steps of tree of thoughts?
 > Generate several next steps, evaluate them, select promising branches, backtrack from dead ends.
@@ -468,7 +471,7 @@ Full model answers are in the exam questions below.
 > [!card]- In the analogy between tree of thoughts and AlphaGo's MCTS, what plays the value network?
 > The LLM scoring partial solutions.
 
-> [!card]- Why does tree of thoughts need the most LLM calls?
+> [!card]- Why does tree of thoughts need many LLM calls?
 > A generation and an evaluation call for every candidate step, plus backtracking.
 
 > [!card]- What does supervised fine-tuning for reasoning train on?
@@ -515,9 +518,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- How does GRPO estimate the quality of a solution?
 > By comparing its reward with other solutions to the same question.
-
-> [!card]- What serves as the baseline in GRPO?
-> The mean reward of the group of solutions to the same question (Shao et al.).
 
 > [!card]- Why does a GRPO group where every answer is correct teach nothing?
 > There is nothing to compare against, so no response is pushed up or down.

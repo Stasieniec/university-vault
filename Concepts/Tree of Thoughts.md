@@ -3,7 +3,7 @@ type: concept
 aliases: [ToT, tree of thought, tree-of-thoughts]
 course: [AGAI]
 tags: [llm, prompting, reasoning, search, test-time-compute]
-status: draft
+status: complete
 ---
 
 # Tree of Thoughts
@@ -47,10 +47,10 @@ $$\text{calls} \approx T \cdot (b k + b k) = 2bkT$$
 
 where:
 - $T$ is the number of reasoning steps (depth)
-- $b$ is the number of states kept per step (breadth)
+- $b$ is the number of states kept per step (breadth); the first step starts from the question alone, so it has one state
 - $k$ is the number of next thoughts proposed per state
 
-One propose call can return several thoughts at once, which lowers the count; evaluation may sample the evaluator several times per state, and backtracking in depth-first search adds calls, which raise it.
+The first step therefore costs less ($k$ proposals). One propose call can return several thoughts at once, which lowers the count; evaluation may sample the evaluator several times per state, and backtracking in depth-first search adds calls, which raise it.
 
 ## Key Properties / Variants
 

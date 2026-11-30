@@ -3,7 +3,7 @@ type: concept
 aliases: [self-consistency, CoT-SC, self-consistency decoding]
 course: [AGAI]
 tags: [llm, prompting, reasoning, test-time-compute]
-status: draft
+status: complete
 ---
 
 # Self-Consistency
@@ -48,7 +48,7 @@ return the most frequent element of answers                   // majority vote
 - **No extra model.** It needs no verifier or reward model, and no training.
 - **Needs comparable answers.** Votes are counted by equality of final answers, so it suits maths, multiple choice and short plans; free-form text answers are hard to vote over.
 - **Needs diversity.** The paths must differ, so they are sampled with randomness; identical greedy chains would all make the same mistake.
-- **Compared with best-of-N.** Best-of-N also samples $N$ answers but picks the one a verifier scores highest. It costs the verifier calls and is only as good as the verifier, but it can pick a correct minority answer that a vote would discard. Outside the course material: a weighted best-of-N sums verifier scores over samples that share a final answer, combining the two.
+- **Compared with best-of-N.** Best-of-N also samples $N$ answers but picks the one a verifier scores highest. It costs the verifier calls and is only as good as the verifier, but it can pick a correct minority answer that a vote would discard. A weighted best-of-N sums verifier scores over samples that share a final answer, combining the two.
 - **Compared with [[Tree of Thoughts]].** Self-consistency runs its chains independently and judges only finished answers; tree of thoughts evaluates and prunes partial chains as it goes.
 - **Training analogue.** [[GRPO]] also samples a group of solutions to the same question, but uses their relative rewards to update the model instead of to pick an answer.
 

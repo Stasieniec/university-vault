@@ -1,0 +1,429 @@
+# Paper: Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models
+# (ICLR 2023). The augmented action space, dense and sparse thoughts, the
+# Wikipedia actions, baselines built by deleting parts of ReAct trajectories,
+# the back-off rules, the HotpotQA error analysis, fine-tuning, the Inner
+# Monologue ablation, editing thoughts, and the authors' claimed properties.
+# Source: the paper note named below. No benchmark scores are keyed; results
+# appear only as directions and comparisons.
+course: AGAI
+lecture: AGAI-Paper-ReAct
+title: "Paper: ReAct"
+sort: 18
+note: "AGAI-Paper - ReAct"
+questions:
+
+  - id: new
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [ReAct]
+    section: "The method: thoughts are actions that do not touch the world"
+    prompt: ReAct augments the agent's action space with the space of ___, so that thoughts become actions.
+    options:
+      - id: a
+        text: language
+        correct: true
+      - id: b
+        text: observations
+        why: Observations come from the environment. ReAct adds free text that the model writes itself.
+      - id: c
+        text: rewards
+        why: ReAct prompting uses no reward. The added actions are free-text thoughts.
+    why: >-
+      The new action space is the union of the environment's actions and the
+      space of language. An action in the language space is a thought.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [ReAct]
+    section: "The method: thoughts are actions that do not touch the world"
+    prompt: What is the effect of a thought in ReAct?
+    options:
+      - id: a
+        text: It is appended to the context and leaves the environment unchanged
+        correct: true
+      - id: b
+        text: It is sent to the environment, which returns an observation of its effect
+        why: A thought does not act on the environment, so no observation comes back.
+      - id: c
+        text: It replaces the latest observation in the context
+        why: Nothing is replaced. The thought is added to the history, which keeps growing.
+      - id: d
+        text: It becomes a training example that updates the model's weights
+        why: The main experiments prompt a frozen model, so no weights change.
+    why: >-
+      A thought only extends the context, c_{t+1} = (c_t, thought), where every
+      later step can read it. It composes useful information by reasoning over
+      what is already there.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [ReAct]
+    section: "The method: thoughts are actions that do not touch the world"
+    prompt: >-
+      You write ReAct prompts for a text game where a task takes 50 or more
+      actions, most of them routine moves. How do the authors handle thoughts in
+      such tasks?
+    options:
+      - id: a
+        text: Thoughts appear only at key points, and the model decides when to think
+        correct: true
+      - id: b
+        text: A thought precedes every action, as in question answering
+        why: Strict alternation is the dense style used for reasoning-heavy tasks such as question answering.
+      - id: c
+        text: One plan is written at the start and never revised
+        why: Thoughts also track progress and pick the next subgoal along the way.
+    why: >-
+      Long decision tasks get sparse thoughts: the model thinks where it matters
+      (decomposing the goal, noticing a finished subgoal, guessing where an
+      object is) and otherwise just acts.
+
+  - id: new
+    type: match
+    difficulty: medium
+    level: understand
+    topics: [ReAct, Chain-of-Thought Prompting]
+    section: Question answering and fact checking
+    prompt: The baselines are built by deleting parts of ReAct trajectories. Assign each baseline to what is deleted.
+    targets:
+      - Thoughts only
+      - Actions and observations
+      - Thoughts, actions and observations
+    pairs:
+      - id: a
+        text: Act
+        target: Thoughts only
+      - id: b
+        text: Chain-of-thought (CoT)
+        target: Actions and observations
+      - id: c
+        text: Standard prompting
+        target: Thoughts, actions and observations
+    why: >-
+      Deleting parts of the same trajectories keeps the comparison controlled.
+      Act keeps acting without reasoning, CoT keeps reasoning without acting, and
+      Standard answers directly.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [ReAct]
+    section: Question answering and fact checking
+    prompt: Why did the authors give ReAct a deliberately weak Wikipedia API instead of a strong retriever?
+    options:
+      - id: a
+        text: To simulate human browsing and make the model say what it looks for
+        correct: true
+      - id: b
+        text: To keep the cost of 21 self-consistency samples manageable
+        why: The self-consistency baseline does not use the API at all.
+      - id: c
+        text: Because a strong retriever would return the gold supporting paragraphs
+        why: No such reason is given. The setup is meant to force explicit reasoning about retrieval.
+    why: >-
+      search returns only the first sentences of a page and lookup finds the next
+      matching sentence, so the model has to state in words what to look for
+      next, as a person browsing Wikipedia would.
+
+  - id: new
+    type: multi
+    difficulty: easy
+    level: remember
+    topics: [ReAct]
+    section: Question answering and fact checking
+    prompt: Which are actions in the Wikipedia API that ReAct uses on HotpotQA and FEVER?
+    options:
+      - id: a
+        text: "search[entity]"
+        correct: true
+      - id: b
+        text: "lookup[string]"
+        correct: true
+      - id: c
+        text: "finish[answer]"
+        correct: true
+      - id: d
+        text: "summarize[page]"
+        why: There is no summarising action. The model extracts what matters in its own thoughts.
+      - id: e
+        text: "click[link]"
+        why: Clicking belongs to WebShop's action space, a different environment.
+    why: >-
+      search returns the first 5 sentences of a page or similar titles, lookup
+      returns the next sentence containing a string, and finish ends the task
+      with an answer.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: understand
+    topics: [Chain-of-Thought Prompting, ReAct]
+    section: Why ReAct and CoT fail differently
+    prompt: >-
+      In the hand-labelled HotpotQA trajectories, which failure mode makes up most
+      of chain-of-thought's failures and none of ReAct's?
+    options:
+      - id: a
+        text: Hallucinated facts or reasoning
+        correct: true
+      - id: b
+        text: Reasoning errors, including loops
+        why: These are ReAct's most frequent failure, made worse by its rigid structure.
+      - id: c
+        text: Search results with nothing useful
+        why: Chain-of-thought performs no searches, so it cannot fail this way.
+      - id: d
+        text: Label ambiguity
+        why: Both methods fail this way at a similar rate.
+    why: >-
+      Chain-of-thought reasons only from what is in its parameters, so it states
+      made-up facts. ReAct's trajectories are grounded in retrieved text.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [ReAct]
+    section: Why ReAct and CoT fail differently
+    prompt: >-
+      A ReAct trajectory retrieves the right pages, then keeps generating its
+      previous thought and action again until it runs out of steps. How does the
+      authors' error analysis classify this failure?
+    options:
+      - id: a
+        text: A reasoning error
+        correct: true
+      - id: b
+        text: A search result error
+        why: The searches returned useful pages here. A search result error means retrieval came back empty or useless.
+      - id: c
+        text: A hallucination
+        why: No made-up fact appears. The model repeats itself without inventing anything.
+      - id: d
+        text: A label ambiguity
+        why: The run gave no answer, so there is no answer to compare with the label.
+    why: >-
+      Repeating earlier thoughts and actions is a loop, which the authors count
+      as a reasoning error. They suspect greedy decoding as its cause.
+
+  - id: new
+    type: truefalse
+    difficulty: medium
+    level: remember
+    topics: [ReAct, Chain-of-Thought Prompting]
+    section: Question answering and fact checking
+    statement: With prompting alone, ReAct outperforms chain-of-thought on HotpotQA.
+    answer: false
+    why: >-
+      ReAct is slightly behind chain-of-thought on HotpotQA and ahead on FEVER,
+      where a claim can turn on a small detail that has to be looked up.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Self-Consistency, ReAct]
+    section: Question answering and fact checking
+    prompt: When does the "CoT-SC → ReAct" back-off rule switch from self-consistent chain-of-thought to ReAct?
+    options:
+      - id: a
+        text: When the majority answer gets fewer than half of the sampled votes
+        correct: true
+      - id: b
+        text: When the chain-of-thought answer is not given within a step limit
+        why: The step limit belongs to the other rule, which backs off from ReAct to CoT-SC.
+      - id: c
+        text: When the first chain-of-thought answer is wrong
+        why: The model cannot see whether an answer is correct. Disagreement among samples is the signal.
+    why: >-
+      A weak majority among the sampled answers suggests the model's internal
+      knowledge is unsure, so it switches to looking things up with ReAct.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [ReAct, Self-Consistency]
+    section: Why ReAct and CoT fail differently
+    prompt: Why do the combinations of ReAct and self-consistent chain-of-thought give the best prompting results?
+    options:
+      - id: a
+        text: Each method covers the case where the other fails
+        correct: true
+      - id: b
+        text: Taking more samples improves any method
+        why: The combinations reach the result of 21 chain-of-thought samples with only 3 to 5, so sample count is not the explanation.
+      - id: c
+        text: Retrieval removes every kind of reasoning error
+        why: ReAct makes more reasoning errors than chain-of-thought, which is part of why combining helps.
+    why: >-
+      ReAct is factual but rigid; chain-of-thought is flexible but hallucinates.
+      Backing off from one to the other uses internal and external knowledge
+      where each is strongest.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [ReAct, Supervised Fine-Tuning (SFT)]
+    section: "Fine-tuning: worst to prompt small models, best to train them"
+    prompt: Why, according to the authors, does fine-tuning on ReAct trajectories beat fine-tuning on chain-of-thought trajectories?
+    options:
+      - id: a
+        text: It teaches how to look information up, which generalises
+        correct: true
+      - id: b
+        text: Its trajectories were written by humans while the others were generated
+        why: All fine-tuning data were bootstrapped from model runs that reached correct answers.
+      - id: c
+        text: Its trajectories are longer, so the model sees more tokens
+        why: Length is not the explanation given. The point is what skill the data teaches.
+    why: >-
+      Fine-tuning on chain-of-thought teaches the model to memorise knowledge
+      facts, which may be hallucinated. ReAct data teaches it how to access
+      information, a more general skill.
+
+  - id: new
+    type: truefalse
+    difficulty: hard
+    level: remember
+    topics: [ReAct]
+    section: "Fine-tuning: worst to prompt small models, best to train them"
+    statement: Prompted on the smallest PaLM model (8B), ReAct is the best of the four prompting methods.
+    answer: false
+    why: >-
+      Prompted, ReAct is the worst of the four on small models, since learning
+      reasoning and acting from a few examples is too hard for them. Fine-tuned,
+      it becomes the best.
+
+  - id: new
+    type: order
+    difficulty: medium
+    level: understand
+    topics: [ReAct, Supervised Fine-Tuning (SFT)]
+    section: "Fine-tuning: worst to prompt small models, best to train them"
+    prompt: Put the steps of ReAct's bootstrapped fine-tuning in order.
+    items:
+      - id: a
+        text: Run ReAct on training questions
+      - id: b
+        text: Keep the trajectories that reached a correct answer
+      - id: c
+        text: Fine-tune a smaller model on those trajectories
+      - id: d
+        text: Let the fine-tuned model generate whole trajectories for new questions
+    why: >-
+      Hand-written traces do not scale, so the model's own correct trajectories
+      (3,000 of them) become the training data, as in STaR.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: analyze
+    topics: [ReAct]
+    section: Interactive decision making
+    prompt: >-
+      On ALFWorld, ReAct beat a variant whose thoughts only restate the goal and
+      the current subgoal (ReAct-IM). What does this show?
+    options:
+      - id: a
+        text: Thoughts help by reasoning, such as judging when a subgoal is done
+        correct: true
+      - id: b
+        text: Dense thoughts work better than sparse ones in long tasks
+        why: ReAct-IM is the dense variant, and it lost.
+      - id: c
+        text: Environment feedback alone is enough to plan in a long task
+        why: ReAct-IM restates that feedback and still fails to judge subgoals or guess where objects are.
+    why: >-
+      ReAct-IM often misjudged when a subgoal was finished or what came next and
+      lacked commonsense about where objects are. Echoing feedback does not
+      replace reasoning about the task.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [ReAct]
+    section: "The method: thoughts are actions that do not touch the world"
+    prompt: Which properties do the authors claim for ReAct?
+    options:
+      - id: a
+        text: Intuitive and easy to design
+        correct: true
+      - id: b
+        text: General and flexible across tasks
+        correct: true
+      - id: c
+        text: Human aligned and controllable
+        correct: true
+      - id: d
+        text: Guaranteed to find the optimal plan
+        why: No such guarantee is claimed, and the error analysis shows many failures.
+      - id: e
+        text: Usable with no examples in the prompt
+        why: ReAct is prompted with one to six human-written trajectories.
+    why: >-
+      The fourth claimed property is "performant and robust". Prompts are easy to
+      write because annotators just type their thoughts next to their actions.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: apply
+    topics: [ReAct]
+    section: Interactive decision making
+    prompt: >-
+      A ReAct agent in a household game is about to fail because one thought
+      hallucinates where an object is. What can a person do that is hard to do
+      with a reinforcement-learning policy?
+    options:
+      - id: a
+        text: Edit the faulty thought and let the agent continue
+        correct: true
+      - id: b
+        text: Change the game's reward so the agent searches elsewhere
+        why: ReAct uses no reward. The fix works through the readable plan in the context.
+      - id: c
+        text: Retrain the model on the corrected trajectory before continuing
+        why: No retraining is needed. Editing a couple of thoughts mid-run was enough.
+    why: >-
+      Because the plan is readable text, editing two thoughts made the agent
+      succeed. An RL policy's parameters cannot be edited by hand, and changing a
+      few actions may not change the rest of its behaviour.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [ReAct, In-Context Learning]
+    section: "The method: thoughts are actions that do not touch the world"
+    statement: >-
+      ReAct's main experiments train no weights: a frozen model is prompted with
+      a few human-written Thought, Action, Observation trajectories.
+    answer: true
+    why: >-
+      Learning to act in the open space of language needs a strong language
+      prior. A large pretrained model already has one, so PaLM-540B is simply
+      prompted.
+
+  - id: new
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [ReAct]
+    section: Why ReAct and CoT fail differently
+    statement: >-
+      For HotpotQA questions whose labels had gone out of date, ReAct could find
+      the current answer because it reads Wikipedia during the task.
+    answer: true
+    why: >-
+      A hotel's room count had changed since the dataset was built. Methods that
+      answer from the model's parameters gave old or invented answers; ReAct
+      retrieved the current one.

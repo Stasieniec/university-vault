@@ -3,7 +3,7 @@ type: concept
 aliases: [self-refine, self-refinement, iterative refinement with self-feedback]
 course: [AGAI]
 tags: [llm, prompting, reasoning, test-time-compute]
-status: draft
+status: complete
 ---
 
 # Self-Refine
@@ -16,7 +16,7 @@ status: draft
 ## Intuition
 
 > [!intuition] Write, critique, rewrite
-> The first answer an LLM produces is a first draft. People improve drafts by rereading them with a critical eye, and an LLM can do the same: as critic it reads a complete answer, which is easier than producing a correct one in a single pass. The feedback then gives the rewrite a specific target ("step 2 adds instead of subtracting") instead of a vague "try again".
+> The first answer an LLM produces is a first draft. People improve drafts by rereading them with a critical eye, and an LLM can do the same: as critic it reads a complete answer. The feedback then gives the rewrite a specific target ("step 2 adds instead of subtracting") instead of a vague "try again".
 
 ## Mathematical Formulation
 

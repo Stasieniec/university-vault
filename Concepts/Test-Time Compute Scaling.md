@@ -3,7 +3,7 @@ type: concept
 aliases: [test-time compute, inference-time compute, test-time scaling, inference-time scaling]
 course: [AGAI]
 tags: [llm, reasoning, scaling, test-time-compute]
-status: draft
+status: complete
 ---
 
 # Test-Time Compute Scaling
@@ -11,7 +11,7 @@ status: draft
 ## Definition
 
 > [!definition] Test-time compute scaling
-> Improving an LLM's answers by **spending more computation at inference time** (when the question is asked) instead of on a larger or longer-trained model. Like the training [[Scaling Laws|scaling laws]], quality grows predictably with the inference budget. Snell et al. (2024) show that providing additional computation at test time enables better responses, and that allocating it well can be more effective than scaling model parameters.
+> Improving an LLM's answers by **spending more computation at inference time** (when the question is asked) as well as on a larger or longer-trained model. Like the training [[Scaling Laws|scaling laws]], quality grows predictably with the inference budget. Snell et al. (2024) show that providing additional computation at test time enables better responses, and that allocating it well can be more effective than scaling model parameters.
 
 ## Intuition
 
@@ -25,7 +25,7 @@ Two budgets:
 
 ## Mathematical Formulation
 
-There is no single formula. Read off Snell et al.'s plot: accuracy rises steadily as the generation budget doubles, with the gains per doubling shrinking at large budgets. The selection rules that turn $N$ samples $y_1, \dots, y_N$ for question $x$ into one answer:
+There is no single formula. Read off Snell et al.'s plot: accuracy rises steadily as the generation budget doubles. The selection rules that turn $N$ samples $y_1, \dots, y_N$ for question $x$ into one answer:
 
 $$\text{majority vote: } \hat{a} = \arg\max_a \sum_{i=1}^{N} \mathbb{1}[a_i = a] \qquad\qquad \text{best-of-}N\text{: } \hat{y} = y_{i^*},\; i^* = \arg\max_i r(x, y_i)$$
 
@@ -47,7 +47,7 @@ Findings from Snell et al. (2024) on the MATH benchmark:
 
 - accuracy rises with the generation budget for every method;
 - from two samples up, best-of-N with votes weighted by a verifier's scores beats plain majority voting;
-- a **compute-optimal** strategy beats spending the whole budget on parallel samples. Outside the course material: compute-optimal means choosing per question how to split the budget between sequential revisions and parallel samples, based on estimated difficulty; on easy and medium questions a small model with extra test-time compute can beat a model about 14 times larger, while on the hardest questions more pretraining wins.
+- outside the course material: a **compute-optimal** strategy beats spending the whole budget on parallel samples. Compute-optimal means choosing per question how to split the budget between sequential revisions and parallel samples, based on estimated difficulty; on easy and medium questions a small model with extra test-time compute can beat a model about 14 times larger, while on the hardest questions more pretraining wins.
 
 Costs and limits:
 
