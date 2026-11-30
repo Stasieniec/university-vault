@@ -61,10 +61,10 @@ questions:
         why: Reranking is done by a cross-encoder on the combined candidates.
       - id: d
         text: Dense retrieval cannot run over a large corpus
-        why: Dense retrieval does run over the corpus. Its weakness is exact terms such as names and acronyms.
+        why: Dense retrieval does run over the corpus. Its weakness is exact terms such as names and codes.
     why: >-
       Dense retrieval matches embedding vectors and captures meaning but misses
-      exact names, codes and acronyms. Sparse BM25 handles those. The combined
+      exact names and codes. Sparse BM25 handles those. The combined
       candidates are then reranked.
 
   - id: agai-pys3yb
@@ -114,17 +114,17 @@ questions:
       predict?
     options:
       - id: a
-        text: Accuracy falls to about the level of using no documents
+        text: Accuracy drops well below having the passage first or last
         correct: true
       - id: b
         text: Accuracy is highest, since the model reads the middle most carefully
         why: Models use the start and end of the context well and largely ignore the middle.
       - id: c
         text: Accuracy is the same as with the passage first
-        why: Position matters. The passage in first place gives the highest accuracy.
+        why: Position matters. Passages at the start or end are used best.
     why: >-
       Models use the beginning and end of their context and largely ignore the
-      middle. A passage there helps about as much as none.
+      middle, so a passage there is used poorly.
 
   - id: agai-b9x9j8
     type: single
@@ -284,7 +284,7 @@ questions:
         why: R1 reasons only from parametric memory. Searching is what SEARCH-R1 adds.
       - id: b
         text: Training diverged without a cold-start SFT stage
-        why: R1-Zero did learn to reason; its problem was hard-to-read outputs, which cold-start SFT addresses in R1.
+        why: R1-Zero did learn to reason; R1 adds cold-start SFT for readability and to avoid early instability.
       - id: c
         text: Reasoning and self-correction emerged from outcome rewards
         correct: true
@@ -440,7 +440,7 @@ questions:
       - id: c
         text: The passages are appended inside information tags
       - id: d
-        text: The search counter is incremented and checked against the budget
+        text: The turn counter is incremented and checked against the budget
     why: >-
       The model writes until a terminator and a search query triggers the
       engine. Results are appended as an information block, then the counter
@@ -646,20 +646,20 @@ questions:
         why: Masking controls where gradients flow, and it does not limit how often the model searches.
       - id: b
         text: An intermediate reward for retrieving the answer
-        why: That reward, from the follow-up study, pushes towards more forced retrievals.
+        why: That reward, from the follow-up study, over-constrains trajectories and does not cap searching.
       - id: c
         text: The budget B and the KL penalty
         correct: true
     why: >-
-      The model learns that more search means more reward and over-searches
-      simple questions. The budget and the KL penalty cap this; the follow-up
-      study's format reward also helps.
+      Once RL has taught the model to search more, it over-searches simple
+      questions. The budget and the KL penalty cap this; the follow-up study's
+      format reward also helps.
 
   - id: agai-xat3je
     type: single
     difficulty: hard
     level: analyze
-    topics: [Reward Hacking, "Rewards, backbone, retriever and data"]
+    topics: ["Rewards, backbone, retriever and data"]
     section: "Rewards, backbone, retriever and data"
     prompt: >-
       Adding a reward for retrieving a passage that contains the gold answer
@@ -670,7 +670,7 @@ questions:
         correct: true
       - id: b
         text: It makes the agent stop searching altogether
-        why: It rewards retrieval, pushing the agent towards more forced retrievals.
+        why: It rewards retrieval, so the agent keeps searching; the trajectory is over-constrained towards forced retrievals.
       - id: c
         text: It conflicts with the masking of retrieved tokens
         why: Masking concerns which tokens get gradients. The problem is what the reward pays for.

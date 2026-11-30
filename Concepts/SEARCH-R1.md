@@ -39,6 +39,11 @@ Extends [[DeepSeek-R1]]'s pure RL approach to retrieval-augmented generation:
 
 ## Training Objective
 
+> [!formula] **KL-regularised objective**
+> $$\max_{\pi_\theta} \; \mathbb{E}_{x \sim \mathcal{D},\, y \sim \pi_\theta(\cdot \mid x; \mathcal{R})}\big[r_\phi(x, y)\big] - \beta\, \mathbb{D}_{\text{KL}}\big[\pi_\theta(y \mid x; \mathcal{R}) \,\|\, \pi_{\text{ref}}(y \mid x; \mathcal{R})\big]$$
+>
+> $r_\phi$ is exact match of the final answer; $\pi_{\text{ref}}$ is a frozen copy of the model from before RL; $\mathcal{R}$ is the search engine whose results are interleaved into the rollout.
+
 > [!formula] **Masked RL Loss**
 > $$\mathcal{L}(\theta) = -\sum_{t \in \mathcal{T}_{\text{model}}} \hat{A}_t \log \pi_\theta(y_t | y_{<t}, x)$$
 >
@@ -47,7 +52,7 @@ Extends [[DeepSeek-R1]]'s pure RL approach to retrieval-augmented generation:
 **Why masking matters**:
 - Retrieved content is not model-generated
 - Prevents memorization of corpus
-- Ensures gradients reflect reasoning quality, not retrieval
+- Gradients reach only the model's own decisions
 
 ## Key Design Choices
 
@@ -57,7 +62,7 @@ Extends [[DeepSeek-R1]]'s pure RL approach to retrieval-augmented generation:
 | **Starting model** | Base | Base came out ahead on the 7B test results and often writes better queries; instruct starts faster, but RL closes the gap in training reward |
 | **Documents per search** | 3 | Balance coverage vs noise |
 | **Reward** | Outcome only (exact match) | Sparse but clean signal; a follow-up study (Jin et al., 2025) finds an added format reward helps and intermediate retrieval rewards hurt |
-| **Loss masking** | Mask retrieved content | Training stability; the largest single gain in the ablations (about 9 points of average exact match) |
+| **Loss masking** | Mask retrieved content | Training stability; the largest single gain in the ablations (about 9 points of average exact match, 7B base, PPO) |
 
 ## Comparison with Static RAG
 
@@ -78,7 +83,7 @@ SEARCH-R1 significantly outperforms static RAG on multi-hop reasoning benchmarks
 - Builds on [[DeepSeek-R1]] (pure RL for reasoning)
 - Improves upon [[Retrieval-Augmented Generation]]
 - Optimised with [[PPO]] or [[GRPO]] (PPO preferred for stability)
-- Related to ReAct and Self-RAG approaches
+- Trains the [[ReAct]] loop; reuses [[Self-RAG]]'s masking of retrieved passages
 
 ## Appears In
 
