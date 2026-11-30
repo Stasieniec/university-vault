@@ -50,7 +50,7 @@ While M_e does not pass the trajectory and t < max trials:
   t ← t + 1
 ```
 
-Shinn et al.'s Algorithm 1 writes the loop condition with "or"; read literally it would never stop on a task that keeps failing, so the intended reading is "and".
+(Shinn et al.'s Algorithm 1 writes "or", which would never stop on a failing task, so "and" is meant.)
 
 ## Key Properties / Variants
 

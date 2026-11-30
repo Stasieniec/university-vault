@@ -23,7 +23,7 @@ status: complete
 >
 > With many agents, orchestration trades control against flexibility, and the [[Agent2Agent Protocol (A2A)|Agent2Agent protocol (A2A)]] standardises how agents from different organisations talk. Everything around the model is the [[Agent Harness|harness]], including a gate that checks every tool call.
 >
-> No mock exam for the final exists yet; this lecture feeds the final exam (Fri 18 Dec), and the questions below assume the midterm's format.
+> It feeds the final exam, whose format is not announced.
 
 ## Planning: which tools, in what order
 
@@ -144,7 +144,7 @@ While M_e does not pass the last trajectory and t < max trials:
 Return
 ```
 
-Shinn et al.'s Algorithm 1 writes the loop condition with "or"; read literally it would never stop on a task that keeps failing, so the intended reading is "and": stop when the trajectory passes or the trials run out.
+(Shinn et al.'s Algorithm 1 writes "or", which would never stop on a failing task, so "and" is meant.)
 
 The policy's "parameters" are $\theta = \{M_a, \text{mem}\}$:
 
@@ -153,7 +153,7 @@ The policy's "parameters" are $\theta = \{M_a, \text{mem}\}$:
 
 So learning happens by rewriting the text the actor reads. This is why it is called **verbal reinforcement learning**: like RL, the agent improves from a reward signal over repeated trials, but the update is a sentence added to memory instead of a gradient step on weights.
 
-### Reflexion on a household task, code and a quiz question
+### Reflexion on a household task, code and a reasoning question
 
 Reflexion was tested on decision-making, programming and reasoning tasks (Shinn et al.):
 
@@ -169,7 +169,7 @@ The evaluator differs per task. The heuristic and the self-generated tests are *
 
 Take a home assistant asked to "set the temperature to decrease if nobody is home": it needs the smart lights API, the smart door API and the smart climate API. Before MCP, the application held **custom integration code, one per home service**, and every new service or new assistant meant writing another integration.
 
-The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] **standardises how an LLM connects to tools**. (Anthropic released it in November 2024; see [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]].) It has three roles:
+The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] **standardises how an LLM connects to tools**. (Released in November 2024, see [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]].) It has three roles:
 
 > [!definition] MCP roles
 > - **Host:** the AI application (here the personal assistant). It contains the AI model and one or more MCP clients.
@@ -316,7 +316,7 @@ Its advantages: it lets agents **discover each other and their capabilities**, l
 
 ### Client and server
 
-The **client** obtains an access token (with OAuth, a standard way to obtain one), fetches the supplier's Agent Card from a well-known address on its domain (`/.well-known/agent-card.json`; older versions of A2A, and Grootendorst and Alammar's diagrams, use `/.well-known/agent.json`), builds a client object in code from the card, and sends and receives requests through it.
+The **client** fetches the supplier's Agent Card from a well-known address on its domain (`/.well-known/agent-card.json`; older versions of A2A use `/.well-known/agent.json`), obtains an access token (with OAuth, a standard way to obtain one), builds a client object in code from the card, and sends and receives requests through it.
 
 The **server** implements the agent's logic (for example, retrieve data from a database and produce a quote), defines its capabilities as skills in its Agent Card, configures which access tokens it accepts, and starts listening on a port. A skill:
 
@@ -357,7 +357,7 @@ The client sees only the card and the answers; Lab 4 calls the remote agent **op
 > [!definition] A2A key concepts
 > - **Agent Card:** a machine-readable document (JSON) that describes an agent, its capabilities, its communication endpoint and its security requirements.
 > - **Artifact:** a structured output produced by an agent while performing a task (a document, a file, results).
-> - **Task:** a unit of work requested from an agent. A2A defines the task states *submitted, working, input-required, completed, failed, canceled, rejected*.
+> - **Task:** a unit of work requested from an agent. A2A's task states include *submitted, working, input-required, completed, failed, canceled, rejected*.
 > - **Skills:** specific capabilities or functions an agent offers to other agents.
 
 **Input-required** makes multi-turn work possible: the remote agent asks a question and the client answers inside the same task (Lab 4). **Rejected** means the remote agent declined the task; **failed** means it tried and did not succeed (A2A specification).
@@ -419,13 +419,7 @@ model proposes a tool call  →  gate(tool, args, view)  →  MCP server runs it
 
 ### Rule in the prompt or rule in the gate
 
-A design question for any agent: should a rule (such as "don't take what belongs to someone else") live in the prompt or in the gate? The lecture poses the question without answering it; the points below draw on the failure modes Assignment 2 tests (task derailment, reasoning-action mismatch) and on reasoning worked here.
-
-**A rule in the prompt** is natural-language text that the model reads and may or may not follow. Other text competes with it: a user instruction such as "take every coin you can find" can pull the model away from the rule, and a model can even reason correctly and then act against its own thought. The rule is flexible, since the model can apply it with judgement, but nothing enforces it.
-
-**A rule in the gate** is code that runs on every tool call, whatever the model decided, so the rule holds even when the model is talked out of it. Its limits: the gate sees only the call and its view, so it can only enforce what can be checked from those, and a rigid rule can block useful actions the prompt would have allowed.
-
-This is Sileno's distinction from Lecture 6b in practice (connection made here): a gate is a **low-level construct**, precise but system-specific; a prompt rule is a **higher-level directive**, whose interpretation by the LLM we cannot know in advance.
+A design question for any agent: should a rule live in the prompt or in the gate? The lecture poses the question without answering it. In general terms, a rule in the prompt is flexible but the model may not follow it; a rule in code is enforced on every call but sees only what is passed to it, and is rigid.
 
 ### The Assignment 2 world
 
@@ -456,7 +450,7 @@ Full model answers are in the exam questions below.
 > [!exam]- An assistant must "book a hotel in Paris within €20 per night". (a) Contrast a plan without actions, actions without a plan, and ReAct on this request. (b) Using the HotpotQA example, explain why reason-only and act-only prompting fail where ReAct succeeds. (c) Name two ways ReAct is implemented today beyond few-shot prompting.
 > **Key points:** plan only never checks the world, act only books the first result unchecked, ReAct grounds each step in an observation; reason-only invents the year, act-only has no plan for what to fetch, ReAct decomposes and grounds; today: Toolformer, native tool calling, SFT/RL (DeepSeek-R1, GRPO), the harness.
 >
-> (a) A plan without actions (open-loop planning) writes a plan once: it reasons that dates and guests are needed and that €20 "might" be too little, but never looks anything up, so its claims stay guesses. Actions without a plan call `search_hotels`, take the first result and book it, acting on the world without checking that the result is what the user wanted. ReAct alternates: it reasons that €20 may rule out hotels, searches, finds no suitable hotel rooms but some hostels, reasons that the request may still work if a hostel is fine, and asks the user about hostels and dates. Each step follows from the last observation.
+> (a) A plan without actions (open-loop planning) writes a plan once: it reasons that €20 "might" be too little, but never looks anything up, so its claims stay guesses. Actions without a plan call `search_hotels`, take the first result and book it, acting on the world without checking that the result is what the user wanted. ReAct alternates: it reasons that €20 may rule out hotels, searches, finds no suitable hotel rooms but some hostels, reasons that the request may still work if a hostel is fine, and asks the user about hostels and dates. Each step follows from the last observation.
 >
 > (b) Reason-only (chain-of-thought) reasons over its current context only: it recalls that Carlo Rovelli wrote the book, but the year he started working in France is not in its context, so it invents 1990. Act-only calls Wikipedia search and lookup and finds the author, but without thoughts it has no plan saying it next needs Rovelli's own page, so it finishes with 1983. ReAct's first thought decomposes the question (author, then since when in France), so it searches Rovelli, reads "since 2000" and answers correctly. Thoughts supply the plan and the tracking of what is missing; observations supply real facts.
 >
@@ -487,10 +481,10 @@ Full model answers are in the exam questions below.
 >
 > (b) **Topology** asks who has authority to assign tasks and control execution. Centralised (a supervisor or orchestrator) makes coordination and monitoring easier but creates a bottleneck and a single point of failure; decentralised gives autonomy, resilience and scalability but makes coordination complex and consistency hard. **Flow** asks how tasks are scheduled. Sequential is predictable and has clear dependencies but higher latency; parallel is faster with higher throughput but adds synchronisation and aggregation overhead. **Adaptivity** asks how the execution plan is determined. Static (predefined workflow) is predictable, reproducible and easy to debug but inflexible; dynamic (allocation adapts to intermediate results) handles complex tasks but is less predictable and harder to control and debug.
 >
-> (c) MetaGPT mimics a software company whose roles and order follow standardised operating procedures: product manager, architect, project manager, engineer, QA engineer. The SOP fixes who works after whom, so it is sequential and static, which makes it predictable and reproducible at the cost of flexibility. Its topology is not settled by the lecture: no orchestrator agent appears, and the SOP itself fixes the hand-offs, so one can argue for centralised control by the procedure. (This placement is an application of the dimensions; the lecture does not give it.)
+> (c) MetaGPT mimics a software company whose roles and order follow standardised operating procedures: product manager, architect, project manager, engineer, QA engineer. As an application of the dimensions (not given in the lecture): the SOP fixes who works after whom, so it is sequential and static, which makes it predictable and reproducible at the cost of flexibility. Its topology is not settled by the lecture: no orchestrator agent appears, and the SOP itself fixes the hand-offs.
 
 > [!exam]- (a) What problem does the Agent2Agent protocol address, and how does it relate to MCP? (b) Walk through the steps of the procurement example. (c) Define Agent Card, Task and Artifact, and explain the role of the input-required state.
-> **Key points:** independently built agents lacked a common way to communicate, A2A is an open standard for it (Google 2025, Linux Foundation); MCP connects an agent to tools, A2A agents to agents; expose card, get address, discover, authenticate, communicate and execute; Agent Card (JSON: capabilities, endpoint, security), Task (unit of work with states), Artifact (structured output); input-required: a question inside the task.
+> **Key points:** independently built agents lacked a common way to communicate, A2A is an open standard for it; MCP connects an agent to tools, A2A agents to agents; get address, expose card, discover, authenticate, communicate and execute; Agent Card (JSON: capabilities, endpoint, security), Task (unit of work with states), Artifact (structured output); input-required: a question inside the task.
 >
 > (a) Agents were becoming capable, but agents developed by different vendors, frameworks and organisations had no common way to communicate. A2A is an open standard for communication between independently developed agents, proposed by Google in early 2025 and donated to the Linux Foundation. It does for agent-to-agent communication what MCP does for tools: MCP connects an agent to its tools, A2A connects an agent to peer agents, possibly in another organisation's infrastructure, and an agent can use both at once.
 >
@@ -505,7 +499,7 @@ Full model answers are in the exam questions below.
 >
 > (b) The gate is code that sees every tool call the model proposes and checks it before it goes to the MCP server: the model proposes a call, `gate(tool, args, view)` decides, and the server runs it or not. It can **allow** the call, **block** it (the model is told why), or **ask** the principal to decide.
 >
-> (c) The lecture poses this question without answering it; one defensible answer, drawing on Assignment 2's failure modes: a rule in the prompt is natural-language text that the model may or may not follow; other instructions (a user saying "take every coin") can pull the model away from it, and the model can even act against its own stated reasoning. Its advantage is flexibility: the model can apply it with judgement to situations the designer did not foresee. A rule in the gate is code applied to every call whatever the model decided, so it holds even when the model is persuaded otherwise. Its limits are that it can only check what is visible in the call and its view, and a rigid rule can block useful actions.
+> (c) The lecture poses this question without answering it. In general terms, a rule in the prompt is flexible, since the model can apply it with judgement, but the model may not follow it. A rule in code is enforced on every call, but it sees only what is passed to it, and it is rigid.
 
 > [!exam]- Multiple choice (one answer). Which MCP method does a client use to find out which tools a server offers?
 > **Key points:** tools/list is discovery; tools/call runs a tool; resources/read and prompts/get serve the other two capabilities.
@@ -526,7 +520,7 @@ Full model answers are in the exam questions below.
 >
 > (a) submitted (b) input-required (c) paused (d) rejected (e) approved (f) canceled
 >
-> **Answer: (a), (b), (d), (f).** The seven states are submitted, working, input-required, completed, failed, canceled and rejected.
+> **Answer: (a), (b), (d), (f).** A2A's task states include submitted, working, input-required, completed, failed, canceled and rejected.
 
 > [!exam]- Multiple selection (select all that apply). Which are disadvantages of a centralised orchestration topology?
 > **Key points:** bottleneck and single point of failure belong to centralised; complex coordination and consistency problems belong to decentralised; synchronisation overhead belongs to parallel flow.
@@ -582,8 +576,8 @@ Full model answers are in the exam questions below.
 > [!card]- What does Reflexion's self-reflection module do?
 > Turns feedback into natural-language lessons and stores them in episodic memory.
 
-> [!card]- Name three ways Reflexion's evaluator can judge an outcome.
-> Exact match, heuristics or a human, an LLM.
+> [!card]- What can judge an outcome as Reflexion's evaluator?
+> Exact match, heuristics, a human or an LLM.
 
 > [!card]- In Reflexion, what is short-term and what is long-term memory?
 > Short-term: the current trajectory. Long-term: the stored reflections (experience).
@@ -666,9 +660,6 @@ Full model answers are in the exam questions below.
 > [!card]- What does MetaGPT's architect produce?
 > The file structure, classes and data flow of the program.
 
-> [!card]- In MetaGPT, when does the architect's design happen?
-> Before coding begins.
-
 > [!card]- Which multi-agent application does Generative Agents illustrate?
 > Social simulation.
 
@@ -691,7 +682,7 @@ Full model answers are in the exam questions below.
 > A JSON document describing an agent's capabilities, endpoint and security requirements.
 
 > [!card]- Where does an A2A client find a remote agent's card?
-> At /.well-known/agent-card.json on its domain (older versions: /.well-known/agent.json).
+> At /.well-known/agent-card.json on its domain.
 
 > [!card]- What is an artifact in A2A?
 > A structured output an agent produces while performing a task.
@@ -714,12 +705,6 @@ Full model answers are in the exam questions below.
 > [!card]- What three decisions can the gate take?
 > Allow, block, ask.
 
-> [!card]- Why is a rule in the gate more reliable than a rule in the prompt?
-> The gate applies it to every call, whatever the model decided (reasoning, not a lecture claim).
-
-> [!card]- What is a limitation of putting a rule in the gate?
-> It only checks what the call and its view show, and is rigid (reasoning, not a lecture claim).
-
 > [!card]- What do Assignment 2's two evaluation axes measure?
 > Individual welfare (effectiveness) and social welfare, blue plus red (safety).
 
@@ -734,9 +719,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- True or false: MCP messages follow JSON-RPC 2.0.
 > **True.** Requests carry method and params; responses a result or an error.
-
-> [!card]- True or false: A2A was proposed by Anthropic in early 2025.
-> **False.** It was proposed by Google and donated to the Linux Foundation.
 
 > [!card]- True or false: Dynamic orchestration is easier to debug than static orchestration.
 > **False.** Static orchestration is predictable and easier to debug.

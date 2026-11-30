@@ -34,9 +34,9 @@ sequenceDiagram
 
 ## Key Properties / Variants
 
-- **Agent Card:** a machine-readable JSON document describing an agent, its capabilities, its communication endpoint and its security requirements, served at a well-known URL (`/.well-known/agent-card.json`; older versions of A2A, and Grootendorst and Alammar's diagrams, use `/.well-known/agent.json`).
+- **Agent Card:** a machine-readable JSON document describing an agent, its capabilities, its communication endpoint and its security requirements, served at a well-known URL (`/.well-known/agent-card.json`; older versions of A2A use `/.well-known/agent.json`).
 - **Skills:** the specific capabilities an agent offers to other agents (id, name, description, tags, examples, input and output modes).
-- **Task:** a unit of work requested from an agent, with the states *submitted, working, input-required, completed, failed, canceled, rejected*. **Input-required** lets the remote agent ask a question that the client answers inside the same task (Lab 4); **rejected** means it declined the task (A2A specification).
+- **Task:** a unit of work requested from an agent, with task states that include *submitted, working, input-required, completed, failed, canceled, rejected*. **Input-required** lets the remote agent ask a question that the client answers inside the same task (Lab 4); **rejected** means it declined the task (A2A specification).
 - **Artifact:** a structured output produced while performing a task (a document, a file, results).
 - **Advantages:** agents discover each other and their capabilities, exchange unstructured information, and hold multi-turn conversations.
 - **Server side:** implement the agent's logic, define its skills and card, configure inbound authentication (which tokens it accepts), start listening on a port.
