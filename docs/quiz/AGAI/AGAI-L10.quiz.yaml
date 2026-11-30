@@ -279,8 +279,9 @@ questions:
         text: The environment returns a binary reward of 0
         target: External feedback
     why: >-
-      Feedback from the evaluator (a heuristic, self-generated tests) is
-      internal; a reward or observation from the environment is external.
+      The heuristic and the self-written tests are the evaluator judging the
+      observation, so they are internal; a reward the environment gives
+      directly is external.
 
   - id: agai-x5dhfw
     type: single
@@ -630,8 +631,8 @@ questions:
       - id: d
         text: The remote agent works on the task and returns its status and content.
     why: >-
-      Discovery, authentication, task communication, task execution. The client
-      cannot authenticate before it knows from the card how and where.
+      An A2A exchange runs through discovery, authentication, task
+      communication and task execution.
 
   - id: agai-z2wcy7
     type: multi
@@ -660,8 +661,8 @@ questions:
         text: blocked
         why: Not an A2A state. A task the remote agent declines is rejected.
     why: >-
-      The states are submitted, working, input-required, completed, failed,
-      canceled and rejected.
+      A2A's task states include submitted, working, input-required, completed,
+      failed, canceled and rejected.
 
   - id: agai-qua2um
     type: truefalse
