@@ -16,7 +16,7 @@ sort: 11
 note: "AGAI-L07a - How Agents Decide"
 questions:
 
-  - id: new
+  - id: agai-58cbpr
     type: single
     difficulty: medium
     level: understand
@@ -38,7 +38,7 @@ questions:
       one level down: how each agent decides is what lets us reason about what
       happens when many of them interact.
 
-  - id: new
+  - id: agai-xw7sj6
     type: cloze
     difficulty: easy
     level: remember
@@ -59,28 +59,28 @@ questions:
       The uncertainty clause is what the second half of the topic is about:
       when outcomes are uncertain, rationality means the best expected outcome.
 
-  - id: new
+  - id: agai-9bnvj7
     type: single
     difficulty: easy
     level: remember
     topics: [BDI Model]
     section: "The question: what do decisions tell us about multi-agent dynamics?"
-    prompt: In Onnes's BDI picture of a symbolic agent's mind, which component holds the agent's stock of ready-made plans?
+    prompt: In Onnes's BDI picture of a symbolic agent's mind, what happens between perceiving and acting?
     options:
       - id: a
-        text: The intentions
-        why: Intentions are what the agent is committed to. The stock of available plans is a separate component.
+        text: A learned network maps the percepts straight to an action.
+        why: That is how a subsymbolic agent decides. The BDI picture is of a symbolic mind.
       - id: b
-        text: The beliefs
-        why: Beliefs are what the agent takes to be true of the world, not its plans.
+        text: Every possible world is listed to check what the percepts entail.
+        why: That is model checking, one inference engine. The BDI loop is described by what the reasoning step draws on.
       - id: c
-        text: The plan library
+        text: A reasoning step draws on goals, beliefs, intentions and plans.
         correct: true
     why: >-
       Percepts come in, a reasoning step draws on goals, beliefs, intentions and
       a plan library, and actions go out.
 
-  - id: new
+  - id: agai-7tqzdr
     type: cloze
     difficulty: easy
     level: remember
@@ -101,7 +101,7 @@ questions:
       The knowledge base holds sentences (axioms) about the domain; the inference
       engine holds domain-independent algorithms that derive what follows.
 
-  - id: new
+  - id: agai-rhqe2c
     type: single
     difficulty: easy
     level: remember
@@ -125,7 +125,7 @@ questions:
       Knowledge base: domain-specific content. Inference engine: domain-independent
       algorithms that query it to work out what to do.
 
-  - id: new
+  - id: agai-ja2vtp
     type: single
     difficulty: medium
     level: understand
@@ -134,19 +134,19 @@ questions:
     prompt: What is gained by separating the knowledge base from the inference engine?
     options:
       - id: a
-        text: The agent's conclusions become guaranteed to be true in the real world.
+        text: The agent's conclusions become guaranteed to hold true in the real world outside.
         why: Whether the knowledge base matches the world is the open grounding question. The separation does not settle it.
       - id: b
-        text: The agent can learn its knowledge from data instead of from a designer.
+        text: The agent can then learn all of its knowledge from data instead of from a designer.
         why: Learning knowledge from data is what subsymbolic agents do. Here the designer writes the sentences.
       - id: c
-        text: The same reasoning algorithms serve every domain, so the designer just writes knowledge and goals.
+        text: The same reasoning algorithms serve every domain; designers just add knowledge and goals.
         correct: true
     why: >-
       The appeal is that the designer "only" writes what the agent knows and what
       its goals are. The scare quotes matter: writing that knowledge is the hard part.
 
-  - id: new
+  - id: agai-zrq2jp
     type: match
     difficulty: medium
     level: understand
@@ -172,7 +172,7 @@ questions:
       possible worlds, entailment is the follows-from relation, and inference
       applies it to reach conclusions.
 
-  - id: new
+  - id: agai-rnty3n
     type: single
     difficulty: medium
     level: remember
@@ -196,7 +196,7 @@ questions:
       KB entails α if and only if α is true in all worlds where KB is true.
       Logical inference applies this definition to derive conclusions.
 
-  - id: new
+  - id: agai-e3d7ty
     type: single
     difficulty: hard
     level: apply
@@ -220,7 +220,7 @@ questions:
       base holds. One counterexample world is enough to break it. Adding "it
       rains" removes that world, and then the grass being wet is entailed.
 
-  - id: new
+  - id: agai-d2neah
     type: multi
     difficulty: medium
     level: understand
@@ -244,10 +244,10 @@ questions:
         text: Theorem proving works by listing every possible world.
         why: Listing worlds is model checking. Theorem proving builds a chain of inference steps.
     why: >-
-      Model checking is the brute-force use of the definition, so its cost grows
-      with every proposition. A proof only touches the propositions it needs.
+      Model checking must go through every model, so more propositions mean more
+      models. A proof only touches the propositions it needs.
 
-  - id: new
+  - id: agai-x2dsf9
     type: truefalse
     difficulty: medium
     level: understand
@@ -259,7 +259,7 @@ questions:
       Every new proposition multiplies the worlds model checking must visit,
       while a proof can ignore irrelevant propositions, however many there are.
 
-  - id: new
+  - id: agai-s6zxbx
     type: order
     difficulty: easy
     level: remember
@@ -277,7 +277,7 @@ questions:
       Planning becomes an inference problem, and it only works with a carefully
       constructed knowledge base.
 
-  - id: new
+  - id: agai-kvx9nw
     type: single
     difficulty: hard
     level: apply
@@ -302,7 +302,7 @@ questions:
       needed to decide, but no more. Extra detail only gives inference more to
       wade through.
 
-  - id: new
+  - id: agai-x8zfb9
     type: single
     difficulty: hard
     level: apply
@@ -329,7 +329,7 @@ questions:
       Axioms describe what an action changes; what remains unchanged is not
       represented. Without that, the agent loses facts every time it acts.
 
-  - id: new
+  - id: agai-nxatq8
     type: single
     difficulty: medium
     level: apply
@@ -353,7 +353,7 @@ questions:
       Specifying all exceptions to a rule is not feasible, so the qualification
       problem persists however careful the designer is.
 
-  - id: new
+  - id: agai-gvnvyc
     type: single
     difficulty: hard
     level: analyze
@@ -381,7 +381,7 @@ questions:
       grounding question asks what connects the agent's "mind" to the world;
       Onnes leaves it open, pointing at sensors and learning rules.
 
-  - id: new
+  - id: agai-6uact5
     type: truefalse
     difficulty: easy
     level: remember
@@ -393,7 +393,7 @@ questions:
       It is a representation of the set of all possible current states of the
       world, because the agent perceives only part of it.
 
-  - id: new
+  - id: agai-ghddvs
     type: single
     difficulty: medium
     level: understand
@@ -414,7 +414,7 @@ questions:
       A belief state is the set of all possible current states of the world.
       The agent needs it because it rarely knows the exact state.
 
-  - id: new
+  - id: agai-szh7uj
     type: multi
     difficulty: easy
     level: remember
@@ -441,7 +441,7 @@ questions:
       Partial observability: the agent cannot represent the environment fully.
       Nondeterminism: an action will not always have the planned effect.
 
-  - id: new
+  - id: agai-9kmct7
     type: single
     difficulty: medium
     level: understand
@@ -453,7 +453,7 @@ questions:
         text: Its inference engine has no way to write goals as sentences.
         why: Planning by inference puts the goal into a sentence. Representing goals is not the obstacle.
       - id: b
-        text: It lacks its exact state, and actions can miss their planned effect.
+        text: It does not know its exact state, and actions can miss their planned effect.
         correct: true
       - id: c
         text: Theorem proving ignores propositions that matter to the plan.
@@ -463,7 +463,7 @@ questions:
       does not exist. The rational decision weighs the importance of goals
       against the likelihood of achieving them.
 
-  - id: new
+  - id: agai-kvdfyr
     type: cloze
     difficulty: easy
     level: remember
@@ -484,7 +484,7 @@ questions:
       Probability theory handles degrees of belief and utility theory handles
       preferences between outcomes. Together they are decision theory.
 
-  - id: new
+  - id: agai-q8tmja
     type: match
     difficulty: medium
     level: apply
@@ -497,7 +497,7 @@ questions:
         text: How likely the agent thinks it is to rain
         target: Probability theory
       - id: b
-        text: How much the agent prefers arriving dry to carrying an umbrella
+        text: How much the agent dislikes carrying an umbrella on a day without rain
         target: Utility theory
       - id: c
         text: The chance that an action has its planned effect
@@ -510,7 +510,7 @@ questions:
       rational decision); utility theory represents preferences between outcomes
       (the importance half).
 
-  - id: new
+  - id: agai-m84p5u
     type: single
     difficulty: medium
     level: remember
@@ -534,7 +534,7 @@ questions:
       The agent decides from probabilistic predictions of action outcomes given
       its belief state, weighted by how much it prefers each outcome.
 
-  - id: new
+  - id: agai-txz94s
     type: single
     difficulty: hard
     level: analyze
@@ -561,7 +561,7 @@ questions:
       Expected utility combines utilities with probabilities given the belief
       state. With utilities fixed, different beliefs can still change the choice.
 
-  - id: new
+  - id: agai-s62hw8
     type: truefalse
     difficulty: medium
     level: understand
@@ -574,7 +574,7 @@ questions:
       probability distribution. Queries are computed with Bayes' rule and other
       rules of probability.
 
-  - id: new
+  - id: agai-vb3fa8
     type: multi
     difficulty: medium
     level: understand
@@ -598,7 +598,7 @@ questions:
       Symbolic agents decide by inference in a knowledge base, so they need a
       good enough representation of the world and efficient inference.
 
-  - id: new
+  - id: agai-wjqkke
     type: single
     difficulty: easy
     level: remember
@@ -620,7 +620,7 @@ questions:
       adjusted to improve performance, and a learned function maps percepts to
       actions.
 
-  - id: new
+  - id: agai-9vrb4a
     type: multi
     difficulty: medium
     level: understand
@@ -647,7 +647,7 @@ questions:
       Subsymbolic agents generalise well and need less knowledge engineering,
       but are hard to interpret. Symbolic agents have the opposite profile.
 
-  - id: new
+  - id: agai-uwf7z9
     type: match
     difficulty: easy
     level: understand
@@ -675,7 +675,7 @@ questions:
       Each is strong where the other is weak, which is why combining them in a
       hybrid agent is attractive.
 
-  - id: new
+  - id: agai-qjd64q
     type: truefalse
     difficulty: medium
     level: understand
@@ -688,7 +688,7 @@ questions:
       designer, which looks like better grounding. Onnes adds that perceiving
       the world through data is not trivial.
 
-  - id: new
+  - id: agai-ph9c7k
     type: single
     difficulty: medium
     level: understand
@@ -709,7 +709,7 @@ questions:
       Learning from percepts ties knowledge to the world, but only as well as
       the agent can perceive the world through its data.
 
-  - id: new
+  - id: agai-7a9zr6
     type: single
     difficulty: hard
     level: apply
@@ -717,7 +717,7 @@ questions:
     section: "Hybrid agents"
     prompt: >-
       A carefully built knowledge-based robot cannot derive any usable plan in a
-      kitchen layout its designers never described, while a robot with a learned
+      an unfamiliar kitchen layout its designers never described, while a robot with a learned
       controller copes. Which contrast does this show?
     options:
       - id: a
@@ -734,7 +734,7 @@ questions:
       generalising well is a strength of subsymbolic ones. Each is strong where
       the other is weak.
 
-  - id: new
+  - id: agai-bfstwh
     type: truefalse
     difficulty: easy
     level: remember
@@ -745,7 +745,7 @@ questions:
     why: >-
       She asks whether LLMs are that step and leaves the question open.
 
-  - id: new
+  - id: agai-bunc3z
     type: single
     difficulty: medium
     level: remember

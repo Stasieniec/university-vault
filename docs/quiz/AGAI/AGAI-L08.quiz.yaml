@@ -1,0 +1,726 @@
+# Lecture 8: tools, memory and planning. Memory types, short-term memory and
+# its four management strategies, context rot, long-term memory (the Coin House
+# of Lab 3), context engineering and Claude Code's techniques, the five steps of
+# tool use, tool documentation, tool definition, Toolformer, the tool calling
+# flow, MCP, planning (the Paris hotel), and ReAct on the Carlo Rovelli question.
+# Source: the lecture note named below. Nothing here is keyed on the parts the
+# note labels as outside the lecture (Toolformer's loss formula, Lookup's
+# behaviour, cost of long prompts).
+course: AGAI
+lecture: AGAI-L08
+title: "L08 Tools, memory and planning"
+sort: 14
+note: "AGAI-L08 - Tools, Memory and Planning"
+questions:
+
+  - id: agai-243uu8
+    type: match
+    difficulty: easy
+    level: understand
+    topics: [Agent Memory]
+    section: "What memory means for an LLM agent"
+    prompt: Assign each agent mechanism to the kind of memory it implements.
+    targets:
+      - Working memory
+      - Episodic memory
+      - Semantic memory
+      - Procedural memory
+    pairs:
+      - id: a
+        text: The chat history fed back to the model on every call
+        target: Working memory
+      - id: b
+        text: A log of the actions the agent took and how they turned out
+        target: Episodic memory
+      - id: c
+        text: A database of facts the agent queries
+        target: Semantic memory
+      - id: d
+        text: Stored lessons learned while debugging
+        target: Procedural memory
+    why: >-
+      Working memory is held while in use, episodic memory records experienced
+      events, semantic memory holds general facts, and procedural memory is
+      know-how for performing skills.
+
+  - id: agai-dzqb6k
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Agent Memory]
+    section: "What memory means for an LLM agent"
+    prompt: Why does an LLM agent's memory have to be engineered by the code around the model?
+    options:
+      - id: a
+        text: Each call sees just the messages sent with it, so nothing carries over by itself.
+        correct: true
+      - id: b
+        text: The model's weights are overwritten after every call, erasing what it learned.
+        why: The weights do not change while the agent works. The model simply receives no past messages unless they are sent.
+      - id: c
+        text: The context window resets to the system prompt after a fixed number of turns.
+        why: There is no such automatic reset. What enters the context is whatever the application sends.
+    why: >-
+      An LLM has no memory between calls. Anything the agent should remember has
+      to be put back into the prompt, which is why memory is something engineered.
+
+  - id: agai-ck9t4b
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [Agent Memory]
+    section: "What memory means for an LLM agent"
+    prompt: What distinguishes long-term memory from short-term memory in an LLM agent?
+    options:
+      - id: a
+        text: It is the full conversation of the current session, kept without compression.
+        why: That is short-term memory, which holds the current session, possibly compressed.
+      - id: b
+        text: It is kept across episodes or sessions in an external store and retrieved when relevant.
+        correct: true
+      - id: c
+        text: It is the part of the current conversation that stays after trimming.
+        why: Trimming manages short-term memory within one session.
+    why: >-
+      Short-term memory is what is kept from the current episode or session.
+      Long-term memory survives across sessions in an external store.
+
+  - id: agai-fyupq6
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Agent Memory]
+    section: "Short-term memory: the growing prompt"
+    prompt: As the number of tokens a model is given grows, its ability to recall information from them decreases. This is called ___.
+    options:
+      - id: a
+        text: compaction
+        why: Compaction is a fix, summarising a long conversation so the agent continues from the summary.
+      - id: b
+        text: truncation
+        why: Truncation is a strategy that cuts content beyond a token limit.
+      - id: c
+        text: context rot
+        correct: true
+      - id: d
+        text: hallucination
+        why: Hallucination is making up facts, as chain-of-thought did with Rovelli's year.
+    why: >-
+      Context rot is why keeping everything is a poor strategy even when it fits:
+      more context can mean worse answers.
+
+  - id: agai-5nnyz4
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Short-term memory: the growing prompt"
+    prompt: Which are problems with feeding the whole conversation history back to the model at every step?
+    options:
+      - id: a
+        text: The history can grow beyond the context window.
+        correct: true
+      - id: b
+        text: Recall from the context degrades as it grows.
+        correct: true
+      - id: c
+        text: The model updates its weights on the history and drifts from its training.
+        why: Nothing updates the weights. The model just rereads the history on each call.
+      - id: d
+        text: The system prompt is dropped first when the history gets long.
+        why: That is a risk of truncation, a strategy for managing the history.
+    why: >-
+      The two problems are size (the context window) and attention (context rot).
+      Strategies such as truncation and trimming exist to manage them.
+
+  - id: agai-htzzre
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Agent Memory]
+    section: "Short-term memory: the growing prompt"
+    prompt: >-
+      An agent keeps the most recent messages that fit within 600 tokens. After
+      a long episode it starts ignoring its task instructions. What is the most
+      likely cause?
+    options:
+      - id: a
+        text: Truncation dropped the system prompt, the very first message.
+        correct: true
+      - id: b
+        text: Trimming cut the system prompt along with the older turns.
+        why: Trimming always keeps the system prompt and cuts only older turns.
+      - id: c
+        text: The summary written by the model introduced an error.
+        why: No summary is involved. The agent cuts messages to fit a token limit.
+    why: >-
+      Keeping only what fits a token limit is truncation. It loses information
+      indiscriminately, and the oldest message, the system prompt, goes first.
+
+  - id: agai-npj64k
+    type: match
+    difficulty: hard
+    level: apply
+    topics: [Agent Memory]
+    section: "Short-term memory: the growing prompt"
+    prompt: Match each risk to the short-term memory strategy it belongs to.
+    targets:
+      - Truncation
+      - Trimming
+      - Summarisation
+      - Note-taking
+    pairs:
+      - id: a
+        text: Can remove the instructions along with old messages
+        target: Truncation
+      - id: b
+        text: Cuts relevant older facts by age while keeping the instructions
+        target: Trimming
+      - id: c
+        text: Can introduce errors that the agent then treats as fact
+        target: Summarisation
+      - id: d
+        text: Needs someone to decide which facts count as relevant
+        target: Note-taking
+    why: >-
+      Truncation cuts at a token limit, trimming keeps the system prompt plus the
+      last N turns, summarisation lets the LLM compress, and notes need
+      maintenance.
+
+  - id: agai-fqwj2d
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Short-term memory: the growing prompt"
+    statement: Trimming keeps the system prompt plus the last N turns, so relevant facts from older turns can still be lost.
+    answer: true
+    why: >-
+      Trimming always keeps the instructions and cuts the rest by age. A door the
+      agent saw ten steps ago is forgotten.
+
+  - id: agai-jhubu2
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Short-term memory: the growing prompt"
+    statement: Note-taking avoids human effort, because code or the agent writes the notes.
+    answer: false
+    why: >-
+      Whoever writes the notes, someone has to decide which facts count as
+      relevant, which is the maintenance cost of note-taking.
+
+  - id: agai-kgdmb7
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Long-term memory: a store outside the model"
+    prompt: Which are advantages of long-term memory kept in an external store?
+    options:
+      - id: a
+        text: It gives continuity across sessions.
+        correct: true
+      - id: b
+        text: It can hold more than fits in the current context.
+        correct: true
+      - id: c
+        text: It can be updated without retraining the model.
+        correct: true
+      - id: d
+        text: Retrieved memories are guaranteed to be current.
+        why: Outdated memories are one of its disadvantages, as after the Coin House renovation.
+    why: >-
+      An external store persists, holds more than the context and is separate
+      from the weights. Its risks are outdated or misplaced memories and failed
+      retrieval.
+
+  - id: agai-ey4c6c
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Agent Memory]
+    section: "Long-term memory: a store outside the model"
+    prompt: >-
+      An agent with long-term memory has learned that red coins appear in the
+      kitchen. The house is renovated and red coins now appear in the pantry.
+      The next day it walks straight to the kitchen. Which weakness of long-term
+      memory is this?
+    options:
+      - id: a
+        text: Retrieval failed to find any relevant record.
+        why: Retrieval found the record about red coins. The record itself is no longer true.
+      - id: b
+        text: A retrieved memory is outdated.
+        correct: true
+      - id: c
+        text: Context rot hid the memory in a long prompt.
+        why: The agent used the memory. The problem is that the memory is wrong.
+    why: >-
+      Retrieved memories may be outdated or used in the wrong context. Here the
+      house changed while the stored facts did not.
+
+  - id: agai-rphsfc
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Agent Memory, Context engineering]
+    section: "Context engineering"
+    prompt: Which of Claude Code's context engineering techniques corresponds to summarising the history?
+    options:
+      - id: a
+        text: Structured note-taking
+        why: That matches note-taking, writing notes to an external store and reading them back.
+      - id: b
+        text: Persistent .md files (Auto Memory)
+        why: Those files survive across sessions, which is long-term memory.
+      - id: c
+        text: Compaction
+        correct: true
+    why: >-
+      Compaction summarises a long conversation and lets the agent continue from
+      the summary.
+
+  - id: agai-bbcbbr
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Context engineering]
+    section: "Context engineering"
+    prompt: How does context engineering differ from prompt engineering?
+    options:
+      - id: a
+        text: It curates what enters the window at every turn of an agent.
+        correct: true
+      - id: b
+        text: It writes the best possible single prompt for one question.
+        why: That is prompt engineering, for single-turn queries.
+      - id: c
+        text: It enlarges the context window so that everything fits.
+        why: The window stays limited. Context engineering chooses what goes into it.
+    why: >-
+      An agent runs many turns, and documents, tools, memory files and tool
+      results keep piling up. Something has to choose the smallest set of
+      high-signal tokens for each turn.
+
+  - id: agai-9j54gp
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Tool Calling]
+    section: "Tools: how an agent acts"
+    prompt: Why does tool use need human engineering even when the LLM decides which tool to call?
+    options:
+      - id: a
+        text: The model can run tools, but a human has to approve each call first.
+        why: The model never runs a tool. Application code executes the call.
+      - id: b
+        text: The model produces text, so it can state a call but cannot run it.
+        correct: true
+      - id: c
+        text: The model cannot name tools, so a person has to pick each one for it.
+        why: The model does name the tool and its arguments in its output. Executing it is the missing part.
+    why: >-
+      Code written by people must create and define the tool, parse and execute
+      the call, and feed the result back.
+
+  - id: agai-y4nnfc
+    type: order
+    difficulty: easy
+    level: remember
+    topics: [Tool Calling]
+    section: "Tools: how an agent acts"
+    prompt: Put the steps of making a tool usable by an agent in order.
+    items:
+      - id: a
+        text: "Tool creation: implement and document it"
+      - id: b
+        text: "Tool definition: make the agent aware of it"
+      - id: c
+        text: "Tool selection: the agent reasons about which tool to use"
+      - id: d
+        text: "Tool calling: parse and execute the call"
+      - id: e
+        text: "Tool output processing: feed the result back to the LLM"
+    why: >-
+      A tool has to exist and be documented before the model can be told about
+      it, choose it, have it executed and read its result.
+
+  - id: agai-kk98zk
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Tool Calling]
+    section: "Tools: how an agent acts"
+    prompt: >-
+      Two tools do exactly the same thing: `route_to(room)`, fully described,
+      and `rt(r)`, with no description. Why does the model choose and call the first one far
+      more reliably?
+    options:
+      - id: a
+        text: The model reads the function body and finds the documented version easier to follow.
+        why: The model never sees the body. It sees only the name, description and argument descriptions.
+      - id: b
+        text: Undocumented tools are rejected by the API before the model sees them.
+        why: Both tools reach the model. The second just tells it almost nothing.
+      - id: c
+        text: The model does not see the code, so the name and docstring are what it works from.
+        correct: true
+    why: >-
+      A good tool has a descriptive name, says what it does and does not do,
+      gives valid argument values, and states what it returns.
+
+  - id: agai-gu766e
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Tool Calling]
+    section: "Tools: how an agent acts"
+    prompt: >-
+      A model calls `route_to("garage")` in a house without a garage. The tool
+      returns "Unknown room 'garage'. Rooms: kitchen, study, pantry, ..." instead
+      of raising an error. What does this design achieve?
+    options:
+      - id: a
+        text: The model reads the valid rooms and can correct its call on the next step.
+        correct: true
+      - id: b
+        text: The application learns to remove the tool from the definitions.
+        why: The message goes to the model, and the tool stays available.
+      - id: c
+        text: The model's weights are updated with the list of valid rooms.
+        why: Nothing is trained. The message enters the context as the tool result.
+    why: >-
+      An informative error goes back to the model as the tool result, so it can
+      fix the argument instead of the agent crashing.
+
+  - id: agai-y827mn
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Tool Calling]
+    section: "Tools: how an agent acts"
+    prompt: Which statements about native function calling are true?
+    options:
+      - id: a
+        text: Each tool is defined as a JSON schema passed to the API in a separate argument.
+        correct: true
+      - id: b
+        text: The model returns a structured tool-call object with the tool name and arguments.
+        correct: true
+      - id: c
+        text: The model executes the tool and returns its output.
+        why: The model only emits the call. The application executes it.
+      - id: d
+        text: The arguments arrive as parsed objects that need no further handling.
+        why: The arguments field is a JSON string that the application still has to parse.
+    why: >-
+      Native calling moves the tool format into the API, so calls come back
+      structured. The application still parses the arguments and runs the tool.
+
+  - id: agai-hg93g5
+    type: match
+    difficulty: medium
+    level: understand
+    topics: [Tool Calling, Model Context Protocol (MCP)]
+    section: "Tools: how an agent acts"
+    prompt: Match each description to the way the model learns which tools exist.
+    targets:
+      - Prompt description
+      - Native function calling
+      - Protocol-based discovery
+    pairs:
+      - id: a
+        text: The system prompt lists the tools, and code must find the call in free text.
+        target: Prompt description
+      - id: b
+        text: JSON schemas go to the API in a tools argument.
+        target: Native function calling
+      - id: c
+        text: The host asks a server which tools it offers.
+        target: Protocol-based discovery
+      - id: d
+        text: Calls come back as structured objects with an id.
+        target: Native function calling
+    why: >-
+      Describing tools in the prompt is the old way. Native calling uses JSON
+      schemas and structured output. Protocol-based discovery, as in MCP, finds
+      tools at run time.
+
+  - id: agai-59juns
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Toolformer]
+    section: "Tools: how an agent acts"
+    prompt: Which sampled tool calls does Toolformer keep for fine-tuning?
+    options:
+      - id: a
+        text: Calls that a human annotator marked as useful for the task
+        why: Toolformer uses no annotators. The text itself decides.
+      - id: b
+        text: Calls whose result lowers the model's loss on the text that follows
+        correct: true
+      - id: c
+        text: Calls that ran with the real tool without raising an error
+        why: A call can run fine and still not help predict the following text, and then it is dropped.
+    why: >-
+      Filtering compares the model's loss on the following text with and without
+      the tool result, and keeps the calls that improved prediction.
+
+  - id: agai-rvrb77
+    type: order
+    difficulty: medium
+    level: remember
+    topics: [Toolformer]
+    section: "Tools: how an agent acts"
+    prompt: Put Toolformer's steps in order.
+    items:
+      - id: a
+        text: Sample candidate API calls in existing text
+      - id: b
+        text: Execute the calls with the real tools
+      - id: c
+        text: Filter the calls by their effect on the model's loss
+      - id: d
+        text: Fine-tune on the text with the kept calls inserted
+    why: >-
+      Calls are proposed, run to get results, judged by whether the results help
+      predict the text, and the survivors become training data.
+
+  - id: agai-fc5dkw
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Toolformer]
+    section: "Tools: how an agent acts"
+    statement: Toolformer's training data is self-supervised because no human labels which tool calls are useful.
+    answer: true
+    why: >-
+      Usefulness is measured against the text: a call is kept if its result makes
+      the following words easier to predict.
+
+  - id: agai-afzz9y
+    type: order
+    difficulty: medium
+    level: understand
+    topics: [Tool Calling]
+    section: "Tools: how an agent acts"
+    prompt: Put one round of the tool calling flow in order.
+    items:
+      - id: a
+        text: The application sends the question and the tool definitions to the model.
+      - id: b
+        text: The model replies with a tool call.
+      - id: c
+        text: The application executes the function.
+      - id: d
+        text: The application sends all prior messages plus the tool output.
+      - id: e
+        text: The model gives a final response or asks for more tool calls.
+    why: >-
+      The model proposes and the application executes. The result goes back in a
+      second request, which repeats the earlier messages because the model
+      remembers nothing between requests.
+
+  - id: agai-bfjksx
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Tool Calling, Agent Memory]
+    section: "Tools: how an agent acts"
+    prompt: In the tool calling flow, why does the second request to the model repeat all prior messages?
+    options:
+      - id: a
+        text: The API checks the earlier messages to verify the tool ran correctly.
+        why: The API verifies nothing about execution. The messages are context for the model.
+      - id: b
+        text: The tool output is only valid when sent with the tool definitions it answers.
+        why: The reason for resending is that the model keeps no state between requests.
+      - id: c
+        text: Nothing carries over between turns, so the question and the earlier tool choice must be resent.
+        correct: true
+    why: >-
+      Each request stands alone. Resending the conversation is short-term memory
+      at work.
+
+  - id: agai-5pqvug
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Tool Calling]
+    section: "Tools: how an agent acts"
+    prompt: "In Lab 3, `tools` maps tool names to functions. What does `str(tools[tool_name](**arguments))` do?"
+    options:
+      - id: a
+        text: Runs the tool the model chose, with its arguments, and returns text.
+        correct: true
+      - id: b
+        text: Converts the tool's JSON schema to text so the model can read the definition.
+        why: The line calls the function. Definitions are sent to the model separately.
+      - id: c
+        text: Parses the model's free-text answer to find which tool it wants.
+        why: Parsing happens before this line, which produces `tool_name` and `arguments`.
+    why: >-
+      `tools[tool_name]` selects the function, `**arguments` unpacks the
+      arguments, and `str` makes the result readable for the model.
+
+  - id: agai-f7ahjx
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Model Context Protocol (MCP)]
+    section: "MCP: one standard connection between applications and tools"
+    prompt: How does MCP reduce the integration work between N LLM applications and M tools?
+    options:
+      - id: a
+        text: Each tool ships a separate adapter for every application that uses it.
+        why: That is the N times M situation MCP replaces.
+      - id: b
+        text: Each application implements MCP once and each tool provider writes one MCP server.
+        correct: true
+      - id: c
+        text: The model learns each API's authentication from its documentation at run time.
+        why: The point is that the assistant need not know each API's authentication and requests.
+    why: >-
+      With one standard on both sides, any application can use any server, which
+      brings the count down to N plus M.
+
+  - id: agai-kgfyfh
+    type: match
+    difficulty: medium
+    level: understand
+    topics: [Model Context Protocol (MCP)]
+    section: "MCP: one standard connection between applications and tools"
+    prompt: Assign each job in an MCP request to the component that does it.
+    targets:
+      - AI model in the host
+      - MCP client
+      - MCP server
+    pairs:
+      - id: a
+        text: Decides which tool to use
+        target: AI model in the host
+      - id: b
+        text: Sends tools/list and tools/call over the protocol
+        target: MCP client
+      - id: c
+        text: Exposes tools and calls the external API
+        target: MCP server
+      - id: d
+        text: Returns the tool descriptions
+        target: MCP server
+    why: >-
+      The host is the AI application, holding the model and the client. The
+      server sits in front of an external API such as Slack or Google Calendar.
+
+  - id: agai-8jdj6r
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: ["Planning: putting reasoning, memory and tools together"]
+    section: "Planning: putting reasoning, memory and tools together"
+    prompt: >-
+      An agent asked to book a Paris hotel under 20 euros a night follows a fixed
+      plan: search, filter, compare, present. The filter returns 0 hotels. What
+      does this show?
+    options:
+      - id: a
+        text: The agent needed more steps written out in advance, before the first search started.
+        why: No list written up front can know the search will return nothing. The agent has to react to the observation.
+      - id: b
+        text: The filtering tool is broken and should have returned the closest matching hotels instead.
+        why: "The tool answered correctly: none of the hotels found was under 20 euros."
+      - id: c
+        text: Observations cannot be known in advance, so the agent must act, observe and revise as it goes.
+        correct: true
+    why: >-
+      The fixed plan has no step for nothing fits. The agent reasons again, looks
+      outside Paris, and acts on that, which is the ReAct loop.
+
+  - id: agai-db3bwx
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [ReAct]
+    section: "ReAct: reasoning and acting in a loop"
+    prompt: What loop does ReAct instruct the model to follow?
+    options:
+      - id: a
+        text: Thought, Action, Observation
+        correct: true
+      - id: b
+        text: Plan, Execute, Reflect
+        why: ReAct's loop is Thought, Action, Observation, with no separate execute or reflect stage; reflection on failed attempts comes in Reflexion.
+      - id: c
+        text: Sample, Filter, Fine-tune
+        why: That resembles Toolformer's steps for building training data.
+    why: >-
+      ReAct is a prompting technique that makes the model generate reasoning and
+      actions as text, iteratively, with tool outputs fed back as observations.
+
+  - id: agai-e3c7vf
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [ReAct]
+    section: "ReAct: reasoning and acting in a loop"
+    statement: ReAct needs the model to be fine-tuned on Thought, Action, Observation traces before it can be used.
+    answer: false
+    why: >-
+      ReAct is a prompting technique and needs no training.
+
+  - id: agai-8yjnr7
+    type: match
+    difficulty: hard
+    level: analyze
+    topics: [ReAct, Chain-of-Thought Prompting]
+    section: "ReAct: reasoning and acting in a loop"
+    prompt: >-
+      On "Seven Brief Lessons on Physics was written by an Italian physicist
+      that has worked in France since what year?", match each failure to the
+      approach that showed it.
+    targets:
+      - Standard prompting
+      - Reason only
+      - Act only
+    pairs:
+      - id: a
+        text: Answers at once with a guess, with no reasoning and no lookup
+        target: Standard prompting
+      - id: b
+        text: Names the author correctly, then makes up the year
+        target: Reason only
+      - id: c
+        text: Retrieves the book's page but never searches the author himself
+        target: Act only
+    why: >-
+      Reasoning alone works from the model's own knowledge and hallucinates;
+      acting alone reaches real pages without a plan. ReAct combines them and
+      answers 2000.
+
+  - id: agai-scyv26
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [ReAct, Chain-of-Thought Prompting]
+    section: "ReAct: reasoning and acting in a loop"
+    prompt: Which statements explain why ReAct answered the Carlo Rovelli question correctly where the other approaches failed?
+    options:
+      - id: a
+        text: A thought split the question into two hops, the author and then the author's career.
+        correct: true
+      - id: b
+        text: The year came from a search result in the context instead of the model's own knowledge.
+        correct: true
+      - id: c
+        text: ReAct sampled several reasoning chains and kept the most common answer.
+        why: That is self-consistency. ReAct follows one loop of thoughts, actions and observations.
+      - id: d
+        text: ReAct used a larger model than the chain-of-thought run.
+        why: The comparison is between prompting methods. Thoughts plan and observations ground the facts.
+    why: >-
+      Thoughts decompose the question and choose the next action; observations
+      ground the next thought in retrieved facts. Each half covers the other's
+      failure.

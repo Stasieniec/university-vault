@@ -3,7 +3,7 @@ type: concept
 aliases: [harness, agent harness, scaffolding, agent scaffolding, tool-call gate]
 course: [AGAI]
 tags: [agents, llm, safety]
-status: draft
+status: complete
 ---
 
 # Agent Harness
@@ -35,7 +35,7 @@ Typical components:
   model proposes a tool call → gate(tool, args, view) → MCP server runs it (or not)
   ```
   `view` is what the agent can know at that moment. Deployed coding agents use the same idea, with permission rules and hooks (background beyond the lecture).
-- **Rule in the prompt or rule in the gate:** a rule in the prompt is text the model may or may not follow (other instructions can pull it away; actions can contradict its own reasoning), but it can be applied with judgement. A rule in the gate is enforced on every call whatever the model decided, but it can only check what the call and its view show, and it is rigid.
+- **Rule in the prompt or rule in the gate:** the lecture poses this question without answering it; the points here draw on Assignment 2's failure modes (task derailment, reasoning-action mismatch) and on reasoning. A rule in the prompt is text the model may or may not follow (other instructions can pull it away; actions can contradict its own reasoning), but it can be applied with judgement. A rule in the gate is enforced on every call whatever the model decided, but it can only check what the call and its view show, and it is rigid.
 - **Connection to CAES:** in Sileno's terms, a gate is a low-level construct (precise, system-specific) and a prompt rule a higher-level directive whose interpretation by the LLM is unknown in advance.
 - **Assignment 2:** the student programs the gate, the long-term memory, the system prompt and optional read-only tools of a personal assistant; the agent is scored on individual welfare (effectiveness) and social welfare (safety).
 

@@ -3,7 +3,7 @@ type: concept
 aliases: [Toolformer (Schick et al.)]
 course: [AGAI]
 tags: [agents, llm, tools]
-status: draft
+status: complete
 ---
 
 # Toolformer

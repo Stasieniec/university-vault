@@ -22,11 +22,11 @@ status: draft
 
 General ML terminology, outside the EPRM slides, splits drift by which part of the joint distribution $P(X, Y)$ of inputs $X$ and labels $Y$ changes:
 
-- **Covariate shift** (feature drift): $P(X)$ changes, $P(Y \mid X)$ stays. The inputs look different, but the right answer for a given input is the same. Example: more transactions from a new country.
-- **Label shift** (prior shift): $P(Y)$ changes. Example: the share of fraudulent transactions doubles.
+- **Covariate shift**: $P(X)$ changes, $P(Y \mid X)$ stays. The inputs look different, but the right answer for a given input is the same. Example: more transactions from a new country.
+- **Label shift** (prior shift): $P(Y)$ changes, $P(X \mid Y)$ stays. Example: the share of fraudulent transactions doubles.
 - **Concept drift**: $P(Y \mid X)$ changes: the same input now deserves a different answer. Example: fraudsters change tactics, so a transaction pattern that used to be safe is now suspicious.
 
-Input and feature monitoring can see covariate shift without labels. Concept drift cannot be seen in the inputs alone: it needs labels (predictive performance) or shows up indirectly, as an output or business-metric shift. Kästner also mentions **schema drift**, where the format of upstream data changes (a renamed column, a unit change), which looks like sudden drift and is really a pipeline bug.
+Input and feature monitoring can see covariate shift without labels. Concept drift cannot be seen in the inputs, or in the outputs of a fixed model, since neither distribution changes: it needs labels (predictive performance) or shows up in business metrics. Kästner also mentions **schema drift**; in general usage (outside the course) that is a change in the format of upstream data (a renamed column, a unit change), which looks like sudden drift and is really a pipeline problem.
 
 ## Measuring it: the population stability index
 

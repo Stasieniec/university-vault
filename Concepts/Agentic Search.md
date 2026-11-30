@@ -1,7 +1,7 @@
 ---
 type: concept
 aliases: [Agentic Search, Agentic RAG, Agent-based Retrieval]
-course: [IR]
+course: [IR, AGAI]
 tags: [rag, agents, retrieval, reasoning]
 status: complete
 ---
@@ -20,7 +20,6 @@ status: complete
 | **Query source** | User query only | Model-generated subqueries |
 | **Number of retrievals** | Fixed $k$ | Adaptive (0 to many) |
 | **Multi-hop reasoning** | Limited | Natural |
-| **Training** | SFT on QA pairs | Often RL with outcome reward |
 
 ## Key Capabilities
 
@@ -71,3 +70,4 @@ Static RAG is more like **System 1**:
 
 - [[IR-L13 - RL for Reasoning and Search]]
 - [[IR-L09 - RAG]] (mentioned as future direction)
+- [[AGAI-L09 - Agentic Retrieval]]

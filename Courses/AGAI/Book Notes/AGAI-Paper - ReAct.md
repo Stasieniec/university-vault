@@ -9,7 +9,7 @@ topics:
   - "[[Self-Consistency]]"
   - "[[In-Context Learning]]"
   - "[[LLM Agent]]"
-status: draft
+status: complete
 ---
 
 # AGAI-Paper: ReAct
@@ -17,13 +17,13 @@ status: draft
 > [!abstract] In short
 > Can a language model both reason and act, and does doing both beat doing either alone? Yao et al. let the model write two kinds of text in one stream: **actions**, which a tool or environment executes and answers with an observation, and **thoughts**, free-text reasoning that changes nothing outside the model but is added to its context. Prompted with a handful of human-written Thought/Action/Observation examples, a frozen language model answers Wikipedia questions with far fewer hallucinations than chain-of-thought, and beats agents trained by imitation and reinforcement learning on a text game and a web shop. The price is rigidity: ReAct makes more reasoning errors than chain-of-thought, gets derailed by bad search results and can loop.
 >
-> The lectures show the loop and the paper's opening example ([[AGAI-L08 - Tools, Memory and Planning|Lecture 8]], [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]]). This note adds the formal setup, the baselines and results, the failure analysis and the fine-tuning finding.
+> [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]] and [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] run the loop on a HotpotQA question about the author of *Seven Brief Lessons on Physics* (Carlo Rovelli) and give the 2023-style implementation. This note adds the paper's own opening example, the formal setup, the baselines and results, the failure analysis and the fine-tuning finding.
 
 ## The problem: reasoning without acting, acting without reasoning
 
 In 2022 two lines of work ran separately. [[Chain-of-Thought Prompting]] (CoT) gets a [[Large Language Models (LLM)|large language model]] to write out intermediate steps before answering, which helps on arithmetic, commonsense and symbolic problems. But the reasoning is a closed box: the model works only from what is stored in its parameters, so it cannot check or update a fact. Yao et al. name two consequences: **fact hallucination** (fluently stating made-up facts) and **error propagation** (one wrong step carries through the rest of the chain).
 
-The other line used language models to choose actions in interactive environments (robots, web browsing, text games). These agents act, but they do not reason about goals or keep track of what they have done, so on long tasks they get lost.
+The other line used language models to choose actions in interactive environments (robots, web browsing, text games). These agents act, but, according to the paper, they do not reason abstractly about high-level goals or keep a working memory to support acting; the one partial exception is Inner Monologue (below), whose verbal feedback restates facts about the current state.
 
 People mix the two: while cooking you reason in words ("no salt, so use soy sauce") and act to answer what the reasoning raised (open the fridge to see what you can make). ReAct tests whether this helps a language model: reason to decide how to act, and act to get information to reason with.
 
@@ -44,29 +44,17 @@ ReAct's fix is one line: add language to the action space.
 
 $$\hat{\mathcal{A}} = \mathcal{A} \cup \mathcal{L}$$
 
-where $\mathcal{L}$ is the space of free text. An action $\hat a_t \in \mathcal{L}$ is a **thought** (or reasoning trace). It does not affect the environment, so no observation comes back. Its only effect is on the context, $c_{t+1} = (c_t, \hat a_t)$, where every later step can read it. In the paper's examples, thoughts decompose the goal into a plan ("I need to search x, find y, then find z"), inject commonsense ("a pepper shaker is more likely to be on a countertop"), extract the relevant part of an observation, track progress, handle exceptions (a failed search) and state the final answer.
+where $\mathcal{L}$ is the space of free text. An action $\hat a_t \in \mathcal{L}$ is a **thought** (or reasoning trace). It does not affect the environment, so no observation comes back. Its only effect is on the context, $c_{t+1} = (c_t, \hat a_t)$, where every later step can read it. In the paper's examples, thoughts decompose the goal into a plan ("I need to search x, find y, then find z"), inject commonsense (a pepper shaker "is more likely to appear in cabinets (1-6), countertops (1-3), ..."), extract the relevant part of an observation, track progress, handle exceptions (a failed search) and state the final answer.
 
-Because $\mathcal{L}$ is unbounded, learning to act in it from scratch would need a strong prior over language. So the main experiments train nothing: a frozen PaLM-540B (Google's 540-billion-parameter model) is given a few [[In-Context Learning|in-context examples]], each a human-written trajectory where an annotator solved a task and typed their thoughts next to the actions and observations. The prompts hold 6 examples for HotpotQA, 3 for FEVER and 1 to 2 for the decision tasks; more examples did not help.
+Because $\mathcal{L}$ is unbounded, learning to act in it needs a strong language prior. A large pretrained model already has one, so the main experiments prompt a frozen PaLM-540B (Google's 540-billion-parameter model) and train nothing. The prompt holds a few [[In-Context Learning|in-context examples]], each a human-written trajectory where an annotator solved a task and typed their thoughts next to the actions and observations: 6 examples for HotpotQA, 3 for FEVER (more did not help on these two) and 1 to 2 for the decision tasks.
 
 How often the model thinks depends on the task:
 - **Reasoning-heavy tasks** (question answering): Thought, Action, Observation strictly alternate (dense thoughts).
 - **Decision tasks with many steps** (a household game of 50+ actions): thoughts appear only where they matter, and the model decides when to think (sparse thoughts). In the game a thought is typed as a `think: ...` action and the environment replies `OK.`
 
-The program around the model does the acting: it parses the generated text, and when it sees an action keyword it calls the tool and pastes the result back as the next observation. A sketch for the question-answering setup:
+The program around the model does the acting: the model writes "Thought n ... Action n", the program parses the action, calls the tool and pastes the result back as "Observation n". The paper gives no pseudocode; [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] writes this loop out ("ReAct loop with text actions").
 
-```pseudo
-Algorithm: ReAct episode (prompting a frozen LLM, dense thoughts)
-─────────────────────────────────────────────────────────────────
-Input: task x, prompt P with k human-written ReAct trajectories, step limit T
-context ← P + x
-for t = 1 .. T:
-    thought ← LLM(context)                     // free text; environment untouched
-    action  ← LLM(context + thought)           // e.g. search[...], lookup[...], finish[...]
-    if action = finish[answer]: return answer
-    obs ← ENVIRONMENT(action)                  // e.g. Wikipedia API call
-    context ← context + thought + action + obs // c_{t+1}
-return no answer                               // step limit reached
-```
+The authors claim four properties for ReAct: it is **intuitive and easy to design** (annotators just type their thoughts next to their actions), **general and flexible** (QA, fact checking, games, web navigation), **performant and robust** (it generalises from one to six examples and is robust to the choice of prompt), and **human aligned and controllable**. They also stress interpretability: a person can tell which information came from the model's internal knowledge and which from the environment, and can inspect the reasoning behind each action.
 
 ## Worked trace: the Apple Remote question
 
@@ -101,9 +89,9 @@ The household version (ALFWorld, "put some pepper shaker on a drawer") shows the
 - `lookup[string]`: the next sentence on the current page containing the string (like Ctrl+F);
 - `finish[answer]`: end the task with this answer.
 
-It is weaker than a real retriever on purpose, to force the model to say in words what it is looking for.
+It is weaker than a real retriever on purpose, to simulate how a person uses Wikipedia and to force the model to say in words what it is looking for.
 
-The baselines are made by deleting parts of the same ReAct trajectories, so the comparison is controlled. **Standard** deletes thoughts, actions and observations. **CoT** deletes actions and observations. **CoT-SC** ([[Self-Consistency|self-consistency]]) samples 21 CoT answers at temperature 0.7 and takes the majority. **Act** deletes thoughts, which resembles WebGPT (a browsing agent trained with human feedback).
+The baselines are made by deleting parts of the same ReAct trajectories, so the comparison is controlled. **Standard** deletes thoughts, actions and observations. **CoT** deletes actions and observations. **CoT-SC** ([[Self-Consistency|self-consistency]]) samples 21 CoT answers at temperature 0.7 and takes the majority. **Act** deletes thoughts, which loosely resembles WebGPT (a browsing agent, though trained with imitation and reinforcement learning on a different task).
 
 What they found:
 - **ReAct beats Act on both tasks**: reasoning guides the searching and, above all, the final synthesis.
@@ -116,25 +104,25 @@ The authors hand-labelled 200 HotpotQA trajectories: 50 correct and 50 wrong, fr
 
 | | ReAct | CoT |
 |---|---|---|
-| Correct, but with hallucinated reasoning or facts | 6% | 14% |
-| Failure: hallucination | 0% | 56% |
-| Failure: reasoning error, including loops | 47% | 16% |
-| Failure: search returned nothing useful | 23% | n/a |
-| Failure: label ambiguity (right answer in a different form from the label) | 29% | 28% |
+| Of the correct answers: hallucinated reasoning or facts | 6% | 14% |
+| Of the failures: hallucination | 0% | 56% |
+| Of the failures: reasoning error, including loops | 47% | 16% |
+| Of the failures: search returned nothing useful | 23% | n/a |
+| Of the failures: label ambiguity (right answer in a different form from the label) | 29% | 28% |
 
 1. **Hallucination is CoT's main failure** and absent from ReAct's, whose trajectories are grounded in retrieved text.
 2. **The structure that grounds ReAct also makes it rigid**, so it makes more reasoning errors. A frequent one is a **loop**: the model repeats its earlier thoughts and actions. The authors suspect greedy decoding (always taking the most likely token).
 3. **ReAct depends on retrieval.** A search that returns nothing useful derails the reasoning, and the model struggles to reformulate.
 
-So the trade-off is factuality (ReAct) against flexibility (CoT), which is why the combined methods win.
+So the trade-off is factuality (ReAct) against flexibility (CoT), which is why the combined methods win. A side benefit of acting: some HotpotQA labels are out of date (a hotel's room count had changed), and only ReAct, reading live Wikipedia, found the up-to-date answer.
 
 ## Fine-tuning: worst to prompt small models, best to train them
 
 Writing traces by hand does not scale, so the authors bootstrap: run ReAct (and each baseline) on training questions, keep 3,000 trajectories with correct answers, and fine-tune smaller PaLM models (8B and 62B) on them, as STaR (Zelikman et al., 2022) fine-tunes a model on its own correct rationales.
 
 - **Prompted**, ReAct is the *worst* of the four methods on the 8B and 62B models: learning reasoning and acting from a few examples is too much for a small model.
-- **Fine-tuned**, ReAct is the *best*: PaLM-8B fine-tuned on ReAct beats every prompting method on PaLM-62B, and fine-tuned 62B beats every prompting method on 540B.
-- Fine-tuning on Standard or CoT trajectories does much worse than on ReAct or Act. The authors' explanation: the former teaches the model to memorise (possibly hallucinated) facts, the latter teaches it **how to look information up**, a skill that generalises.
+- **Fine-tuned**, ReAct is the *best*: PaLM-8B fine-tuned on ReAct beats all four prompting methods (Standard, CoT, Act, ReAct) on PaLM-62B, and fine-tuned 62B beats all four on 540B.
+- Fine-tuning on Standard or CoT trajectories does much worse than on ReAct or Act, and Standard and CoT degrade soon after fine-tuning starts while ReAct and Act keep gaining with more training steps. The authors' explanation: the former teaches the model to memorise (possibly hallucinated) facts, the latter teaches it **how to look information up**, a skill that generalises.
 
 This points to how ReAct is used now ([[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]]): models trained on tool-use interactions ([[Toolformer]]), native [[Tool Calling|tool calling]], and supervised fine-tuning plus RL as in [[DeepSeek-R1]].
 
@@ -142,17 +130,17 @@ This points to how ReAct is used now ([[AGAI-L10 - ReAct, Reflexion, MCP and Mul
 
 **ALFWorld** is a text-based household game: the agent types actions ("go to cabinet 1", "clean lettuce 1 with sinkbasin 1") to reach a goal such as "examine paper under desklamp", often in 50+ steps. The baseline BUTLER is an imitation-learning agent (trained to copy expert actions) using $10^5$ expert trajectories per task type.
 
-**WebShop** is a simulated online shop with 1.18 million real products. Given an instruction ("a nightstand with drawers, nickel finish, under $140"), the agent searches, picks a product and options, and buys; success means the product has every required attribute. Baselines: imitation learning on human trajectories, and imitation plus reinforcement learning.
+**WebShop** is a simulated online shop with 1.18 million real products. Given an instruction ("a nightstand with drawers, nickel finish, under $140"), the agent searches, picks a product and options, and buys. Two metrics: the score (share of required attributes the product has) and the success rate (share of episodes where it has all of them). Baselines: imitation learning on human trajectories, and imitation plus reinforcement learning.
 
 With one or two examples in the prompt:
-- **ALFWorld:** the best ReAct prompt reaches 71% success, against 45% for the best Act prompt and 37% for BUTLER. Even the worst ReAct prompt (48%) beats the best of both. Without thoughts, Act fails to break the goal into subgoals or loses track of the state.
+- **ALFWorld:** the best ReAct prompt reaches 71% success, against 45% for the best Act prompt and 37% for BUTLER. Even the worst ReAct prompt (48%) beats the best of both. Each task type gets six prompts (built from pairs of three annotated trajectories), and ReAct beats Act in all six controlled comparisons. Without thoughts, Act fails to break the goal into subgoals or loses track of the state.
 - **WebShop:** ReAct raises the success rate by about 10 points over the previous best (40% against about 30%). Its thoughts check product options against the instruction. Act alone already matches the trained agents. All methods stay far below human experts.
 
 **Reasoning thoughts against restated feedback.** The closest earlier system, Inner Monologue (Huang et al., 2022), feeds environment feedback to a robot's language model, but its "monologue" only restates observations and what remains to be done. The authors rewrote the ALFWorld prompts with dense thoughts that only restate the goal and current subgoal (ReAct-IM). ReAct won 71% to 53% overall and on five of six task types: ReAct-IM often misjudged when a subgoal was finished or what came next, and lacked the commonsense thoughts that say where an object is likely to be.
 
-**Humans can edit thoughts.** In one ALFWorld failure a thought hallucinates where an object is; a human edits two thoughts and the agent succeeds. With an RL policy that is hard: you cannot edit weights by hand.
+**Humans can edit thoughts.** In one ALFWorld failure a thought hallucinates where an object is; a human edits two thoughts and the agent succeeds. With Act or earlier RL methods that is hard: a human cannot change the model's parameters, and changing a few actions may not change the rest of the behaviour.
 
-The same prompts on GPT-3 did better than on PaLM-540B, so the effect is not tied to one model.
+The same prompts on GPT-3 did better than on PaLM-540B, possibly because GPT-3 was fine-tuned to follow human instructions, so the effect is not tied to one model.
 
 ## Limits the authors report
 
@@ -161,7 +149,7 @@ The same prompts on GPT-3 did better than on PaLM-540B, so the effect is not tie
 - **Distance to the best systems**: prompting stays far below supervised models on HotpotQA and FEVER, and below humans on WebShop.
 - **Safety**: real actions risk leaking private information or doing harm, so the experiments only allow Wikipedia and a simulated shop.
 
-One more limit is the course's addition: ReAct does not learn across episodes, so a failed task can fail the same way next time. [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] uses this to motivate [[Reflexion]], whose actor is usually ReAct (see [[AGAI-Paper - Reflexion]]).
+One more limit is not on the ReAct paper's list, though [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] and the Reflexion paper both make it: ReAct does not learn across episodes, so a failed task can fail the same way next time. That motivates [[Reflexion]], whose actor is ReAct in its household-game experiments (see [[AGAI-Paper - Reflexion]]).
 
 ## How it connects to the course
 
@@ -181,7 +169,7 @@ One more limit is the course's addition: ReAct does not learn across episodes, s
 
 ## Exam questions
 
-> [!exam]- (a) What weaknesses of chain-of-thought prompting and of acting-only agents does ReAct address? (b) How does ReAct change the agent's action space, and what does a thought do? (c) Why are thoughts dense on HotpotQA but sparse on ALFWorld? (10 points)
+> [!exam]- (a) What weaknesses of chain-of-thought prompting and of acting-only agents does ReAct address? (b) How does ReAct change the agent's action space, and what does a thought do? (c) Why are thoughts dense on HotpotQA but sparse on ALFWorld?
 > **Key points:** CoT reasons only from internal knowledge, so it hallucinates facts and propagates errors; Act-only retrieves or acts without reasoning, so it cannot combine observations into an answer or loses track; action space augmented to $\mathcal{A} \cup \mathcal{L}$; a thought does not affect the environment and gets no observation, it only extends the context $c_{t+1} = (c_t, \hat a_t)$; dense: QA needs reasoning at every step; sparse: long decision tasks need thoughts only at key points, and the model decides when.
 >
 > (a) Chain-of-thought reasoning happens entirely inside the model, with no contact with the outside world. The model can only use what is stored in its parameters, so it states made-up facts (on the Apple Remote question it claims the remote was designed for Apple TV) and one wrong step propagates to the answer. Acting-only agents call tools or take environment actions but do not reason, so they can find the right Wikipedia pages and still fail to combine them (Act answers "yes" to the Apple Remote question), or in a game keep issuing impossible actions because they lose track of the state.
@@ -190,7 +178,7 @@ One more limit is the course's addition: ReAct does not learn across episodes, s
 >
 > (c) In question answering every step needs reasoning about what was found and what to search next, so Thought, Action and Observation alternate strictly. ALFWorld tasks take 50+ actions, most of them routine moves, so thoughts are needed only at key points (decomposing the goal, noticing a subgoal is done, guessing where an object is). The model decides itself when to think.
 
-> [!exam]- (a) Compare how ReAct and chain-of-thought fail on HotpotQA, according to the authors' error analysis. (b) What trade-off does this show? (c) How do the authors combine the two, and why does that help? (10 points)
+> [!exam]- (a) Compare how ReAct and chain-of-thought fail on HotpotQA, according to the authors' error analysis. (b) What trade-off does this show? (c) How do the authors combine the two, and why does that help?
 > **Key points:** CoT: hallucination is the main failure (56%) and gives more false positives; ReAct: no hallucination failures, but more reasoning errors (including loops) and failures from uninformative search results; trade-off: grounded and factual against flexible; ReAct → CoT-SC when ReAct gives no answer within a step limit; CoT-SC → ReAct when the majority answer gets fewer than half the votes; uses internal and external knowledge, best prompting results.
 >
 > (a) In 200 hand-labelled trajectories, hallucinated facts or reasoning made up more than half of CoT's failures and none of ReAct's, and CoT also had more correct answers reached through hallucinated reasoning. ReAct failed mostly through reasoning errors, often a loop where it repeated earlier thoughts and actions, and through searches that returned nothing useful, after which it struggled to reformulate.
@@ -199,10 +187,10 @@ One more limit is the course's addition: ReAct does not learn across episodes, s
 >
 > (c) Two back-off rules. ReAct → CoT-SC: if ReAct has not answered within a step limit (7 on HotpotQA, 5 on FEVER), fall back to self-consistent CoT. CoT-SC → ReAct: if the majority answer among $n$ CoT samples gets fewer than $n/2$ votes, the model's own knowledge is unsure, so use ReAct to look things up. Each method covers the other's failure case, and these combinations were the best prompting methods, matching 21-sample CoT-SC with 3 to 5 samples.
 
-> [!exam]- (a) How do the authors fine-tune smaller models with ReAct, and how do prompted and fine-tuned ReAct compare across model sizes? (b) What explanation do they give for fine-tuned ReAct beating fine-tuned chain-of-thought? (c) What does the ReAct-IM ablation on ALFWorld show? (10 points)
-> **Key points:** bootstrap 3,000 correct ReAct trajectories and fine-tune PaLM-8B/62B (STaR-like); prompted ReAct is worst of four methods on small models, fine-tuned it is best (8B fine-tuned beats all 62B prompting); CoT fine-tuning teaches memorising possibly hallucinated facts, ReAct teaches how to retrieve information, which generalises; ReAct-IM uses dense thoughts that only restate goal and subgoal; ReAct wins 71 to 53, ReAct-IM misjudges subgoal completion and lacks commonsense about locations.
+> [!exam]- (a) How do the authors fine-tune smaller models with ReAct, and how do prompted and fine-tuned ReAct compare across model sizes? (b) What explanation do they give for fine-tuned ReAct beating fine-tuned chain-of-thought? (c) What does the ReAct-IM ablation on ALFWorld show?
+> **Key points:** bootstrap 3,000 correct ReAct trajectories and fine-tune PaLM-8B/62B (STaR-like); prompted ReAct is worst of four methods on small models, fine-tuned it is best (8B fine-tuned beats all four prompting methods on 62B); CoT fine-tuning teaches memorising possibly hallucinated facts, ReAct teaches how to retrieve information, which generalises; ReAct-IM uses dense thoughts that only restate goal and subgoal; ReAct wins 71 to 53, ReAct-IM misjudges subgoal completion and lacks commonsense about locations.
 >
-> (a) Human-written traces do not scale, so they run ReAct with the large model on training questions, keep 3,000 trajectories with correct answers, and fine-tune PaLM-8B and PaLM-62B on them. Prompted, ReAct is the worst of Standard, CoT, Act and ReAct on the smaller models, since learning both reasoning and acting from a few examples is too hard for them. Fine-tuned, it is the best: PaLM-8B fine-tuned with ReAct beats every prompted method on PaLM-62B, and fine-tuned 62B beats every prompted method on 540B.
+> (a) Human-written traces do not scale, so they run ReAct on training questions, keep 3,000 trajectories with correct answers, and fine-tune PaLM-8B and PaLM-62B on them. Prompted, ReAct is the worst of Standard, CoT, Act and ReAct on the smaller models, since learning both reasoning and acting from a few examples is too hard for them. Fine-tuned, it is the best: PaLM-8B fine-tuned with ReAct beats all four prompting methods on PaLM-62B, and fine-tuned 62B beats all four on 540B.
 >
 > (b) Fine-tuning on Standard or CoT outputs teaches the model to memorise knowledge facts, which may be hallucinated. Fine-tuning on ReAct (or Act) trajectories teaches it how to access information from Wikipedia, a more general skill.
 >
@@ -252,8 +240,8 @@ One more limit is the course's addition: ReAct does not learn across episodes, s
 > [!card]- What model and setup do ReAct's main experiments use?
 > A frozen PaLM-540B prompted with a few human-written trajectories.
 
-> [!card]- When does ReAct use dense thoughts, and when sparse ones?
-> Dense for reasoning-heavy tasks like QA; sparse for long decision-making tasks.
+> [!card]- What decides whether ReAct's thoughts are dense or sparse?
+> The task: reasoning-heavy QA gets dense thoughts, long decision-making tasks sparse ones.
 
 > [!card]- Who decides when to think in ReAct's sparse mode?
 > The language model itself.
@@ -262,7 +250,10 @@ One more limit is the course's addition: ReAct does not learn across episodes, s
 > search[entity], lookup[string], finish[answer].
 
 > [!card]- Why is ReAct's Wikipedia API deliberately weak?
-> To mimic human browsing and force explicit reasoning about what to retrieve.
+> To simulate human browsing and force explicit reasoning about what to retrieve.
+
+> [!card]- What is ReAct's name for an action in the language space that does not touch the environment?
+> A thought (reasoning trace).
 
 > [!card]- How is the CoT-SC baseline built?
 > Sample 21 chain-of-thought answers at temperature 0.7 and take the majority.
@@ -286,7 +277,7 @@ One more limit is the course's addition: ReAct does not learn across episodes, s
 > Grounded factuality (ReAct) against reasoning flexibility (chain-of-thought).
 
 > [!card]- How were ReAct's fine-tuning data created?
-> Bootstrapping: 3,000 ReAct trajectories with correct answers, generated by the model.
+> Bootstrapping: 3,000 trajectories generated by ReAct that reached correct answers.
 
 > [!card]- Why does fine-tuning on ReAct traces beat fine-tuning on chain-of-thought traces?
 > ReAct teaches how to retrieve information; chain-of-thought teaches memorising possibly hallucinated facts.
@@ -300,8 +291,14 @@ One more limit is the course's addition: ReAct does not learn across episodes, s
 > [!card]- What is WebShop?
 > A simulated online shop where an agent buys products matching an instruction.
 
+> [!card]- What is the ablation called whose thoughts only restate the goal and current subgoal?
+> ReAct-IM (Inner Monologue style).
+
 > [!card]- What did ReAct-IM's thoughts lack, compared with ReAct's?
 > Judging when a subgoal is done, choosing the next one, commonsense about locations.
+
+> [!card]- Name the four properties the authors claim for ReAct.
+> Intuitive and easy to design; general and flexible; performant and robust; human aligned and controllable.
 
 > [!card]- How can a human correct a ReAct agent mid-task?
 > By editing its thoughts.
@@ -330,7 +327,7 @@ One more limit is the course's addition: ReAct does not learn across episodes, s
 ## Links
 
 - **Course:** [[AGAI - Overview|Course overview]]
-- **Lectures:** [[AGAI-L08 - Tools, Memory and Planning]] (planning, ReAct loop and Figure 1) · [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]] (ReAct in practice, then and now; Reflexion as the next step) · [[AGAI-L07b - Reasoning in LLMs]] (chain-of-thought, self-consistency)
+- **Lectures:** [[AGAI-L08 - Tools, Memory and Planning]] (planning, the ReAct loop on the Rovelli question) · [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]] (ReAct in practice, then and now; Reflexion as the next step) · [[AGAI-L07b - Reasoning in LLMs]] (chain-of-thought, self-consistency)
 - **Paper notes:** [[AGAI-Paper - Reflexion]]
 - **Concepts:** [[ReAct]] · [[Chain-of-Thought Prompting]] · [[Self-Consistency]] · [[In-Context Learning]] · [[LLM Agent]] · [[Intelligent Agent]] · [[Large Language Models (LLM)]] · [[Agent Memory]] · [[Tool Calling]] · [[Toolformer]] · [[DeepSeek-R1]] · [[Model Context Protocol (MCP)]] · [[Reflexion]]
 - **Source:** Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan and Yuan Cao, "ReAct: Synergizing Reasoning and Acting in Language Models", ICLR 2023 (arXiv 2210.03629v3). Read: sections 1 to 6; Appendix A (GPT-3 results, outdated labels, human thought editing), B, C (HotpotQA, FEVER, WebShop and ALFWorld prompts), D (selected trajectories) and E (success and failure examples). Figures and tables used: Figure 1 (Apple Remote and pepper shaker trajectories), Table 1 and Figure 2 (HotpotQA and FEVER), Table 2 (failure modes), Figure 3 (fine-tuning), Tables 3 and 4 (ALFWorld and WebShop), Figure 5 (thought editing).

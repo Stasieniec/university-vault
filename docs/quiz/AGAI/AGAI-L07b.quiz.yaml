@@ -1,0 +1,827 @@
+# Lecture 7b: reasoning in LLMs (Fernando Santos). What reasoning is, scaling
+# laws and diminishing returns, train-time against test-time compute, the
+# inference-time techniques (few-shot and zero-shot chain-of-thought,
+# plan-and-solve, self-refine, self-consistency, best-of-N, tree of thoughts)
+# with their LLM call counts, reasoning teachers, DeepSeek-R1's RL formulation
+# and GRPO, and the open challenges.
+# Source: the lecture note named below. Nothing here is keyed on material the
+# note labels as outside the course (GRPO's exact formula, R1's later stages).
+course: AGAI
+lecture: AGAI-L07b
+title: "L07 Reasoning in LLMs"
+sort: 12
+note: "AGAI-L07b - Reasoning in LLMs"
+questions:
+
+  - id: agai-772g2m
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Chain-of-Thought Prompting]
+    section: "What reasoning means for an LLM"
+    prompt: An LLM reasons when it generates ___ before reaching its final answer.
+    options:
+      - id: a
+        text: thoughts or intermediate steps
+        correct: true
+      - id: b
+        text: several candidate final answers
+        why: That is sampling for self-consistency or best-of-N, which may or may not involve reasoning.
+      - id: c
+        text: a confidence score for its output
+        why: A score says how sure the model is. It adds no working towards the answer.
+    why: >-
+      Reasoning means writing the working before the answer, as in solving the
+      bat-and-ball question with an equation first. It costs more tokens and
+      buys a higher-quality response.
+
+  - id: agai-pqcw9d
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Scaling Laws]
+    section: "Scaling laws hit diminishing returns"
+    prompt: >-
+      Test loss follows a power law in training compute with a small exponent.
+      Multiplying compute by ten cut the loss by 11%. What does the next 11%
+      cut need, roughly?
+    options:
+      - id: a
+        text: The same amount of extra compute again
+        why: That would be a linear relation. Under a power law each fixed relative gain needs a multiple of the resources.
+      - id: b
+        text: Another tenfold increase in compute
+        correct: true
+      - id: c
+        text: About twice the compute used so far
+        why: Doubling gives a smaller gain than a tenfold increase, so it falls short of another 11%.
+      - id: d
+        text: Nothing more, since loss stops falling there
+        why: Scaling laws show no plateau of this kind. Loss keeps falling, just ever more slowly.
+    why: >-
+      On log-log axes a power law is a straight line, so every tenfold increase
+      multiplies the loss by the same factor. That is the diminishing return:
+      each further gain costs ten times more than the last.
+
+  - id: agai-h26e54
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Scaling Laws]
+    section: "Scaling laws hit diminishing returns"
+    statement: Scaling laws describe improvements from bigger models, more data and more compute as unpredictable.
+    answer: false
+    why: >-
+      The improvements are predictable: loss falls along a power law, so the
+      next, larger model can be forecast. The problem is cost, because the
+      returns diminish.
+
+  - id: agai-xvxu43
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [In-Context Learning]
+    section: "Signs that inference-time compute helps"
+    prompt: What is in-context learning?
+    options:
+      - id: a
+        text: A large LLM is fine-tuned on a few examples of a new task before use.
+        why: Fine-tuning changes the weights. In-context learning leaves them untouched.
+      - id: b
+        text: A small LLM copies the reasoning a larger model writes for a new task.
+        why: That describes reasoning teachers, a supervised fine-tuning method.
+      - id: c
+        text: A large LLM picks up a new task from instructions or a few examples in its prompt.
+        correct: true
+    why: >-
+      Brown et al. (2020) showed that a sufficiently large model can pick up a
+      task from what is in its input alone, an early sign that performance can
+      improve at inference time.
+
+  - id: agai-xt767d
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Test-Time Compute Scaling]
+    section: "Signs that inference-time compute helps"
+    statement: In Snell et al.'s results, a larger generation budget at test time raised accuracy for every method.
+    answer: true
+    why: >-
+      Accuracy on competition maths climbed steadily as the budget doubled, for
+      every method. Spending compute at inference scales too.
+
+  - id: agai-2a3bcp
+    type: match
+    difficulty: medium
+    level: apply
+    topics: [Test-Time Compute Scaling, "Train-time and test-time compute"]
+    section: "Train-time and test-time compute"
+    prompt: Sort each method by where it spends its extra compute.
+    targets:
+      - Train-time compute
+      - Test-time compute
+    pairs:
+      - id: a
+        text: Self-consistency over sampled chains
+        target: Test-time compute
+      - id: b
+        text: Fine-tuning a small student on a teacher's reasoning
+        target: Train-time compute
+      - id: c
+        text: Tree of thoughts search
+        target: Test-time compute
+      - id: d
+        text: Reinforcement learning with GRPO
+        target: Train-time compute
+      - id: e
+        text: Self-refine with the same LLM
+        target: Test-time compute
+    why: >-
+      Train-time compute buys a better model by changing the weights. Test-time
+      compute buys a better answer from the same weights, by thinking longer,
+      sampling more or searching.
+
+  - id: agai-339ntb
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [DeepSeek-R1]
+    section: "Train-time and test-time compute"
+    prompt: Which ingredients do the DeepSeek-R1 authors name as the key to unlocking reasoning?
+    options:
+      - id: a
+        text: Hard reasoning questions
+        correct: true
+      - id: b
+        text: A reliable verifier
+        correct: true
+      - id: c
+        text: Sufficient compute for RL
+        correct: true
+      - id: d
+        text: Many human-written reasoning demonstrations
+        why: Their point is that reasoning behaviours emerged from RL. Human-annotated demonstrations are the costly route they avoid.
+    why: >-
+      With hard questions, a reliable verifier and enough RL compute, behaviours
+      such as self-verification and reflection seemed to emerge organically
+      during the RL process.
+
+  - id: agai-jd24q7
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Chain-of-Thought Prompting]
+    section: "Zero-shot chain-of-thought"
+    prompt: How does zero-shot chain-of-thought differ from few-shot chain-of-thought?
+    options:
+      - id: a
+        text: It gives no worked demonstrations, just an instruction to think step by step.
+        correct: true
+      - id: b
+        text: It samples several chains with no examples and keeps the most common answer.
+        why: That is self-consistency, which samples many chains and votes.
+      - id: c
+        text: It asks for a plan first and then has the model carry the plan out.
+        why: That is plan-and-solve, which builds on zero-shot CoT.
+    why: >-
+      Few-shot CoT puts a few worked examples with their reasoning in the prompt.
+      Kojima et al. showed that "Let's think step by step" alone, with no
+      examples, already improves reasoning.
+
+  - id: agai-9w2rax
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Chain-of-Thought Prompting]
+    section: "Zero-shot chain-of-thought"
+    prompt: In its first stage, zero-shot chain-of-thought appends ___ to the question.
+    options:
+      - id: a
+        text: "\"The answer is\""
+        why: That phrase belongs to the second stage, which extracts the final answer from the reasoning.
+      - id: b
+        text: "\"Let's think step by step.\""
+        correct: true
+      - id: c
+        text: "\"Let's first devise a plan.\""
+        why: Asking for a plan first is plan-and-solve.
+    why: >-
+      Stage 1 writes the reasoning after that phrase. Stage 2 feeds the
+      reasoning back with "The answer is" so the answer can be read off.
+
+  - id: agai-37fgda
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Plan-and-solve]
+    section: "Plan-and-solve"
+    prompt: Which limitation of zero-shot chain-of-thought motivates plan-and-solve?
+    options:
+      - id: a
+        text: Writing good worked demonstrations takes a lot of human effort.
+        why: That is the cost of few-shot CoT. Zero-shot CoT uses no demonstrations.
+      - id: b
+        text: A single reasoning chain cannot be checked without a trained verifier.
+        why: Checking chains with a verifier is best-of-N. Plan-and-solve changes how one chain is written.
+      - id: c
+        text: Thinking step by step does not ensure the reasoning is organised correctly.
+        correct: true
+    why: >-
+      Zero-shot CoT makes calculation errors, skips steps and misunderstands the
+      question. Plan-and-solve first asks for a plan, then has the model execute it.
+
+  - id: agai-yjpdtq
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Plan-and-solve]
+    section: "Plan-and-solve"
+    prompt: >-
+      Zero-shot CoT answers to multi-step word problems often jump from the
+      setup straight to a number, leaving out intermediate steps. Which
+      technique addresses this by changing how each chain is organised?
+    options:
+      - id: a
+        text: Self-consistency
+        why: It changes how an answer is selected. Each sampled chain can still skip the same steps.
+      - id: b
+        text: Best-of-N
+        why: It scores finished answers with a verifier. It does not change how a chain is written.
+      - id: c
+        text: Plan-and-solve
+        correct: true
+      - id: d
+        text: Zero-shot CoT's answer-extraction stage
+        why: The second stage only reads the answer off reasoning already written.
+    why: >-
+      A plan written up front lists every subtask, so the model is less likely
+      to skip steps when it executes the plan.
+
+  - id: agai-nyauxe
+    type: order
+    difficulty: easy
+    level: remember
+    topics: [Self-Refine]
+    section: "Self-refine"
+    prompt: Put one round of self-refine in order, starting from the question.
+    items:
+      - id: a
+        text: The LLM generates an initial answer.
+      - id: b
+        text: The same LLM gives feedback on that answer.
+      - id: c
+        text: The same LLM improves the answer using the feedback.
+      - id: d
+        text: The loop checks its stopping condition before another round.
+    why: >-
+      Self-refine uses one model as generator, critic and editor. It repeats
+      feedback and improvement until a round limit, or until the feedback finds
+      nothing left to fix.
+
+  - id: agai-cqwy4t
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Self-Refine]
+    section: "Self-refine"
+    prompt: >-
+      A self-refine loop writes an initial answer and then runs 2 rounds, each
+      with a separate feedback call and a separate refinement call. How many
+      LLM calls does it make?
+    shuffle: false
+    options:
+      - id: a
+        text: "3"
+        why: That counts one call per round plus the initial answer. Each round has two calls.
+      - id: b
+        text: "4"
+        why: That counts the rounds' calls but forgets the initial answer.
+      - id: c
+        text: "5"
+        correct: true
+      - id: d
+        text: "6"
+        why: That counts three calls per round. The initial answer is made once, before the rounds.
+    why: >-
+      One call for the initial answer, then feedback and refinement in each
+      round: 1 + 2 x 2 = 5.
+
+  - id: agai-edzbaw
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Self-Refine]
+    section: "Self-refine"
+    prompt: Why can self-refine fail to fix a wrong answer?
+    options:
+      - id: a
+        text: The feedback comes from a reward model that was trained on other tasks.
+        why: Self-refine uses no reward model. The same LLM gives the feedback.
+      - id: b
+        text: The critic is the same model, with the same blind spots as the writer.
+        correct: true
+      - id: c
+        text: Each round discards the feedback before the answer is rewritten.
+        why: The rewrite uses the feedback; that is the point of the loop.
+    why: >-
+      Generator, critic and editor are one LLM, with no training or external
+      reward. A model that cannot see its own mistake will approve it.
+
+  - id: agai-ps4ka4
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Self-Consistency]
+    section: "Self-consistency"
+    prompt: Why does self-consistency sample its reasoning chains with randomness?
+    options:
+      - id: a
+        text: Random sampling lets the vote run without comparing final answers.
+        why: The vote is exactly a comparison of final answers.
+      - id: b
+        text: A verifier scores varied chains more reliably than identical ones.
+        why: Self-consistency uses no verifier. It takes a majority vote.
+      - id: c
+        text: Identical chains would repeat one mistake, so the vote would add nothing.
+        correct: true
+    why: >-
+      Self-consistency rests on several different reasoning paths independently
+      reaching the same answer. Without diversity there is one path counted many
+      times.
+
+  - id: agai-3qu88y
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Self-Consistency]
+    section: "Self-consistency"
+    prompt: >-
+      A team runs self-consistency to write open-ended feedback on student
+      essays, sampling ten responses per essay. The majority vote rarely finds
+      a winner. What is the most likely reason?
+    options:
+      - id: a
+        text: Ten samples are too few for a vote over any kind of answer.
+        why: Ten samples are plenty when answers are numbers or choices; the problem is the answer type.
+      - id: b
+        text: Free-form texts seldom coincide, and the vote needs comparable answers.
+        correct: true
+      - id: c
+        text: Self-consistency needs a verifier, and the team did not train one.
+        why: Self-consistency uses a majority vote and needs no verifier. That is best-of-N.
+      - id: d
+        text: The responses were sampled with randomness, which breaks the vote.
+        why: Randomness is required, so the chains differ. It is not what breaks the vote.
+    why: >-
+      Votes are counted by equality of final answers, which suits a number, a
+      choice or a plan. Free-form texts almost never coincide word for word.
+
+  - id: agai-m8wt7v
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Self-Consistency, Best-of-N]
+    section: "Best-of-N"
+    prompt: >-
+      Five sampled chains for the bat-and-ball question end in €0.05, €0.10,
+      €0.05, €0.10, €0.10. A verifier gives its highest score to one of the
+      €0.05 chains. What do self-consistency and best-of-N return?
+    options:
+      - id: a
+        text: "Self-consistency €0.05, best-of-N €0.05"
+        why: The vote is three to two for €0.10, so self-consistency returns €0.10.
+      - id: b
+        text: "Self-consistency €0.10, best-of-N €0.10"
+        why: Best-of-N keeps the highest-scored sample, whatever its share of the votes.
+      - id: c
+        text: "Self-consistency €0.10, best-of-N €0.05"
+        correct: true
+      - id: d
+        text: "Self-consistency €0.05, best-of-N €0.10"
+        why: Both picks are swapped. The vote favours €0.10; the verifier favours €0.05.
+    why: >-
+      Self-consistency returns the most frequent answer, €0.10. Best-of-N returns
+      the verifier's top choice, the correct €0.05: a verifier can pick a correct
+      minority answer that a vote discards.
+
+  - id: agai-acu8zd
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Self-Consistency, Best-of-N]
+    section: "Best-of-N"
+    prompt: Which statements about self-consistency and best-of-N are true?
+    options:
+      - id: a
+        text: Best-of-N needs a reward model to score the samples.
+        correct: true
+      - id: b
+        text: Self-consistency needs final answers that can be compared for equality.
+        correct: true
+      - id: c
+        text: Self-consistency makes one LLM call per sampled chain.
+        correct: true
+      - id: d
+        text: Best-of-N returns the answer that most samples reached.
+        why: That is self-consistency's majority vote. Best-of-N keeps the top-scored sample.
+      - id: e
+        text: Self-consistency scores intermediate reasoning steps.
+        why: It judges finished answers only. Evaluating intermediate steps is tree of thoughts.
+    why: >-
+      Both sample several complete answers. Self-consistency takes a vote, done
+      in ordinary code; best-of-N adds a verifier evaluation per sample, and its
+      result is capped by the verifier's quality.
+
+  - id: agai-vz2ewm
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Best-of-N]
+    section: "Best-of-N"
+    statement: Best-of-N can return a correct answer that a minority of its samples reached.
+    answer: true
+    why: >-
+      Best-of-N keeps the sample the verifier scores highest, whatever its share.
+      A majority vote would discard a correct minority answer.
+
+  - id: agai-drmwj3
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Tree of Thoughts]
+    section: "Tree of thoughts"
+    prompt: What does tree of thoughts add to self-consistency and best-of-N?
+    options:
+      - id: a
+        text: It samples several complete chains and keeps the most common answer.
+        why: That is self-consistency.
+      - id: b
+        text: It scores complete answers with a reward model and keeps the best.
+        why: That is best-of-N.
+      - id: c
+        text: It asks the model for a plan before it writes the solution.
+        why: That is plan-and-solve, which still writes a single chain.
+      - id: d
+        text: It evaluates partial solutions and prunes or backtracks during the search.
+        correct: true
+    why: >-
+      Self-consistency and best-of-N judge finished answers. Tree of thoughts
+      branches at every step, has the LLM score the partial chains, follows the
+      promising ones and backtracks from dead ends.
+
+  - id: agai-ff9n6q
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Tree of Thoughts]
+    section: "Tree of thoughts"
+    statement: In tree of thoughts, the LLM that proposes the next thoughts also evaluates them.
+    answer: true
+    why: >-
+      The LLM generates several possible next steps and also scores these
+      alternatives, so no separate trained verifier is needed.
+
+  - id: agai-tx6b7a
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Tree of Thoughts, Monte Carlo Tree Search (MCTS)]
+    section: "Tree of thoughts"
+    prompt: >-
+      Tree of thoughts resembles AlphaGo's guided Monte Carlo tree search. What
+      plays the role of AlphaGo's value network?
+    options:
+      - id: a
+        text: The LLM scoring partial solutions
+        correct: true
+      - id: b
+        text: The LLM proposing next thoughts
+        why: Proposing promising next steps is the policy network's role.
+      - id: c
+        text: A majority vote over finished answers
+        why: Voting over finished answers is self-consistency. It judges no intermediate positions.
+      - id: d
+        text: The reward at the end of the response
+        why: That is the RL reward in DeepSeek-R1's training. Tree of thoughts trains nothing.
+    why: >-
+      In AlphaGo the policy network proposes moves and the value network scores
+      new positions. In tree of thoughts, the LLM as generator proposes thoughts
+      and the LLM as evaluator scores the partial solutions.
+
+  - id: agai-dp8z9m
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Tree of Thoughts, Self-Consistency, Self-Refine]
+    section: "The inference-time methods compared"
+    prompt: Which set-up typically makes the most LLM calls for one question?
+    options:
+      - id: a
+        text: Self-consistency with 10 chains sampled at high temperature
+        why: That is 10 calls, one per chain, with the vote done in code.
+      - id: b
+        text: "Tree of thoughts: 3 steps, 2 states kept, 3 thoughts per state"
+        correct: true
+      - id: c
+        text: Self-refine with 3 rounds of separate feedback and refinement calls
+        why: That is 1 + 2 x 3 = 7 calls.
+      - id: d
+        text: Few-shot chain-of-thought with 8 worked demonstrations in its prompt
+        why: Demonstrations lengthen the prompt, but it is still one call.
+    why: >-
+      Tree of thoughts makes a generation and an evaluation call for every
+      candidate step. Here 2 states times 3 thoughts over 3 steps gives 18
+      candidates, so around 36 calls, more with backtracking.
+
+  - id: agai-2wtguj
+    type: match
+    difficulty: medium
+    level: remember
+    topics: ["The inference-time methods compared"]
+    section: "The inference-time methods compared"
+    prompt: How does each technique arrive at its final answer?
+    targets:
+      - One chain
+      - Majority vote
+      - Verifier score
+      - Search
+    pairs:
+      - id: a
+        text: Few-shot chain-of-thought
+        target: One chain
+      - id: b
+        text: Plan-and-solve
+        target: One chain
+      - id: c
+        text: Self-consistency
+        target: Majority vote
+      - id: d
+        text: Best-of-N
+        target: Verifier score
+      - id: e
+        text: Tree of thoughts
+        target: Search
+    why: >-
+      Prompting techniques such as few-shot CoT and plan-and-solve write one
+      chain. Self-consistency votes over many, best-of-N picks by verifier score,
+      and tree of thoughts searches over partial steps.
+
+  - id: agai-g6nzwv
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: ["The inference-time methods compared"]
+    section: "The inference-time methods compared"
+    prompt: Which techniques sample several complete answers and then pick one of them?
+    options:
+      - id: a
+        text: Self-consistency
+        correct: true
+      - id: b
+        text: Best-of-N
+        correct: true
+      - id: c
+        text: Tree of thoughts
+        why: It works on partial solutions, scoring and pruning them step by step.
+      - id: d
+        text: Self-refine
+        why: It revises one answer in sequence instead of sampling several.
+      - id: e
+        text: Plan-and-solve
+        why: It writes a single chain, plan first.
+    why: >-
+      Self-consistency and best-of-N spend test-time compute in parallel on
+      complete answers. Self-refine spends it in sequence, tree of thoughts on
+      search.
+
+  - id: agai-ft6q9w
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [Supervised Fine-Tuning (SFT)]
+    section: "Supervised fine-tuning on reasoning examples"
+    prompt: In the reasoning-teachers method, what is the small student fine-tuned on?
+    options:
+      - id: a
+        text: Step-by-step solutions written by human annotators
+        why: Human annotation is the costly source that the teacher replaces.
+      - id: b
+        text: Rewards from a verifier on the student's own answers
+        why: Learning from rewards on its own answers is reinforcement learning.
+      - id: c
+        text: Reasoning samples a large teacher wrote with zero-shot CoT
+        correct: true
+      - id: d
+        text: The teacher's final answers with the reasoning removed
+        why: The point is to train on the step-by-step reasoning, which the student learns to imitate.
+    why: >-
+      Ho et al. prompt a large teacher with zero-shot CoT on many questions,
+      collect its reasoning samples and fine-tune a small student on them, a
+      form of knowledge distillation.
+
+  - id: agai-8mpsdw
+    type: order
+    difficulty: easy
+    level: remember
+    topics: [Supervised Fine-Tuning (SFT)]
+    section: "Supervised fine-tuning on reasoning examples"
+    prompt: Put the reasoning-teachers pipeline in order.
+    items:
+      - id: a
+        text: Questions are given to a large teacher model.
+      - id: b
+        text: The teacher answers them with zero-shot chain-of-thought.
+      - id: c
+        text: Its reasoning samples are collected as training data.
+      - id: d
+        text: A small student is fine-tuned on those samples.
+    why: >-
+      The teacher writes the step-by-step examples that would otherwise need
+      costly human annotation, and the student learns to reason from them.
+
+  - id: agai-ysgerv
+    type: match
+    difficulty: easy
+    level: remember
+    topics: [DeepSeek-R1, Markov Decision Process]
+    section: "Reinforcement learning"
+    prompt: Match each element to its part of DeepSeek-R1's RL formulation.
+    targets:
+      - State
+      - Action
+      - Reward
+      - Policy
+    pairs:
+      - id: a
+        text: The question plus the tokens generated so far
+        target: State
+      - id: b
+        text: The next token
+        target: Action
+      - id: c
+        text: Accuracy plus format
+        target: Reward
+      - id: d
+        text: The language model with parameters θ
+        target: Policy
+      - id: e
+        text: One entry of the token vocabulary
+        target: Action
+    why: >-
+      The policy is the LLM itself, and the state is the question plus the
+      tokens so far. Each action is the next token, so the action space is the
+      vocabulary. The reward combines accuracy and format.
+
+  - id: agai-k2p3kg
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [DeepSeek-R1, Markov Decision Process]
+    section: "Reinforcement learning"
+    statement: In DeepSeek-R1's RL formulation the reward is dense, arriving after every generated token.
+    answer: false
+    why: >-
+      The reward arrives once the whole response is finished, so the
+      finite-horizon, episodic MDP has sparse rewards.
+
+  - id: agai-65q7p2
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [GRPO, PPO]
+    section: "Reinforcement learning"
+    prompt: How does GRPO differ from PPO?
+    options:
+      - id: a
+        text: It adds a critic that predicts the expected reward of each state.
+        why: PPO is the one with a critic. GRPO avoids it to save computation.
+      - id: b
+        text: It replaces the reward with human rankings of pairs of solutions.
+        why: The reward stays accuracy plus format. GRPO changes how quality is estimated.
+      - id: c
+        text: It trains on teacher-written demonstrations instead of rewards.
+        why: Training on demonstrations is supervised fine-tuning.
+      - id: d
+        text: It drops the critic and compares each solution with others for the same question.
+        correct: true
+    why: >-
+      For an LLM a critic is a second network as large as the model. GRPO
+      instead estimates a solution's relative quality from the other solutions
+      sampled for the same question.
+
+  - id: agai-zxukjz
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [GRPO]
+    section: "Reinforcement learning"
+    prompt: >-
+      For one question, GRPO samples eight answers. All eight are correct and
+      get the same reward. What does the policy learn from this group?
+    options:
+      - id: a
+        text: Nothing, since there is no difference to compare against
+        correct: true
+      - id: b
+        text: All eight answers become more likely, as each is correct
+        why: GRPO judges each answer against the group. Equal rewards mean no answer beats the group.
+      - id: c
+        text: The shortest of the eight answers is reinforced most
+        why: Length plays no part. The reward is accuracy plus format.
+      - id: d
+        text: The critic raises its value estimate for the question
+        why: GRPO has no critic.
+    why: >-
+      With identical rewards no response is better or worse than its group, so
+      none is pushed up or down. This suggests why hard questions matter: the
+      model must sometimes fail for the comparison to carry a signal.
+
+  - id: agai-2jpm86
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [GRPO]
+    section: "Reinforcement learning"
+    prompt: Which statements about GRPO, as used for DeepSeek-R1, are true?
+    options:
+      - id: a
+        text: It avoids training a separate critic model.
+        correct: true
+      - id: b
+        text: It judges a solution against other solutions to the same question.
+        correct: true
+      - id: c
+        text: It requires human-written reasoning traces.
+        why: It learns from rewards on the model's own generated solutions.
+      - id: d
+        text: It uses a learned critic to predict the expected reward.
+        why: Dropping that critic is the point of GRPO.
+    why: >-
+      GRPO is similar to PPO but saves the computation of a critic by comparing
+      each sampled solution with the others for the same question.
+
+  - id: agai-sdted2
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [DeepSeek-R1]
+    section: "Reinforcement learning"
+    prompt: Which behaviours emerged during DeepSeek-R1-Zero's RL training without being demonstrated?
+    options:
+      - id: a
+        text: Majority voting over sampled chains
+        why: That is self-consistency, an inference-time technique applied from outside the model.
+      - id: b
+        text: Answer extraction with "The answer is"
+        why: That is the second stage of zero-shot CoT, a prompt written by people.
+      - id: c
+        text: Self-verification and reflection
+        correct: true
+    why: >-
+      Only outcomes were rewarded. Checking its own work and reconsidering a
+      step raise the chance of a correct answer, so they were reinforced.
+
+  - id: agai-99jg6w
+    type: single
+    difficulty: medium
+    level: understand
+    topics: ["What is still hard"]
+    section: "What is still hard"
+    prompt: Why would rewards at intermediate steps help train reasoning models?
+    options:
+      - id: a
+        text: An outcome reward does not show which step went wrong.
+        correct: true
+      - id: b
+        text: Rewards at intermediate steps remove the need for a final answer check.
+        why: The final answer still has to be correct; step rewards add information.
+      - id: c
+        text: Rewards at intermediate steps make responses longer and more thorough.
+        why: Verbosity is a separate challenge, and longer responses cost more tokens.
+    why: >-
+      An outcome reward says only whether the final answer was right. Collecting
+      higher-quality rewards, also at intermediate steps, is an open challenge.
+
+  - id: agai-eegunz
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: ["What is still hard"]
+    section: "What is still hard"
+    prompt: Which are open challenges of reasoning models?
+    options:
+      - id: a
+        text: Getting the correct answer systematically
+        correct: true
+      - id: b
+        text: Balancing answer quality against the number of tokens
+        correct: true
+      - id: c
+        text: Producing too few tokens to explain an answer
+        why: The challenge runs the other way. Reasoning models are sometimes too verbose.
+      - id: d
+        text: Having no way to switch thinking off at runtime
+        why: Some models already allow it. Ollama switches Gemma 4 e4b's thinking on and off.
+    why: >-
+      The open challenges are reliability, sensitivity to the prompt, collecting
+      better rewards (also at intermediate steps) and verbosity.

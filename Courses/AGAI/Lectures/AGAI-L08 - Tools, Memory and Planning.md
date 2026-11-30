@@ -12,7 +12,7 @@ topics:
   - "[[Model Context Protocol (MCP)]]"
   - "[[ReAct]]"
   - "[[LLM Agent]]"
-status: draft
+status: complete
 ---
 
 # AGAI-L08: Tools, Memory and Planning
@@ -22,7 +22,7 @@ status: draft
 >
 > **Tools** are functions the agent can call, but the model can only express the *intent* to call one: people must create and document the tool, define it to the model, help it select tools (or train it to, as Toolformer does), execute the call and feed the output back. MCP standardises the connection between applications and tools. **Planning** combines reasoning, memory and tools to decide what to do and in what order; since plans break on unexpected observations, ReAct interleaves thoughts, actions and observations.
 >
-> It feeds the final exam (Fri 18 Dec), whose format is not announced; there is no mock exam for it yet.
+> It feeds the final exam, whose format is not announced; there is no mock exam for it yet.
 
 ## What memory means for an LLM agent
 
@@ -38,35 +38,35 @@ Four kinds of memory, borrowed from human cognition, each have an implementation
 - **Semantic memory**: general knowledge, meanings and facts, not tied to personal experience. In an agent: querying an external database, or the knowledge stored in the model's weights.
 - **Procedural memory**: how to perform skills and actions. In an agent: knowledge stored in the weights, or stored experiences such as Claude Code's Auto Memory or lessons learned while debugging.
 
-A coarser split is by time span. Lab 3 practised it on the **Coin House**, a text version of the Coin Game: one agent moves through a 3 × 3 grid of named rooms (kitchen, study, pantry...), sees only the doors and coin of the room it is in, and has 16 steps to collect red coins and leave blue ones alone.
+A coarser split is by time span:
 
 > [!definition] Short-term and long-term memory
 > **Short-term memory**: what is kept from the current episode or session (the conversation so far, or a compressed version of it).
 > **Long-term memory**: what the agent keeps across episodes or sessions, in an external store, and retrieves when it is relevant.
 
+[[AGAI-Lab03 - Reasoning, Memory and Tools|Lab 3]] practised it on the **Coin House**, a text version of the Coin Game: one agent moves through a 3 × 3 grid of named rooms (kitchen, study, pantry...), sees only the doors and coin of the room it is in, and has 16 steps to collect red coins and leave blue ones alone.
+
 ## Short-term memory: the growing prompt
 
-Short-term memory holds information about recent interactions. The simplest version: start with a prompt, and add every new message (the model's answers, the user's replies, tool results) to the next prompt. The model then "remembers" the conversation because it rereads all of it on every call.
+The simplest short-term memory: start with a prompt, and add every new message (answers, replies, tool results) to the next prompt. The model "remembers" the conversation by rereading all of it on every call.
 
 This runs into two problems:
 
 1. **Size.** The conversation history grows with every step and can exceed the **context window** (the maximum number of tokens the model can take as input). (Outside the lecture: long prompts also cost more and are slower.)
-2. **Attention.** Even when everything fits, what is the relevant information? A model's ability to use its context degrades as the context grows.
+2. **Attention.** Even when everything fits, which information is relevant?
 
 > [!definition] Context rot
 > As the number of tokens in the context window increases, the model's ability to accurately recall information from that context decreases.
 
-So "keep everything" is not the best strategy even when it is possible: more context can mean worse answers.
+So more context can mean worse answers.
 
 ### Managing what stays in the prompt
 
-The question is which information to retain, to manage both space and attention.
-
-**Truncation** cuts the content beyond a fixed (token) limit, keeping the most recent part. It is simple, fast and predictable, and guarantees a bounded context. But it loses information indiscriminately and can remove critical instructions: in the Coin House the oldest messages fall out first, and the system prompt is the oldest message of all.
+**Truncation** cuts the content beyond a fixed (token) limit, keeping the most recent part. It is simple, fast, predictable and bounded. But it loses information indiscriminately and can remove critical instructions: the oldest messages fall out first, and the system prompt is the oldest of all.
 
 **Trimming** keeps the system prompt plus the last N conversation turns. It is more selective than truncation: it decides what to keep (the instructions always stay) and cuts the rest by age. But the rule has to be chosen (how many turns, what counts as one), and relevant older information still goes: a door the agent saw ten steps ago is forgotten.
 
-**Summarisation** asks the LLM to summarise the history, and the prompt carries the summary plus the latest steps. It preserves task continuity in a compact representation and handles long histories. But a summary loses details, and the LLM can introduce errors into it, which the agent then treats as fact.
+**Summarisation** asks the LLM to summarise the history, and the prompt carries the summary plus the latest steps. It keeps task continuity compactly and handles long histories. But a summary loses details, and the LLM can introduce errors into it.
 
 **Note-taking** extracts the important information into **notes**: structured knowledge such as facts, decisions, progress and constraints. It preserves exactly what matters and supports retrieval. Notes can be written by code (in the Coin House: doors found per room, rooms visited, where coins were seen, with no LLM involved) or by the agent itself (Claude Code, below). Either way it needs maintenance and human effort, because someone has to decide which facts count as relevant.
 
@@ -82,9 +82,9 @@ The question is which information to retain, to manage both space and attention.
 Long-term memory saves information to a database and retrieves it later, in another session.
 
 > [!example] Long-term memory in the Coin House
-> The agent works in the same house every day. The doors do not change, and red coins almost always appear in the kitchen or the study. At the end of each day the agent writes records to an external store: the door map (one record, updated daily instead of one new record per day), the rooms where coins were seen, and a short lesson written by the LLM ("look in the kitchen first"). At the start of the next day it retrieves the three records of this house whose words overlap most with a query about the house and adds them to its system prompt, so it can walk straight to the right rooms.
+> The agent works in the same house every day. The doors do not change, and red coins almost always appear in the kitchen or the study. At the end of each day the agent writes records to an external store: the door map, the rooms where coins were seen, and a short lesson written by the LLM ("look in the kitchen first"). At the start of the next day it retrieves the three records of this house whose words overlap most with a query about the house and adds them to its system prompt, so it can walk straight to the right rooms.
 
-The door map and coin rooms are semantic memory: facts about the house. The lesson is harder to place. Lab 3 calls it episodic memory, a reflection on what happened that day; the lecture's list puts stored experiences such as debugging lessons under procedural memory, as know-how for acting. Follow the lecture's list: a stored lesson about how to act is procedural memory.
+The door map and coin rooms are semantic memory. The lesson is harder to place: the four-type list puts stored lessons (such as debugging lessons) under procedural memory, as know-how for acting, and that is the classification to use. Lab 3 calls its lesson episodic memory, a reflection on what happened that day.
 
 **Advantages:**
 - It supports continuity across sessions.
@@ -92,14 +92,14 @@ The door map and coin rooms are semantic memory: facts about the house. The less
 - If stored externally, it can be updated without retraining the LLM.
 
 **Disadvantages:**
-- Retrieved memories may be outdated, or used in the wrong context. In Lab 3, on day 4 the house is renovated: doors change and red coins move to the pantry and laundry, but the agent still remembers the old house. The store also held records about a different house; the agent's retrieval filters by house, but an unfiltered ranking returns them, and they would send it to the wrong rooms.
+- Retrieved memories may be outdated, or used in the wrong context. In Lab 3 the house is renovated on day 4 (new doors, red coins now in the pantry and laundry), but the agent remembers the old house. The store also holds records about another house; retrieval filters them out by house, but an unfiltered ranking returns them.
 - Searching for and selecting the relevant memories can fail.
 
 Retrieving from an external store to inform generation is the idea behind [[Retrieval-Augmented Generation|retrieval-augmented generation (RAG)]], the topic of [[AGAI-L09 - Agentic Retrieval|Lecture 9]].
 
 ## Context engineering
 
-All of this is one problem seen from different sides: what goes into the prompt at each step. For a single question, writing a good prompt is **prompt engineering**: a system prompt and a user message go into the context window, and the model answers. An agent runs many turns, and at each one there is a large and growing pool of things that *could* go into the context: documents, tool definitions, memory files, instructions, domain knowledge, the message history, previous tool results. Something has to choose.
+All of this is one problem: what goes into the prompt at each step. For a single question, writing a good prompt is **prompt engineering**. An agent runs many turns, and at each one a growing pool of things *could* go into the context: documents, tool definitions, memory files, instructions, domain knowledge, the message history, tool results. Something has to choose.
 
 > [!definition] Context engineering (Anthropic)
 > The art and science of curating what will go into the limited context window from that constantly evolving universe of possible information.
@@ -127,7 +127,7 @@ Claude Code, Anthropic's coding agent, uses three techniques that match the stra
 > [!definition] Tool
 > A function that an AI agent can call, for example web search, a calculator, a code interpreter, or an operation over a database.
 
-Tools let an agent retrieve information and take actions beyond generating text, which is what multi-step tasks need. Reasoning lets an agent think and plan; tools let it **act**.
+Tools let an agent retrieve information and take actions beyond generating text. Reasoning lets an agent think and plan; tools let it **act**.
 
 The catch is that an LLM only produces text. It can only *show the intent* to use a tool, by writing something that names a tool and its arguments. Everything else needs human engineering, in five steps (see [[Tool Calling]]):
 
@@ -327,7 +327,7 @@ Why is it hard to build this plan up front? Because the agent does not know what
 | Observation | The best options. |
 | Final answer | Present suitable hotels. |
 
-The fixed plan had no step for "nothing fits". The observation of zero hotels forces the agent to revise its plan mid-task. Good planning therefore interleaves reasoning with acting and observing, so each new observation can change the next step.
+The fixed plan had no step for "nothing fits": zero hotels forces a revision mid-task. So planning has to be interleaved with acting and observing, and no plan written up front can foresee every observation.
 
 ## ReAct: reasoning and acting in a loop
 
@@ -348,11 +348,11 @@ Being a prompting technique, it needs no training. (Outside the lecture: the ReA
 
 Take one multi-hop question from HotpotQA (a question-answering benchmark whose questions need facts from several Wikipedia pages): *"Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year?"* The correct answer is 2000. Four ways to answer it:
 
-**Standard prompting** (just answer): "1986". Wrong. The model guesses in one go, with no reasoning and no information.
+**Standard prompting** (just answer): "1986". Wrong: a guess.
 
-**Reason only** ([[Chain-of-Thought Prompting|chain-of-thought]], "Let's think step by step"): "Seven Brief Lessons on Physics was written by Carlo Rovelli. Carlo Rovelli has worked in France since 1990." Answer: 1990. Wrong. Reasoning generates useful information from the current context and the model's own knowledge: it correctly finds the author. But the year comes from the model's parameters with nothing to check it against, so it is made up.
+**Reason only** ([[Chain-of-Thought Prompting|chain-of-thought]], "Let's think step by step"): "Seven Brief Lessons on Physics was written by Carlo Rovelli. Carlo Rovelli has worked in France since 1990." Answer: 1990. Wrong. Reasoning over the model's own knowledge finds the author, but the year comes from its parameters with nothing to check it against, so it is made up.
 
-**Act only** (call tools, no thoughts): Search[Seven Brief Lessons on Physics] returns the book's Wikipedia page (a short book by the Italian physicist Carlo Rovelli, originally published in Italian...). Lookup[Carlo Rovelli] returns the same sentence again. Finish[1983]. Wrong. The actions reach real information, but without thoughts the agent never works out that the question has two hops and that it should search for Rovelli himself. (Outside the lecture: Lookup searches the current page, here the book's.)
+**Act only** (call tools, no thoughts): Search[Seven Brief Lessons on Physics] returns the book's Wikipedia page (a short book by the Italian physicist Carlo Rovelli, originally published in Italian...). Lookup[Carlo Rovelli] returns the same sentence again. Finish[1983]. Wrong. The actions reach real information, but without thoughts the agent never works out that it should search for Rovelli himself. (Outside the lecture: Lookup searches the current page, here the book's.)
 
 **ReAct**:
 > **Thought 1:** I need to search Seven Brief Lessons on Physics, find its author, then find when the author has worked in France since.
@@ -364,7 +364,7 @@ Take one multi-hop question from HotpotQA (a question-answering benchmark whose 
 > **Thought 3:** Carlo Rovelli has worked in France since 2000. So the answer is 2000.
 > **Act 3:** Finish[2000]
 
-Correct. The thoughts decompose the question and decide the next action; the actions fetch facts; the observations ground the next thought in those facts instead of the model's memory. Each half covers the other's failure: reasoning alone hallucinates, acting alone has no plan.
+Correct. The thoughts decompose the question and pick the next action; the observations ground the next thought in retrieved facts. Reasoning alone hallucinates, acting alone has no plan.
 
 ReAct is also the hotel example above: the Reasoning, Action, Observation rows are its loop. ReAct in depth, and reflection (an agent critiquing its own failed attempt, as in [[Reflexion]]), come in [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]].
 
@@ -385,7 +385,7 @@ Full model answers are in the exam questions below.
 ## Exam questions
 
 > [!exam]- (a) Distinguish short-term from long-term memory in an LLM agent. (b) Give two reasons why keeping the full conversation history in the prompt is a problem. (c) Describe truncation, trimming, summarisation and note-taking, with one advantage and one disadvantage of each. (10 points)
-> **Key points:** short-term: the current session's conversation, possibly compressed; long-term: kept across sessions in an external store, retrieved when relevant; the history can exceed the context window, and context rot means more tokens give worse recall; truncation and trimming cut (bounded, but drop instructions or older facts); summarisation and note-taking compress (compact, but lose details and errors, or need maintenance).
+> **Key points:** short-term: the current session's conversation, possibly compressed; long-term: kept across sessions in an external store, retrieved when relevant; the history can exceed the context window, and context rot means more tokens give worse recall; truncation cuts at a token limit (bounded, can drop instructions); trimming keeps the system prompt plus last N turns (drops older facts); summarisation and note-taking compress (compact, but lose details or add errors, or need maintenance).
 >
 > (a) Short-term memory is what the agent keeps from the current episode or session: the conversation so far, or a compressed version of it, sent back to the model with every call. Long-term memory is what the agent keeps across episodes or sessions, in an external store such as a database, and retrieves when it is relevant.
 >
@@ -394,7 +394,7 @@ Full model answers are in the exam questions below.
 > (c) **Truncation** cuts everything beyond a token limit. It is simple, fast, predictable and guarantees a bounded context, but it loses information indiscriminately and can remove critical instructions such as the system prompt. **Trimming** keeps the system prompt plus the last N turns. It always keeps the instructions and cuts the rest by age, but the rule has to be chosen and relevant older facts still go. **Summarisation** asks the LLM to summarise the history. It keeps task continuity compactly and handles long histories, but loses details and can introduce errors. **Note-taking** extracts important information into structured notes (facts, decisions, progress, constraints), written by code or by the agent. It preserves what matters and supports retrieval, but requires maintenance and human effort to decide what is relevant.
 
 > [!exam]- (a) Explain the four kinds of memory borrowed from human cognition and how each is implemented in an AI agent. (b) Give two advantages and two disadvantages of long-term memory, illustrated with an example. (10 points)
-> **Key points:** working: chat history fed back; episodic: actions and outcomes; semantic: external database or weights; procedural: weights or stored experiences (Auto Memory, debugging lessons); long-term memory gives continuity across sessions, more than fits in context, updates without retraining; but memories can be outdated or used in the wrong context, and retrieval can fail; Coin House: door map, coin rooms and a lesson, the renovated house as outdated memories.
+> **Key points:** working, episodic, semantic, procedural with their agent implementations (procedural includes stored lessons); long-term memory: continuity, more than fits, updates without retraining; but outdated or misplaced memories, failed retrieval; Coin House renovation as outdated memory.
 >
 > (a) **Working memory** is information held while it is used in an activity; in an agent it is the chat history continuously fed back to the LLM. **Episodic memory** is memory of personally experienced events; an agent keeps track of the actions it took and their outcomes. **Semantic memory** is general knowledge and facts not tied to experience; an agent queries an external database, or relies on knowledge stored in its weights. **Procedural memory** is knowing how to perform skills; it lives in the weights, or in stored experiences such as Claude Code's Auto Memory files or lessons learned while debugging. (Lab 3 calls its own daily lesson episodic, a reflection on what happened.)
 >
@@ -441,7 +441,7 @@ Full model answers are in the exam questions below.
 >
 > (b) ReAct (Yao et al., 2023) is a prompting technique that makes a language model generate both verbal reasoning and actions, as text, in an iterative loop of Thought, Action, Observation. The thought makes the model reason in multiple steps, as in chain-of-thought; the action is text that calls an external tool; the observation is the tool's output, added to the model's context for the next thought.
 >
-> (c) On "Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year?", standard prompting answers 1986, a guess. Reason-only (chain-of-thought) correctly names Carlo Rovelli from its own knowledge, but then states he has worked in France since 1990, a hallucinated fact with nothing to check it against. Act-only searches the book and looks up Rovelli on the same page, but without thoughts it never plans to search Rovelli himself, and finishes with 1983. ReAct thinks that it must find the author and then the author's career, searches the book, then searches Carlo Rovelli, reads "since 2000, in France" and answers 2000, correctly. Reasoning gives the plan, acting gives grounded facts.
+> (c) On "Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year?", standard prompting answers 1986, a guess. Reason-only (chain-of-thought) correctly names Carlo Rovelli from its own knowledge, but then states he has worked in France since 1990, a hallucinated fact with nothing to check it against. Act-only searches the book and looks up Rovelli but gets the same sentence back, and without thoughts it never plans to search Rovelli himself, and finishes with 1983. ReAct thinks that it must find the author and then the author's career, searches the book, then searches Carlo Rovelli, reads "since 2000, in France" and answers 2000, correctly. Reasoning gives the plan, acting gives grounded facts.
 
 > [!exam]- Multiple choice: an agent keeps only the most recent messages that fit within 600 tokens, so the oldest ones, including the system prompt, are dropped first. Which strategy is this? (A) Trimming (B) Truncation (C) Summarisation (D) Note-taking
 > **Key points:** B; truncation cuts everything beyond a token limit and can remove critical instructions.
@@ -518,7 +518,7 @@ Full model answers are in the exam questions below.
 > [!card]- What can trimming still lose?
 > Relevant facts from older turns, since it cuts by age.
 
-> [!card]- Which short-term memory strategy uses the LLM itself to compress the history?
+> [!card]- Which short-term memory strategy asks the LLM to summarise the history?
 > Summarisation.
 
 > [!card]- What is the main risk of summarising the history with the LLM?
@@ -579,7 +579,7 @@ Full model answers are in the exam questions below.
 > Passing tools as JSON schemas in a separate API argument; the model returns structured tool-call objects.
 
 > [!card]- Why is native tool calling more reliable than describing tools in the prompt?
-> The call comes back as a structured object, so code need not find and parse JSON in free text.
+> The call comes back as a structured object, so code need not find it in free text.
 
 > [!card]- What is protocol-based tool discovery?
 > Tools offered through standardised interfaces and external systems, discovered at run time, as in MCP.
@@ -659,9 +659,6 @@ Full model answers are in the exam questions below.
 > [!card]- Why did act-only prompting get the Carlo Rovelli question wrong?
 > Without thoughts it never planned the second hop, searching Rovelli himself.
 
-> [!card]- Why did the act-only agent's Lookup[Carlo Rovelli] not find his career?
-> Lookup searches the current page, which was the book's.
-
 > [!card]- True or false: a short-term memory strategy that keeps more tokens always performs better.
 > **False.** Context rot lowers recall as the context grows.
 
@@ -692,6 +689,7 @@ Full model answers are in the exam questions below.
 ## Links
 
 - **Course:** [[AGAI - Overview|Course overview]]
+- **Lab:** [[AGAI-Lab03 - Reasoning, Memory and Tools]] (Coin House: memory strategies, tool schemas, MCP)
 - **Lectures:** [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]] (LLM agents: role, memory, tools, planning; first look at ReAct), [[AGAI-L06b - What Would Make a Chatbot an Agent]] (AI agent as LLM plus harness), [[AGAI-L07b - Reasoning in LLMs]] (reasoning, chain-of-thought), [[AGAI-L09 - Agentic Retrieval]] (RAG and search agents), [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]] (ReAct in depth, Reflexion, MCP)
 - **Concepts:** [[Agent Memory]], [[Tool Calling]], [[Toolformer]], [[Model Context Protocol (MCP)]], [[ReAct]], [[Chain-of-Thought Prompting]], [[LLM Agent]], [[Agent Harness]], [[Retrieval-Augmented Generation]], [[Reflexion]], [[Large Language Models (LLM)]]
 - **Source:** Agentic Artificial Intelligence, Lecture 8 (UvA), "Tools, Memory, ReAct", 19 November 2026. Lab 3 notebook (Coin House: memory strategies, tool schemas, MCP).

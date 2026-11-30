@@ -24,13 +24,13 @@ The chapter's running example: a video-conferencing company (not the market lead
 
 ## Testing in production has a long history
 
-Offline testing (unit tests, simulated environments, testers in a lab) matters, but in Dijkstra's words testing shows the presence of bugs, never their absence, and no test environment covers everything users do. Production testing grew in steps:
+Offline testing (unit tests, simulated environments, testers in a lab) matters, but (as the computer scientist Edsger Dijkstra put it) testing shows the presence of bugs, never their absence, and no test environment covers everything users do. Production testing grew in steps:
 
-- **Alpha and beta tests:** users knowingly try a pre-release version, early (alpha) or near release (beta). Windows 95 had fifty thousand beta testers, many of whom paid for the privilege; today waitlists (DALL-E, ChatGPT) do the same job and double as marketing.
+- **Alpha and beta tests:** users knowingly try a pre-release version, early (alpha) or near release (beta). Today waitlists (DALL-E, ChatGPT) do the same job and double as marketing.
 - **Crash reports and client-side telemetry:** software uploads stack traces and configuration when it crashes, then usage data of all kinds (features used, time on screens). Desktop apps usually let users opt out.
 - **Server logs:** web applications see user behaviour on the server, usually covered only by a privacy policy. Monitoring grew from CPU and memory to application-level numbers such as concurrent users.
 - **Experiments in production:** show a changed variant to some users and compare behaviour (A/B tests), or roll out releases incrementally to catch problems (canary releases). Large companies run hundreds of experiments in parallel.
-- **Chaos engineering:** Netflix's tool deliberately takes down servers in production and checks through telemetry whether users' streams were interrupted. It tests robustness at a realism no test environment matches, and pushes teams to write software that expects faults.
+- **Chaos engineering:** deliberately injecting faults in production (see below).
 
 ## Measuring system success
 
@@ -38,7 +38,7 @@ Most organisational goals are measured in money: licences sold, commissions, ad 
 
 It is far easier to measure the success of the whole system than to attribute it to one component. None of the measures above says whether meeting summaries are useful. You can design **feature-level** measures: how many users enable summaries, how many keep reading them after the first try, how they rate them in surveys.
 
-Measures differ in **latency**. Better summaries may show up in subscriptions only after weeks or months, while time spent reading summaries reacts within minutes. With enough users, even small changes in fast measures are visible.
+Measures differ in **latency** (how long a measure takes to react). Better summaries may show up in subscriptions only after weeks or months, while time spent reading summaries reacts within minutes. With enough users, even small changes in fast measures are visible.
 
 ## Measuring model quality in production
 
@@ -65,9 +65,9 @@ More examples from the chapter, to show the range:
 | Friend tagging in photos | corrections in a good interface, helped by gamification |
 | Emergency braking in an autonomous train | shadow execution against the driver; operator interventions; expert review |
 
-**Trade-offs.** Telemetry designs differ in **accuracy**, **reliability**, **cost** and **latency**. Some give the true answer for every prediction or a sample; many give only a signal that correlates with accuracy (corrections, shares); some see only a subset of problems; some come free as a by-product, others need labelling budgets; some arrive in seconds, others in weeks. Production measures are therefore often proxies that cannot be compared directly with test-set accuracy, but they are good enough to **compare models in the same environment and follow trends over time**. Teams usually track several partial measures, each noisy, and read them together. The chapter's example plots a correction rate for transcriptions across five subpopulations: the absolute value means little, but one group's sudden jump stands out, pointing at a big improvement after an update or a sudden problem such as undetected schema drift.
+**Trade-offs.** Telemetry designs differ in **accuracy**, **reliability**, **cost** and **latency**. Some give the true answer for every prediction or a sample; many give only a signal that correlates with accuracy (corrections, shares); some see only a subset of problems; some come free as a by-product, others need labelling budgets; some arrive in seconds, others in weeks. Production measures are therefore often proxies that cannot be compared directly with test-set accuracy, but they are good enough to **compare models in the same environment and follow trends over time**. Teams usually track several partial measures, each noisy, and read them together. Tracked per subpopulation, a correction rate's absolute value means little, but a sudden jump in one group stands out: a big improvement after an update, or a problem such as a silent change in the input data's format (schema drift).
 
-**Evaluation data is also training data.** Labels collected in production, even partial or approximate, can train the next model (weak supervision, popularised by Snorkel, learns from many low-quality labels). This drives the **machine-learning flywheel**: better product, more users, more data, better models, better product.
+**Evaluation data is also training data.** Labels collected in production, even partial or approximate, can train the next model (weak supervision, popularised by the Snorkel tool, learns from many low-quality labels). This drives the **machine-learning flywheel**: better product, more users, more data, better models, better product.
 
 ## Designing telemetry and quality measures
 
@@ -79,15 +79,13 @@ Each system needs custom telemetry. Kästner defines a measure in three parts:
 
 For proxies especially, writing this down is what lets anyone interpret the number correctly.
 
-**Implementing it** uses the observability infrastructure of [[EPRM-Book Ch13 - Planning for Operations]]. Developers add code that produces telemetry: log events through a logging library (loguru and log4j add timestamps and severity levels and write to files; client devices may send logs to a server later), or record numbers through an observability library such as Prometheus, which offers counters and distributions and stores them over time in a time-series database. In the meeting example, the server logs each language-model call with a pointer to its transcript, and the web editor reports each edit to a summary.
+**Implementing it** uses the observability infrastructure of [[EPRM-Book Ch13 - Planning for Operations]]. Developers add code that produces telemetry: log events through a logging library (loguru and log4j add timestamps and severity levels and write to files; client devices may send logs to a server later), or record numbers with Prometheus counters and histograms ([[EPRM-L05 - Telemetry and CI-CD]]). In the meeting example, the server logs each language-model call with a pointer to its transcript, and the web editor reports each edit to a summary.
 
-The chapter's code example is an inference service for transcription that, in a few lines, gets request counts and latency for every endpoint from a Flask exporter library, logs failed downloads as errors, counts inferences, and records the lengths of transcribed audio files as a histogram for a dashboard. The pattern is the lecture's: logs for events, counters and histograms for numbers ([[EPRM-L05 - Telemetry and CI-CD]]).
-
-Analyses are **time-series** and run over **sliding windows**: corrections in the last thirty minutes, average inference latency over the last five. Observability tools express them as declarative queries. Kästner's Prometheus example computes average latency per window by dividing the rate at which total latency grows by the rate at which the request count grows. Results go on dashboards such as Grafana, with alerts on thresholds.
+Analyses are **time-series** and run over **sliding windows**, so the measure tracks the current state and a change shows up quickly: corrections in the last thirty minutes, average inference latency over the last five. Observability tools express them as declarative queries. In Prometheus, average latency per window is the rate at which total latency grows divided by the rate at which the request count grows. Results go on dashboards such as Grafana, with alerts on thresholds.
 
 **Scaling telemetry.** Telemetry can stress networks, storage and analysis. Decide how much to collect and how long to keep it: **sample** a subset, or store **extracted features** instead of raw inputs (no one wants to keep all raw video from every call). Rare events or uneven subpopulations may need adaptive sampling. Old data can go to a data lake or be dropped after the monitoring window, say two months.
 
-**Privacy.** Telemetry contains user data: a log of edits to meeting summaries holds excerpts of meetings. Sometimes the right choice is not to collect it, even if it would be useful. Amazon has had repeated bad press over storing Alexa recordings, and Zoom retracted a policy change allowing training on customer data after a backlash. Federated learning keeps models and data on devices (smart keyboards), which limits telemetry to anonymised aggregates.
+**Privacy.** Telemetry contains user data: a log of edits to meeting summaries holds excerpts of meetings. Sometimes the right choice is not to collect it, even if it would be useful. Zoom, for example, retracted a policy change allowing training on customer data after a public backlash. Federated learning keeps models and data on devices (smart keyboards), which limits telemetry, often to anonymised aggregates.
 
 ## Architecture and interface shape telemetry
 
@@ -97,11 +95,11 @@ Analyses are **time-series** and run over **sliding windows**: corrections in th
 
 ## Experimenting in production
 
-With telemetry in place you can change things on purpose and watch the reaction. Experiments find what intuition misses: at Microsoft, showing Bing ads with more text in the link raised revenue by 12 percent, about 100 million dollars a year, without hurting engagement; the idea sat unimplemented for months, and it was one of thousands of experiments that year, few with strong results. For meeting minutes, which prompts work best is far from obvious, and production allows far more trials than manually checking a few examples.
+With telemetry in place you can change things on purpose and watch the reaction. Experiments find what intuition misses: a small change to how Bing showed ads raised revenue by about 12 percent without hurting engagement, and it was one of thousands of experiments that year, few with strong results. For meeting minutes, which prompts work best is far from obvious, and production allows far more trials than manually checking a few examples.
 
 ### A/B experiments
 
-Medical and psychology experiments split participants into a **treatment** group and a **control** group and compare outcomes; recruiting enough comparable participants is hard and expensive. An online service with many users has them already: split current users, show the groups different versions, and you may have thousands or millions of participants at no recruitment cost. (Companies rarely ask consent, and there is no ethics oversight comparable to academic research; it is common practice regardless.) Large random groups make imbalance unlikely and detect small effects, and more users make more experiments possible: another flywheel. Controlled experiments in production are called **A/B experiments**. See also [[Online and Offline Evaluation]].
+Medical and psychology experiments split participants into a **treatment** group and a **control** group and compare outcomes; recruiting enough comparable participants is hard and expensive. An online service with many users has them already: split current users, show the groups different versions, and you may have thousands or millions of participants at no recruitment cost. (Companies rarely ask consent, and there is no government oversight comparable to research ethics in academia; it is common practice regardless.) Large random groups make imbalance unlikely and detect small effects, and more users make more experiments possible: another flywheel. Controlled experiments in production are called **A/B experiments**. See also [[Online and Offline Evaluation]].
 
 **Three ingredients:**
 
@@ -117,9 +115,9 @@ Medical and psychology experiments split participants into a **treatment** group
 2. **Mapping users to variants.** **Random** assignment avoids biased groups (all the most active users in one). **Stable** assignment keeps a user in the same group across page reloads. A hash does both: `hash(userId) % 100 < 10` selects a stable 10 percent. Samples can be stratified: 50 percent of beta users, 90 percent of internal developers ("dogfooding"), 0.1 percent of normal users. Without accounts, try to recognise repeat users, for example by IP address.
 3. **Telemetry per variant.** Every measured action must be traceable to its group: through the user-to-variant mapping, or by writing the variant into each logged event.
 
-**Statistics.** Raw comparisons mislead. If 15 percent of 2,158 control users correct their minutes against 10 percent of 20 treatment users, the apparent one-third improvement could be noise. The more samples per group and the larger the difference, the more confident you can be; with groups of tens of thousands (0.5 percent of a big user base), tiny effects become detectable. The **t-test** is the common check that two samples differ beyond chance; its assumptions matter little with the large samples A/B tests have. Dashboards show effect size and confidence. Overlapping experiments need designs that detect interaction effects, or each user in at most one experiment.
+**Statistics.** Raw comparisons mislead. If 15 percent of 2,158 control users correct their minutes against 10 percent of 20 treatment users, the apparent one-third improvement could be noise. The more samples per group and the larger the difference, the more confident you can be; with groups of tens of thousands (0.5 percent of a big user base), tiny effects become detectable. The **t-test** is the common check that two samples differ beyond chance; its assumptions matter little with the large samples A/B tests have. Dashboards show effect size and confidence. Overlapping experiments need designs that detect interaction effects (two experiments together changing behaviour in a way neither does alone), or each user in at most one experiment.
 
-**Minimising exposure.** Put as few users in the treatment as needed, since a bad variant (wrong follow-up meetings, misreported decisions) annoys or harms them; but smaller effects need more participants. Run long enough to cover daily and weekly cycles and get past **novelty effects** (users engage with something just because it is new); many practitioners suggest at least a week. Power analysis gives sample sizes in theory; in practice people use about 0.5 to 10 percent of users and run until results are significant. Big companies run hundreds of experiments without exposing more than 1 percent of users to any one.
+**Minimising exposure.** Put as few users in the treatment as needed, since a bad variant (wrong follow-up meetings, misreported decisions) annoys or harms them; but smaller effects need more participants. Run long enough to cover daily and weekly cycles and get past **novelty effects** (users engage with something just because it is new); many practitioners suggest at least a week. Power analysis (calculating how many users are needed to detect an effect of a given size) gives sample sizes in theory; in practice people use about 0.5 to 10 percent of users and run until results are significant. Big companies run hundreds of experiments without exposing more than 1 percent of users to any one.
 
 **Infrastructure.** A few feature flags, a hard-coded mapping and a t-test are enough to start. Investing in infrastructure makes experimenting easy and frequent; vendors call this **continuous experimentation**, by analogy with CI/CD. Services such as LaunchDarkly, split.io and Flagsmith manage flags, show results, end experiments when results are confident or problems appear, and adjust group sizes.
 
@@ -127,20 +125,20 @@ Medical and psychology experiments split participants into a **treatment** group
 
 The name comes from canaries carried into coal mines: more sensitive to carbon monoxide, they died before the gas reached levels lethal to miners. A **canary release** uses the A/B infrastructure as a safety net for a change you intend to ship. The release goes first to a small treatment group; if telemetry (with the same statistics) says it performs worse, it is rolled back and everyone returns to the old version; if it performs as well or better, it goes to more users. A typical path: internal users, beta users and under 1 percent of normal users, then 5 percent, 20 percent, everyone. The whole process can be automated. The worst problems surface early, and smaller degradations surface before everyone is affected.
 
-Technically it is the same machinery as A/B testing (feature flags or load balancers, treatment and control groups, telemetry), with one difference: the user-to-variant mapping changes over time depending on the results. This is the link between telemetry and continuous deployment in the lecture ([[CI-CD]]).
+Technically it is the same machinery as A/B testing (feature flags or load balancers, treatment and control groups, telemetry), with one difference: the user-to-variant mapping changes over time depending on the results. This links telemetry to the continuous deployment covered in the lecture ([[CI-CD]]).
 
 ### Other experiments
 
 - **Shadow release:** run old and new side by side, show users only the old one's output. Shows whether the new one is stable, fast and affordable, how often the two models agree, and, if some labels arrive, which is more accurate. Used for autonomous driving against human drivers.
 - **Blue/green deployment:** both versions are deployed, and a load balancer or feature flag switches **all** traffic to the new one at once. Avoids running mixed versions in parallel, but exposes everyone to any problem.
-- **Chaos engineering for ML:** inject faults to test the infrastructure: would we notice if a stale model were released? Would quality suffer if the model were 10 percent less accurate or 15 percent slower?
+- **Chaos engineering:** deliberately inject faults in production and watch the effect through telemetry. Netflix's tool takes down servers and checks whether users' streams were interrupted, testing robustness at a realism no test environment matches. Extended to ML, it tests the infrastructure: would we notice if a stale model were released? Would quality suffer if the model were 10 percent less accurate or 15 percent slower?
 
 | | Who sees the new version | Purpose |
 |---|---|---|
 | A/B experiment | a random share, fixed | learn whether a change improves things |
 | Canary release | a growing share, or none after rollback | ship safely |
 | Shadow release | nobody | test stability and agreement |
-| Blue/green | everyone at once | clean switch, instant switch-back |
+| Blue/green | everyone at once | clean switch, no mixed versions |
 
 ## Experimenting responsibly
 
@@ -163,7 +161,7 @@ Technically it is the same machinery as A/B testing (feature flags or load balan
 ## Flashcards
 
 > [!card]- Why is production data the best test data for a model?
-> It is unseen and representative by definition, and reflects current drift.
+> It is unseen and representative by definition, and always reflects the current distribution.
 
 > [!card]- What is the main risk of testing in production?
 > Quality problems reach real users and can cause real harm.
@@ -186,8 +184,8 @@ Technically it is the same machinery as A/B testing (feature flags or load balan
 > [!card]- What are the costs of crowd-sourcing labels for production data?
 > Continuous labelling expense and possible privacy concerns.
 
-> [!card]- What can you learn from a complaint button, and what not?
-> A rate of reported problems; never positive feedback or every problem.
+> [!card]- What does a complaint button never tell you about model quality?
+> Positive feedback.
 
 > [!card]- Why are recorded corrections a noisy quality signal?
 > Unedited output may still be wrong, and edits may add unrelated information.
@@ -208,7 +206,7 @@ Technically it is the same machinery as A/B testing (feature flags or load balan
 > Measure, data collection, operationalisation.
 
 > [!card]- Why do telemetry analyses use sliding windows?
-> Telemetry is continuous, so measures are computed over recent time windows.
+> So the measure tracks the current state and a change shows up quickly.
 
 > [!card]- How can you reduce telemetry volume?
 > Sample a subset, or store extracted features instead of raw data.

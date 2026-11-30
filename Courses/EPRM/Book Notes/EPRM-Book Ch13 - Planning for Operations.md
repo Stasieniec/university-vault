@@ -38,9 +38,9 @@ Start with requirements. A **service-level objective (SLO)** is a quality requir
 - minimum availability, maximum error rate, time to deploy an update;
 - for storage, durability; for big-data processing, throughput and job latency.
 
-SLOs apply to the whole system and to each component separately, and the two need not move together. The blogging platform cares about the latency and availability of serving blogs and, separately, of the spam filter. Good error handling keeps the system up when a component fails: because spam-filter tasks sit in a queue, the platform keeps running while the filter is down and catches up later. Anticipating failure is what makes recovery possible.
+SLOs apply to the whole system and to each component separately, and a component can miss its SLO while the system as a whole meets its own. The blogging platform cares about the latency and availability of serving blogs and, separately, of the spam filter. Good error handling keeps the system up when a component fails: because spam-filter tasks sit in a queue, the platform keeps running while the filter is down and catches up later. Anticipating failure is what makes recovery possible.
 
-SLOs are **negotiated** between operators and other stakeholders as trade-offs. Going from 99.9 to 99.99 percent availability cuts acceptable downtime from about nine hours to fifty-two minutes a year; for a blog's spam filter the infrastructure cost may outweigh the benefit, and even lower availability may be fine if it frees operators for more important work. Operations is **risk management**, as opposed to avoiding all risk. When an SLO is written into a contract with penalties for missing it, it is a **service-level agreement (SLA)**, and SLAs can be part of a model inference service's interface documentation ([[EPRM-Book Ch10 - Deploying a Model]]).
+SLOs are **negotiated** between operators and other stakeholders as trade-offs. Going from 99.9 to 99.99 percent availability cuts acceptable downtime from about nine hours to fifty-two minutes a year; for a blog's spam filter the infrastructure cost may outweigh the benefit, and even lower availability may be fine if it frees operators for more important work. Operations is **risk management**: deciding which risks are worth paying to reduce. When an SLO is written into a contract with penalties for missing it, it is a **service-level agreement (SLA)**, and SLAs can be part of a model inference service's interface documentation ([[EPRM-Book Ch10 - Deploying a Model]]).
 
 ## Observability
 
@@ -48,29 +48,29 @@ Operators need to see how the system is doing, which the chapter calls **observa
 
 Observing a system takes **three steps**:
 
-1. **Instrumenting the system to produce telemetry.** At the simplest, print statements writing to log files: the spam filter logs each analysed comment with its analysis time and spam score. Libraries such as **Prometheus** and **OpenTelemetry** record counters and distributions from the code: count requests and predicted spam, track inference latency as a distribution. Much infrastructure logs events by itself: web servers log every request, and remote-procedure-call libraries for microservices (Uber's TChannel, Twitter's Finagle) record which component calls which, how often, with what latency, so adopting one gives a lot of telemetry almost for free.
-2. **Collecting telemetry** from many instances and places into one store. **Prometheus** regularly requests metrics from every configured system (a **pull** design) and stores them in a time-series database; **statsd** is a server that systems send metrics to (a **push** design); **Apache Flume** and **LogStash** collect and process logs at scale. The focus is moving large volumes efficiently and with low latency.
-3. **Analysing telemetry**: extracting and aggregating measures (average response time from a server log), shown as real-time trends on **dashboards** and as **alerts** when values cross thresholds, for example phoning a developer if the whole blog has been unreachable for more than three minutes. **Grafana** is a popular choice for both; specialised tools trace latency through networks of microservices.
+1. **Instrumenting the system to produce telemetry.** In the simplest case, print statements writing to log files: the spam filter logs each analysed comment with its analysis time and spam score. Libraries such as **Prometheus** and **OpenTelemetry** (an open standard and toolkit for telemetry) record counters and distributions from the code: count requests and predicted spam, track inference latency as a distribution. Much infrastructure logs events by itself: web servers log every request, and remote-procedure-call libraries for microservices record which component calls which, how often, with what latency, so adopting one gives a lot of telemetry almost for free.
+2. **Collecting telemetry** from many instances and places into one store. Prometheus pulls metrics from the systems it monitors (explained in [[EPRM-L05 - Telemetry and CI-CD]]); **statsd** is the opposite, **push** design: a server that systems send their metrics to. **Apache Flume** and **LogStash** collect and process logs at scale. The focus is moving large volumes efficiently and with low latency.
+3. **Analysing telemetry**: extracting and aggregating measures (average response time from a server log) for dashboards and threshold alerts (see the lecture), for example phoning a developer if the whole blog has been unreachable for more than three minutes. Specialised tools trace latency through networks of microservices.
 
-The lecture's version is more practical in one place: it says never to use `print` for logging, where Kästner treats it as the simplest acceptable case ([[EPRM-L05 - Telemetry and CI-CD]]).
+On print statements the two sources differ: Kästner describes them as the simplest case of logging, while the lecture says never to use `print`, because a print has no level or timestamp and cannot be filtered or redirected by configuration ([[EPRM-L05 - Telemetry and CI-CD]]).
 
-**Plan it early.** Modern telemetry systems are flexible, but deciding early what to observe makes analysis much simpler, and building on infrastructure that is observable out of the box is easy at the start and a large undertaking later. Telemetry also serves more than operators: developers see what features are used, and telemetry can track business goals such as sign-ups and renewals. It is the basis for testing and experimenting in production ([[EPRM-Book Ch19 - Testing and Experimenting in Production]]). See [[ML Monitoring]].
+**Plan it early.** Modern telemetry systems are flexible, but deciding early what to observe makes analysis much simpler, and building on infrastructure that is observable out of the box is easy at the start and a large undertaking later. Early investment also builds a habit of data-driven decisions and catches problems in the first releases. Telemetry also serves more than operators: developers see what features are used, and telemetry can track business goals such as sign-ups and renewals. It is the basis for testing and experimenting in production ([[EPRM-Book Ch19 - Testing and Experimenting in Production]]). See [[ML Monitoring]].
 
 ## Automating deployments
 
-Organisations now release weekly or several times a day, which lets developers see features in production quickly and fix issues without waiting months. On the blogging platform, the spam-filter prompt will change often (new spam strategies) and the blog layout will be experimented with constantly, while the large model itself changes rarely.
+Many organisations now release weekly or several times a day, which lets developers see features in production quickly and fix issues without waiting months. On the blogging platform, the spam-filter prompt will change often (new spam strategies) and the blog layout will be experimented with constantly, while the large model itself changes rarely.
 
 Deployment is a core operator job and a frequent source of frustration; an urgent hotfix applied by hand, inconsistently or without testing, easily breaks the system. Automation removes manual steps, so it avoids mistakes, speeds up updates and makes rollback possible.
 
 - **Continuous integration:** automatically build and test every change pushed to version control. A dedicated machine downloads the source after every change, runs the build scripts and all tests and other checks (such as static analysis), and reports problems. Each version must build on its own, not just on the developer's machine, and nobody can "forget" a dependency or skip the tests in a rush.
 - **Continuous deployment:** once checks pass, deploy automatically. At its simplest a script uploads binaries or models to a server; usually it packages artifacts in a container, uploads it to a cloud service, launches new instances, adjusts network routing and shuts down the old ones. Artifacts are versioned so nothing still running or needed for a rollback is overwritten. Some organisations deploy every commit that passes.
-- **Canary releases:** a deployment system rolls a release out gradually, first to a few users, watches telemetry, and decides automatically whether to continue or revert (detail in [[EPRM-Book Ch19 - Testing and Experimenting in Production]]).
+- **Canary releases** roll a release out gradually and decide from telemetry whether to continue ([[EPRM-Book Ch19 - Testing and Experimenting in Production]]).
 
 The lecture adds how this connects to branches and environments ([[EPRM-L05 - Telemetry and CI-CD]], [[CI-CD]]).
 
 ## Containers and infrastructure as code
 
-The classic complaint: a release that worked on the developer's machine fails to install because of undocumented dependencies or configuration. With hundreds of machines it gets worse: every instance needs the same code, model and library versions, and the same accounts, permissions, network services and firewall settings. If the language model's API key is replaced, half the spam-filter instances must not fail on an old key.
+The classic complaint: a release that worked on the developer's machine fails to install because of undocumented dependencies or configuration. With hundreds of machines it gets worse: every instance needs the same code, model and library versions, and the same accounts, permissions, network services and firewall settings. When the language model's API key changes, every spam-filter instance must get the new one at once, or some of them fail.
 
 **Virtualisation.** Lightweight containers such as [[Docker]] moved the installation work to developers: they set up and test their code in a container, on a minimal fresh operating system, so missing dependencies show up immediately, and system configuration is set once in the container. The operator ships the container as one large artifact and focuses on hardware and networking. Every machine runs the same environment, the code is isolated from anything else on the machine, and **rolling back is switching to the previous container**. The cost is a small runtime overhead and some setup complexity. Infrastructure components (the MongoDB database, Kafka, the Grafana dashboard) are containerised too, often from ready-made images.
 
@@ -94,9 +94,9 @@ The scripts and their configuration values are kept in version control like any 
 
 Once everything runs in containers, someone still decides how many instances of each to run, on which hardware, and how to route requests. On the blogging platform, blog rendering runs anywhere, while the language model needs the one local GPU machine or rented GPU cloud capacity. Automating these decisions is **orchestration**.
 
-**Kubernetes** is the best-known tool. Given containers and machines (local or cloud), it allocates containers to machines and starts or kills instances on operator commands or automatically based on load. It also restarts unresponsive containers, moves containers between machines, routes and balances requests, and manages container updates. When a blog post goes viral, Kubernetes can scale up the web servers without also scaling the spam filter. To decide when to scale, orchestration integrates with monitoring, and with cloud providers to buy and release machines. **Serverless** functions hand the whole scaling job to the cloud provider. The same infrastructure allocates resources for large training jobs and scales inference services (KubeFlow is built on Kubernetes). Using ML to make these decisions is fashionable as **AIOps**.
+**Kubernetes** is the best-known tool. Given containers and machines (local or cloud), it allocates containers to machines and starts or kills instances on operator commands or automatically based on load. It also restarts unresponsive containers, moves containers between machines, routes and balances requests, and manages container updates. When a blog post goes viral, Kubernetes can scale up the web servers without also scaling the spam filter. To decide when to scale, orchestration integrates with monitoring, and with cloud providers to buy and release machines. **Serverless** functions (code the cloud provider runs on demand, with no servers to manage) hand the whole scaling job to the provider. The same infrastructure allocates resources for large training jobs and scales inference services (Kubeflow is built on Kubernetes). Using ML to make these decisions is fashionable as **AIOps**.
 
-Orchestration is complex and hard to learn, so Kästner suggests most organisations wait until they really need many machines and frequent reallocation, while designing the architecture from the start so it **can** be scaled by adding machines.
+Orchestration is complex and hard to learn (commercial cloud offerings hide much of it), so Kästner suggests most organisations wait until they really need many machines and frequent reallocation, while designing the architecture from the start so it **can** be scaled by adding machines.
 
 ## Data engineering in operations
 
@@ -167,13 +167,13 @@ A crowded, fast-moving market; the categories matter more than the names.
 | Feature stores | Feast, Tecton |
 | Integrated platforms | SageMaker, Databricks, Azure ML |
 
-The course stack sits in this map: [[Apache Airflow]] for pipelines, [[MLflow]] for experiments and models, Docker for packaging, Prometheus and Grafana for metrics and dashboards, GitHub Actions for CI/CD.
+The course stack sits in this map: [[Apache Airflow]] for pipelines, [[MLflow]] for experiments and models, Docker for packaging, Prometheus for metrics, GitHub Actions for CI/CD.
 
 ## What to be able to do
 
 - Define operations and explain why it should be planned during system design.
 - Define service-level objectives and agreements, give examples, and explain why they are negotiated trade-offs.
-- Describe the three steps of observability, and pull versus push collection.
+- Describe the three steps of observability, and push collection as in statsd.
 - Explain continuous integration, continuous deployment and canary releases in Kästner's terms.
 - Explain how containers and infrastructure as code make deployments consistent and rollback easy.
 - Say what orchestration and Kubernetes do, and when to adopt them.
@@ -206,10 +206,7 @@ The course stack sits in this map: [[Apache Airflow]] for pipelines, [[MLflow]] 
 > [!card]- What are Kästner's three steps of observability?
 > Instrument the system, collect the telemetry, analyse it.
 
-> [!card]- How does Prometheus collect metrics?
-> It pulls them from configured systems and stores them in a time-series database.
-
-> [!card]- What is a push design for telemetry collection? Give an example.
+> [!card]- What is a push design for telemetry collection?
 > Systems send metrics to a collecting server, as with statsd.
 
 > [!card]- Why can remote-procedure-call libraries give telemetry almost for free?
@@ -226,9 +223,6 @@ The course stack sits in this map: [[Apache Airflow]] for pipelines, [[MLflow]] 
 
 > [!card]- Why are deployed artifacts versioned in continuous deployment?
 > So nothing still running or needed for a rollback is overwritten.
-
-> [!card]- What is a canary release?
-> A gradual rollout to a few users first, continued or reverted based on telemetry.
 
 > [!card]- How do containers make rollback easy?
 > Rolling back means switching to the previous container.

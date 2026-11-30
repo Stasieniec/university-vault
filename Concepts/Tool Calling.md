@@ -3,7 +3,7 @@ type: concept
 aliases: [tool calling, function calling, native tool calling, tool use]
 course: [AGAI]
 tags: [agents, llm, tools]
-status: draft
+status: complete
 ---
 
 # Tool Calling
@@ -55,7 +55,7 @@ Making a tool usable takes five steps:
 
 **Prompt-based against native calling.** With tools described in the prompt, the model writes free text that may contain no valid JSON, a non-existent tool or a missing argument; the application must find, parse and validate the call. Native calling moves the format into the API, so the call comes back structured. Either way, a good harness returns errors to the model as the tool result so it can correct itself.
 
-**Good tool documentation** says what the tool does and does not do, describes each argument with valid values, states what it returns including the failure case, and returns informative errors.
+**Good tool documentation** has a descriptive name, says what the tool does and does not do, describes each argument with valid values, states what it returns including the failure case, and returns informative errors.
 
 ## Connections
 

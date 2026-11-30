@@ -57,3 +57,4 @@ ReAct's three parts each play a role:
 ## Appears In
 
 - [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]]
+- [[AGAI-Paper - ReAct]]

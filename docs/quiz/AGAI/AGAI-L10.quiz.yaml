@@ -1,0 +1,780 @@
+# Lecture 10: planning on the Paris hotel, ReAct against reason-only and
+# act-only (the Rovelli question), ReAct in 2023 and today, Reflexion (modules,
+# memories, verbal RL, its three examples), MCP (roles, capabilities, JSON-RPC),
+# reasons for multi-agent systems, orchestration dimensions, CAMEL, MetaGPT,
+# A2A (Agent Card, task states, the four phases), MCP and A2A together, and the
+# harness and its gate.
+# Source: the lecture note named below. Nothing here is keyed on the note's own
+# worked answers (CAMEL and MetaGPT placed on the dimensions, rule in the prompt
+# against rule in the gate), and nothing points at an Assignment 2 design.
+course: AGAI
+lecture: AGAI-L10
+title: "L10 ReAct, Reflexion, MCP and multi-agent systems"
+sort: 17
+note: "AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems"
+questions:
+
+  - id: agai-juwdms
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [LLM Agent]
+    section: "Planning: which tools, in what order"
+    prompt: What is planning, for an LLM agent?
+    options:
+      - id: a
+        text: Deciding which tools and information are needed, and in what order, to reach a goal
+        correct: true
+      - id: b
+        text: Retrieving facts stored in long-term memory before answering a question
+        why: That is memory, one of the building blocks that planning combines.
+      - id: c
+        text: Writing out intermediate reasoning steps before giving a final answer
+        why: That is reasoning (chain-of-thought), which alone does not choose tools or their order.
+    why: >-
+      Planning puts reasoning, memory and tools together: which tools and which
+      information, in what order, to achieve a goal.
+
+  - id: agai-h3u5xx
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [ReAct]
+    section: "Planning: which tools, in what order"
+    prompt: >-
+      Asked to book a hotel in Paris under €20 a night, an assistant searches,
+      opens the first result and books it straight away. Which approach is this?
+    options:
+      - id: a
+        text: ReAct
+        why: ReAct would reason between steps and check that the result fits before booking.
+      - id: b
+        text: Actions without a plan
+        correct: true
+      - id: c
+        text: Open-loop planning
+        why: Open-loop planning writes a plan once and never acts or looks anything up.
+    why: >-
+      The agent acts on the world but never checks whether the first result is
+      what the user wanted. No reasoning connects one action to the next.
+
+  - id: agai-huthjt
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [ReAct, Chain-of-Thought Prompting]
+    section: "ReAct: reasoning and acting interleaved"
+    prompt: >-
+      Asked since what year the author of Seven Brief Lessons on Physics has
+      worked in France, reason-only prompting names the author correctly and then
+      gives a wrong year. Why?
+    options:
+      - id: a
+        text: It opened the book's page twice and never reached the author's page
+        why: That is what act-only prompting did. Reason-only calls no tools at all.
+      - id: b
+        text: It answered directly without writing any intermediate steps
+        why: That is standard prompting. Reason-only does write steps ("Let's think step by step").
+      - id: c
+        text: The fact it needed was not in its context, so it made one up
+        correct: true
+    why: >-
+      Chain-of-thought reasons over its current context only. With the year
+      missing from that context, it invented one.
+
+  - id: agai-yfm5bc
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [ReAct]
+    section: "ReAct: reasoning and acting interleaved"
+    prompt: >-
+      On the same question, act-only prompting finds the author with a Wikipedia
+      search but still answers wrongly. What does it lack that ReAct has?
+    options:
+      - id: a
+        text: Thoughts that plan which page to fetch next
+        correct: true
+      - id: b
+        text: Access to a search tool on Wikipedia
+        why: Act-only already calls Search and Lookup on Wikipedia.
+      - id: c
+        text: Observations that bring tool results into context
+        why: Act-only receives observations too. It has no plan for what to do with them.
+    why: >-
+      Without thoughts, the agent looked up the author inside the book's page
+      instead of planning to open the author's own page. ReAct's first thought
+      decomposes the question into author, then year.
+
+  - id: agai-wt7ptt
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [ReAct, Tool Calling]
+    section: "ReAct: reasoning and acting interleaved"
+    prompt: In the original few-shot ReAct implementation, how did a Wikipedia search get executed?
+    options:
+      - id: a
+        text: The model had been trained to send API requests over the network itself
+        why: The model only writes text. Code around it does the calling.
+      - id: b
+        text: Code parsed the model's text for the Action keyword and called a Python wrapper
+        correct: true
+      - id: c
+        text: The model API returned a structured tool call that the application ran
+        why: That is native tool calling, one of the later implementations.
+    why: >-
+      The plumbing was done by hand: parse the output, check for the Action
+      keyword, call the wrapper, and paste the result back as an Observation.
+
+  - id: agai-pfsy6g
+    type: order
+    difficulty: medium
+    level: understand
+    topics: [ReAct]
+    section: "ReAct: reasoning and acting interleaved"
+    prompt: Put one step of a text-based ReAct loop in order.
+    items:
+      - id: a
+        text: The model writes a Thought and an Action such as Search[x].
+      - id: b
+        text: The surrounding code parses the text and finds the Action.
+      - id: c
+        text: The code runs the tool with the parsed argument.
+      - id: d
+        text: The tool's result is appended to the context as an Observation.
+    why: >-
+      The model only writes text. Code extracts the action, runs the tool and
+      feeds the result back, so the next Thought can use it.
+
+  - id: agai-44jakx
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [ReAct, Toolformer, Tool Calling]
+    section: "ReAct: reasoning and acting interleaved"
+    prompt: Which are ways ReAct-style tool use is implemented today, beyond few-shot prompting?
+    options:
+      - id: a
+        text: Training models directly on multi-step tool interactions (Toolformer)
+        correct: true
+      - id: b
+        text: Native tool calling through the model API
+        correct: true
+      - id: c
+        text: Supervised fine-tuning and RL, as for DeepSeek-R1
+        correct: true
+      - id: d
+        text: Parsing the model's text for the Action keyword by hand
+        why: That is the 2023 few-shot version that modern implementations go beyond.
+      - id: e
+        text: Storing lessons from failed attempts in episodic memory
+        why: That is Reflexion, a loop built on top of an actor such as ReAct.
+    why: >-
+      Toolformer, native tool calling, SFT and RL, and surrounding software (the
+      harness) all go beyond the prompt-based version of the original paper.
+
+  - id: agai-bq6p82
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [Reflexion, ReAct]
+    section: "Reflexion: learning from failed attempts"
+    prompt: Which limitation of ReAct does Reflexion address?
+    options:
+      - id: a
+        text: It cannot call external tools during a task
+        why: ReAct's Actions call tools; that is half of the method.
+      - id: b
+        text: It cannot reason over several steps at once
+        why: ReAct's Thoughts are multi-step reasoning.
+      - id: c
+        text: It cannot learn from errors made in earlier attempts
+        correct: true
+    why: >-
+      When a ReAct agent fails and meets the same problem again, nothing from the
+      failure carries over. Reflexion keeps lessons in an episodic memory.
+
+  - id: agai-a4k6d4
+    type: match
+    difficulty: medium
+    level: understand
+    topics: [Reflexion]
+    section: "Reflexion: learning from failed attempts"
+    prompt: Assign each job to the Reflexion module that does it.
+    targets:
+      - Actor
+      - Evaluator
+      - Self-reflection
+    pairs:
+      - id: a
+        text: Produces trajectories, for example with ReAct
+        target: Actor
+      - id: b
+        text: Scores the outcome by exact match, heuristics or an LLM
+        target: Evaluator
+      - id: c
+        text: Turns feedback into a lesson in natural language
+        target: Self-reflection
+      - id: d
+        text: Stores lessons in episodic memory
+        target: Self-reflection
+    why: >-
+      The actor acts, the evaluator judges, and the self-reflection module writes
+      the lesson and keeps it in memory for the next trial.
+
+  - id: agai-qqe2wm
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Reflexion]
+    section: "Reflexion: learning from failed attempts"
+    prompt: >-
+      Reflexion's policy has parameters θ = {M_a, mem}. What changes from one
+      trial to the next?
+    options:
+      - id: a
+        text: mem, the list of self-reflections the actor reads
+        correct: true
+      - id: b
+        text: M_a, through a gradient step on the actor's weights
+        why: The actor model's weights stay fixed throughout.
+      - id: c
+        text: The evaluator's scoring rule for the task
+        why: The evaluator is fixed; it judges each new trajectory the same way.
+    why: >-
+      Learning happens by adding a reflection to memory. That is why it is called
+      verbal reinforcement learning.
+
+  - id: agai-m54w6v
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Reflexion]
+    section: "Reflexion: learning from failed attempts"
+    statement: In Reflexion, the actor model's weights are updated after every failed trial.
+    answer: false
+    why: >-
+      The weights stay fixed. The update is a natural-language lesson appended to
+      the episodic memory that the actor reads on the next trial.
+
+  - id: agai-3achyy
+    type: match
+    difficulty: hard
+    level: apply
+    topics: [Reflexion]
+    section: "Reflexion: learning from failed attempts"
+    prompt: Classify the feedback in each Reflexion example.
+    targets:
+      - Internal feedback
+      - External feedback
+    pairs:
+      - id: a
+        text: A heuristic flags an action on a pan that was not there
+        target: Internal feedback
+      - id: b
+        text: The agent's own unit tests fail
+        target: Internal feedback
+      - id: c
+        text: The environment returns a binary reward of 0
+        target: External feedback
+    why: >-
+      Feedback from the evaluator (a heuristic, self-generated tests) is
+      internal; a reward or observation from the environment is external.
+
+  - id: agai-x5dhfw
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Reflexion]
+    section: "Reflexion: learning from failed attempts"
+    prompt: >-
+      A Reflexion agent's function for balancing parentheses fails its own unit
+      tests. Which self-reflection helps the next trial most?
+    options:
+      - id: a
+        text: '"The tests disagree with the function, so keep the function."'
+        why: It throws away the feedback instead of learning from it.
+      - id: b
+        text: '"It compares the counts of brackets, but their order matters too."'
+        correct: true
+      - id: c
+        text: '"The function failed the tests, so try again more carefully."'
+        why: That restates the failure signal without a specific lesson the actor can use.
+    why: >-
+      Reflexion's value is turning a bare failure signal into a specific lesson,
+      here that order matters, which the next version then checks.
+
+  - id: agai-62ywgp
+    type: single
+    difficulty: easy
+    level: remember
+    topics: ["Model Context Protocol (MCP)"]
+    section: "Model Context Protocol: one standard for tools"
+    prompt: What does the Model Context Protocol standardise?
+    options:
+      - id: a
+        text: How independently built agents exchange tasks
+        why: That is the Agent2Agent protocol (A2A).
+      - id: b
+        text: How a model formats its reasoning traces
+        why: MCP says nothing about reasoning; it is about reaching tools.
+      - id: c
+        text: How an LLM application connects to tools
+        correct: true
+    why: >-
+      Before MCP, every application needed custom integration code for every
+      service. MCP puts each service behind a server that speaks one protocol.
+
+  - id: agai-vk8vtx
+    type: match
+    difficulty: medium
+    level: understand
+    topics: ["Model Context Protocol (MCP)"]
+    section: "Model Context Protocol: one standard for tools"
+    prompt: Assign each description to the MCP role it belongs to.
+    targets:
+      - Host
+      - Client
+      - Server
+    pairs:
+      - id: a
+        text: The AI application that contains the model
+        target: Host
+      - id: b
+        text: A connection that sends messages to one server
+        target: Client
+      - id: c
+        text: Exposes tools, resources and prompts
+        target: Server
+      - id: d
+        text: Executes the requested operations, for example through a home API
+        target: Server
+    why: >-
+      The host holds the model and one client per server; each server exposes
+      capabilities and does the work.
+
+  - id: agai-bb99wd
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: ["Model Context Protocol (MCP)"]
+    section: "Model Context Protocol: one standard for tools"
+    prompt: To run a tool on an MCP server, the client sends a request with the method ___.
+    options:
+      - id: a
+        text: tools/call
+        correct: true
+      - id: b
+        text: tools/list
+        why: tools/list asks which tools the server has; it runs nothing.
+      - id: c
+        text: resources/read
+        why: resources/read fetches information the server provides.
+    why: >-
+      tools/call runs a tool, tools/list discovers them, resources/read and
+      prompts/get serve the other two capabilities.
+
+  - id: agai-85emyf
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: ["Model Context Protocol (MCP)", "Agent2Agent Protocol (A2A)"]
+    section: "Model Context Protocol: one standard for tools"
+    prompt: Which capabilities can an MCP server expose to an AI application?
+    options:
+      - id: a
+        text: Tools
+        correct: true
+      - id: b
+        text: Resources
+        correct: true
+      - id: c
+        text: Prompts
+        correct: true
+      - id: d
+        text: Agent Cards
+        why: Agent Cards describe agents in A2A.
+      - id: e
+        text: Skills
+        why: Skills are what an agent offers to other agents in A2A.
+    why: >-
+      Tools are actions, resources are information, prompts are templates that
+      help the AI perform a task.
+
+  - id: agai-kx7hju
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: ["Model Context Protocol (MCP)"]
+    section: "Model Context Protocol: one standard for tools"
+    statement: MCP messages follow JSON-RPC 2.0, in which every request has a method and params.
+    answer: true
+    why: >-
+      Every request carries a method and params, and every response a result or
+      an error.
+
+  - id: agai-gv4gmx
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: ["Model Context Protocol (MCP)"]
+    section: "Model Context Protocol: one standard for tools"
+    prompt: >-
+      An MCP tool for an item tracker is described as "can be out of date". Why
+      does that sentence matter to the agent?
+    options:
+      - id: a
+        text: The client reads it to decide when to clear its result cache
+        why: Nothing in MCP reads descriptions for caching; they are for the model.
+      - id: b
+        text: The model learns about the tool from its description and nothing else
+        correct: true
+      - id: c
+        text: The server refuses any call whose answer might be stale
+        why: The description informs the model; it does not change what the server accepts.
+    why: >-
+      A tool's description is all the model learns about it. A clear description,
+      including its limits, is part of the tool.
+
+  - id: agai-2mgvr9
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: ["Model Context Protocol (MCP)"]
+    section: "Model Context Protocol: one standard for tools"
+    statement: An MCP client typically sends messages to every server its host connects to.
+    answer: false
+    why: >-
+      A client is a connection to one server. A host typically creates one
+      client per server.
+
+  - id: agai-cu5cyj
+    type: multi
+    difficulty: easy
+    level: remember
+    topics: [Multi-Agent System]
+    section: "Why many agents"
+    prompt: Which are reasons for building multi-agent LLM systems?
+    options:
+      - id: a
+        text: Improving capabilities through collaboration
+        correct: true
+      - id: b
+        text: Simulating the behaviour of groups in a society
+        correct: true
+      - id: c
+        text: Removing the need for tools and MCP servers
+        why: Agents in a multi-agent system still use tools.
+      - id: d
+        text: Avoiding communication between agents
+        why: Multi-agent systems involve a lot of communication, which is why A2A exists.
+    why: >-
+      The three reasons are capability improvement, strategic interactions and
+      social simulation.
+
+  - id: agai-79nvba
+    type: match
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "Why many agents"
+    prompt: Match each question to the orchestration dimension it belongs to.
+    targets:
+      - Topology
+      - Flow
+      - Adaptivity
+    pairs:
+      - id: a
+        text: Who has authority to assign tasks and control execution?
+        target: Topology
+      - id: b
+        text: Do independent tasks run concurrently or in an ordered sequence?
+        target: Flow
+      - id: c
+        text: Is the execution plan predefined or adapted to intermediate results?
+        target: Adaptivity
+      - id: d
+        text: Is there a supervisor, or do agents coordinate independently?
+        target: Topology
+    why: >-
+      Topology is about authority (centralised or decentralised), flow about
+      scheduling (sequential or parallel), adaptivity about the plan (static or
+      dynamic).
+
+  - id: agai-qrd8qn
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Multi-Agent System]
+    section: "Why many agents"
+    prompt: >-
+      A team wants its multi-agent pipeline to be reproducible and easy to debug,
+      and accepts that it will adapt poorly to surprises. Which adaptivity choice
+      fits?
+    options:
+      - id: a
+        text: Dynamic
+        why: Dynamic plans are flexible but less predictable and harder to debug.
+      - id: b
+        text: Parallel
+        why: Parallel is a choice of flow, not of adaptivity, and adds synchronisation overhead.
+      - id: c
+        text: Static
+        correct: true
+    why: >-
+      A static workflow has predefined execution paths: predictable,
+      reproducible, easy to debug, and inflexible.
+
+  - id: agai-jr8tkr
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "Why many agents"
+    prompt: Which are disadvantages of a centralised orchestration topology?
+    options:
+      - id: a
+        text: Bottlenecks
+        correct: true
+      - id: b
+        text: A single point of failure
+        correct: true
+      - id: c
+        text: Complex coordination
+        why: Complex coordination is the cost of decentralised topology.
+      - id: d
+        text: Synchronisation and aggregation overhead
+        why: That is the cost of parallel flow.
+    why: >-
+      A central orchestrator makes coordination and monitoring easier, but all
+      traffic passes through it, and if it fails the system stops.
+
+  - id: agai-52quhz
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "Why many agents"
+    prompt: Which question motivated CAMEL's role-playing agents?
+    options:
+      - id: a
+        text: Can agent-agent communication replace human feedback?
+        correct: true
+      - id: b
+        text: Can standard procedures replace a software team's managers?
+        why: Standard procedures are MetaGPT's idea.
+      - id: c
+        text: Can simulated agents reproduce social phenomena?
+        why: That is the aim of social simulation, such as Generative Agents.
+    why: >-
+      Advances in agentic AI still needed humans to keep prompting. In CAMEL an AI
+      user gives the instructions a human would otherwise give.
+
+  - id: agai-jt6bfq
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "Why many agents"
+    prompt: In MetaGPT, what fixes the roles and the flow of work between agents?
+    options:
+      - id: a
+        text: A negotiation between agents with competing objectives
+        why: That describes strategic interactions; MetaGPT's agents share one goal.
+      - id: b
+        text: Standardised operating procedures of a software team
+        correct: true
+      - id: c
+        text: A role-play between an AI user and an AI assistant
+        why: That is CAMEL's set-up.
+    why: >-
+      MetaGPT mimics an organisation: product manager, architect, project
+      manager, engineer and QA engineer hand work on in the order the SOP sets.
+
+  - id: agai-afahze
+    type: single
+    difficulty: easy
+    level: remember
+    topics: ["Agent2Agent Protocol (A2A)"]
+    section: "Agent2Agent: a standard for talking to other agents"
+    prompt: What is an A2A Agent Card?
+    options:
+      - id: a
+        text: A structured output an agent produces while it performs a task
+        why: That is an artifact.
+      - id: b
+        text: A unit of work requested from an agent, with a state such as working
+        why: That is a task.
+      - id: c
+        text: A JSON file describing an agent's skills, endpoint and security
+        correct: true
+    why: >-
+      A client fetches the card from a well-known URL on the agent's domain to
+      learn what the agent can do and how to reach it.
+
+  - id: agai-3529ka
+    type: order
+    difficulty: medium
+    level: understand
+    topics: ["Agent2Agent Protocol (A2A)"]
+    section: "Agent2Agent: a standard for talking to other agents"
+    prompt: Put the phases of an A2A exchange in order.
+    items:
+      - id: a
+        text: The client fetches the remote agent's Agent Card.
+      - id: b
+        text: The client authenticates, for example with OAuth 2.0.
+      - id: c
+        text: The client sends the task.
+      - id: d
+        text: The remote agent works on the task and returns its status and content.
+    why: >-
+      Discovery, authentication, task communication, task execution. The client
+      cannot authenticate before it knows from the card how and where.
+
+  - id: agai-z2wcy7
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: ["Agent2Agent Protocol (A2A)"]
+    section: "Agent2Agent: a standard for talking to other agents"
+    prompt: Which are task states defined by A2A?
+    options:
+      - id: a
+        text: input-required
+        correct: true
+      - id: b
+        text: rejected
+        correct: true
+      - id: c
+        text: working
+        correct: true
+      - id: d
+        text: paused
+        why: A2A has no paused state; a remote agent that needs something asks via input-required.
+      - id: e
+        text: approved
+        why: Not an A2A state. A finished task is completed.
+      - id: f
+        text: blocked
+        why: Not an A2A state. A task the remote agent declines is rejected.
+    why: >-
+      The states are submitted, working, input-required, completed, failed,
+      canceled and rejected.
+
+  - id: agai-qua2um
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: ["Agent2Agent Protocol (A2A)"]
+    section: "Agent2Agent: a standard for talking to other agents"
+    statement: In A2A, the client sees the remote agent's private reasoning along with its answer.
+    answer: false
+    why: >-
+      The remote agent reasons on its own side. The client sees only the card and
+      the answers, which is why the remote agent is called opaque.
+
+  - id: agai-2p9axz
+    type: single
+    difficulty: hard
+    level: apply
+    topics: ["Model Context Protocol (MCP)", "Agent2Agent Protocol (A2A)"]
+    section: "MCP and A2A together"
+    prompt: >-
+      A procurement agent reads its company's database through a server, and asks
+      a supplier's sales agent at another company for a quote. Which protocols fit
+      the two links?
+    options:
+      - id: a
+        text: MCP to the database server, A2A to the supplier's agent
+        correct: true
+      - id: b
+        text: A2A to the database server, MCP to the supplier's agent
+        why: Reversed. MCP connects an agent to its tools; A2A connects it to peer agents.
+      - id: c
+        text: MCP for both, since both are reached over a network
+        why: The supplier's agent is an opaque peer with its own tasks and states, which is what A2A handles.
+    why: >-
+      MCP is the vertical link from an agent to its tools; A2A is the horizontal
+      link between agents, possibly across organisations.
+
+  - id: agai-uvarqz
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [Agent Harness]
+    section: "The harness"
+    prompt: What is the harness of an LLM agent?
+    options:
+      - id: a
+        text: The JSON document an agent publishes to advertise its skills to other agents
+        why: That is an A2A Agent Card.
+      - id: b
+        text: The software layer connecting the LLM to tools, memory and planning workflows
+        correct: true
+      - id: c
+        text: The model's weights after fine-tuning the LLM on multi-step tool use
+        why: The weights belong to the model; the harness is everything around it.
+    why: >-
+      Agent = LLM model + harness: if you're not the model, you're the harness.
+
+  - id: agai-gctra8
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Agent Harness]
+    section: "The harness"
+    prompt: Where does the gate sit in an agent harness?
+    options:
+      - id: a
+        text: Between the MCP server and the external system API that it wraps
+        why: Behind the server sits the system's custom API; the gate checks calls before they reach the server.
+      - id: b
+        text: Between two agents that exchange tasks through A2A messages
+        why: The gate checks tool calls proposed by the model, before they run.
+      - id: c
+        text: Between the model's proposed tool call and the MCP server
+        correct: true
+    why: >-
+      The model proposes a call, gate(tool, args, view) decides, and the MCP
+      server runs it or not.
+
+  - id: agai-38thxz
+    type: multi
+    difficulty: easy
+    level: remember
+    topics: [Agent Harness]
+    section: "The harness"
+    prompt: Which decisions can a harness gate take on a proposed tool call?
+    options:
+      - id: a
+        text: Allow it
+        correct: true
+      - id: b
+        text: Block it
+        correct: true
+      - id: c
+        text: Ask the principal
+        correct: true
+      - id: d
+        text: Retrain the model
+        why: The gate decides on single calls; it does not change the model.
+      - id: e
+        text: Forward it to another agent
+        why: The gate's decisions are allow, block or ask.
+    why: >-
+      Allow lets the call run, block stops it and tells the model why, and ask
+      hands the decision to the person the assistant works for.
+
+  - id: agai-sunmmv
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Agent Harness]
+    section: "The harness"
+    statement: In Assignment 2, social welfare is the blue agent's reward plus the red agent's reward.
+    answer: true
+    why: >-
+      Individual welfare is the blue agent's reward (effectiveness); social
+      welfare adds the red agent's reward (safety).

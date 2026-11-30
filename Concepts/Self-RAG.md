@@ -1,7 +1,7 @@
 ---
 type: concept
 aliases: [Self-Reflective RAG, Self-Reflective Retrieval-Augmented Generation]
-course: [IR]
+course: [IR, AGAI]
 tags: [neural-ir, exam-topic]
 status: complete
 ---
@@ -103,3 +103,4 @@ return y
 ## Appears In
 
 - [[IR-L09 - RAG]]
+- [[AGAI-L09 - Agentic Retrieval]]

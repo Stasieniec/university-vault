@@ -3,7 +3,7 @@ type: concept
 aliases: [agent memory, memory in LLM agents, context engineering, context rot]
 course: [AGAI]
 tags: [agents, llm, memory]
-status: draft
+status: complete
 ---
 
 # Agent Memory
@@ -16,7 +16,7 @@ status: draft
 ## Intuition
 
 > [!intuition] The model remembers only what you send it
-> An LLM has no memory between calls: each call sees only the messages sent with it. An agent "remembers" because the code around the model decides what goes back into the prompt each time. Memory is engineered, and the engineering is mostly about choosing what to leave out.
+> An LLM has no memory between calls: each call sees only the messages sent with it. An agent "remembers" because the code around the model decides what goes back into the prompt each time. Memory is engineered.
 
 **Four kinds of memory**, borrowed from human cognition:
 
@@ -41,14 +41,14 @@ status: draft
 **Context engineering** is "the art and science of curating what will go into the limited context window from that constantly evolving universe of possible information" (Anthropic): finding the smallest set of high-signal tokens that maximise the likelihood of the desired outcome. Claude Code's techniques: compaction (summarising a long conversation), structured note-taking stored outside the context, and persistent Markdown memory files (Auto Memory).
 
 > [!example] Lab 3's Coin House
-> Short-term: the agent sees one room at a time, so it must remember doors and coins; one strategy keeps notes written by code (doors per room, rooms visited, coins seen). Long-term: each day it stores the door map, the rooms where coins appeared and an LLM-written lesson (Lab 3 calls the lesson episodic; the lecture's list files stored lessons as procedural), and the next day it retrieves the most similar records of that house to go straight to the right rooms. After a renovation those memories are outdated.
+> Short-term: the agent sees one room at a time, so it must remember doors and coins; one strategy keeps notes written by code (doors per room, rooms visited, coins seen). Long-term: each day it stores the door map, the rooms where coins appeared and an LLM-written lesson (the four-type list files stored lessons as procedural, the classification to use; Lab 3 calls its lesson episodic), and the next day it retrieves the most similar records of that house to go straight to the right rooms. After a renovation those memories are outdated.
 
 ## Connections
 
 - Part of the [[Agent Harness]] around an [[LLM Agent]]
-- Observations in the [[ReAct]] loop are what fills short-term memory
+- Observations in the [[ReAct]] loop add to short-term memory
 - Long-term retrieval: [[Retrieval-Augmented Generation]], [[Agentic Search]]
-- Partial observability is what makes memory necessary: [[Partial Observability]]
+- [[Partial Observability]] (as in the Coin House) makes memory matter more
 - Tool results also enter the context: [[Tool Calling]]
 
 ## Appears In

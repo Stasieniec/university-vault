@@ -15,7 +15,7 @@ topics:
   - "[[CAES Model]]"
   - "[[LLM Agent]]"
   - "[[Multi-Agent System]]"
-status: draft
+status: complete
 ---
 
 # AGAI-L07a: How Agents Decide
@@ -42,7 +42,7 @@ Russell and Norvig's definition of a rational agent (see [[Rational Agent]]) add
 > [!definition] Rational agent (Russell and Norvig)
 > "A **rational agent** is one that acts so as to achieve the best outcome, or when there is uncertainty, the best expected outcome."
 
-The first half of the lecture builds an agent on the logical idea; the second half deals with the "when there is uncertainty" clause.
+Logic handles the first half of that definition; probability and utility handle the "when there is uncertainty" clause.
 
 ## Knowledge-based agents
 
@@ -68,7 +68,7 @@ Done well, a knowledge-based agent can:
 2. **keep track** of the world efficiently, without going back into the whole perception history for each inference;
 3. use **logical inference** to construct **plans** that are **guaranteed** to achieve its **goals**.
 
-Onnes herself is doubtful about the third promise. A guarantee derived by logic is only as good as the knowledge base it was derived from, and the rest of the lecture is about why that knowledge base is never quite right.
+Onnes herself is doubtful about the third promise. A guarantee derived by logic is only as good as the knowledge base it was derived from, and the sections below show why that knowledge base is never quite right.
 
 ## Logic: syntax, semantics and entailment
 
@@ -117,7 +117,7 @@ How does inference lead to a **decision**? The agent turns planning into an infe
 
 (From outside the lecture: the model the solver returns is a world in which the KB and the sentence both hold. An action is written as a proposition with a time step, such as $Move_1$ for "move at step 1", so a world says which actions happen at which step. The actions true in that world, in time order, are the plan.)
 
-Onnes adds "sounds familiar?", plausibly a nod to prompting an [[LLM Agent]] with a situation, tools and a task and reading the plan off its output. Her conclusion: **a carefully constructed knowledge base is needed for inference like this to work.**
+Onnes adds "sounds familiar?" (our reading, not hers: possibly a nod to prompting an [[LLM Agent]] with a situation, tools and a task and reading the plan off its output). Her conclusion: **a carefully constructed knowledge base is needed for inference like this to work.**
 
 ## Representing the world
 
@@ -176,12 +176,12 @@ where:
 - $a^*$: the rational choice, the action with the highest expected utility
 
 > [!example] Example from outside the lecture: taking an umbrella
-> The agent believes rain has probability 0.3. Utilities: umbrella and rain 7, umbrella and dry 8 (carrying it is a nuisance), no umbrella and rain 0, no umbrella and dry 10.
+> The agent believes rain has probability 0.3. Utilities: umbrella, rain 7; umbrella, no rain 8 (carrying it is a nuisance); no umbrella, rain 0; no umbrella, no rain 10.
 >
 > - $EU(\text{take}) = 0.3 \cdot 7 + 0.7 \cdot 8 = 7.7$
 > - $EU(\text{leave}) = 0.3 \cdot 0 + 0.7 \cdot 10 = 7.0$
 >
-> It takes the umbrella. With rain at 0.1 the numbers become 7.9 and 9.0, and it leaves it. Same preferences, different beliefs, different decision: no plan is guaranteed to keep it dry, and it does not need one.
+> It takes the umbrella. With rain at 0.1 the numbers become 7.9 and 9.0, and it leaves it. Same preferences, different beliefs, different decision. It never knows which outcome it will get, and it does not need to.
 
 ### Probabilistic inference
 
@@ -207,7 +207,7 @@ Onnes returns here to the single AI agent from the autonomous-agent side of her 
 > - **Map inputs to actions**: they often use learned functions, such as neural networks, to turn percepts into actions.
 > - The agent **decides** based on the **output of its function** given some input (percepts about the state of the world).
 
-There is no knowledge base to query and no explicit inference: the decision is whatever the learned function outputs. A deep RL policy network from earlier in the course is an example.
+There is no knowledge base to query and no explicit inference: the decision is whatever the learned function outputs. (Example not from her lecture: the deep RL policy networks of Lecture 4.)
 
 ### Representing the world through data: better grounding?
 
@@ -227,7 +227,7 @@ AI research went through phases, swinging between symbolic and subsymbolic appro
 
 Onnes does not say why symbolic agents are fragile in new settings. An explanation from outside the lecture: their axioms cover only what the designer anticipated, and a situation outside them leaves the inference engine with nothing to work from.
 
-The obvious move is a **hybrid agent** that combines the two. Onnes's question: **are LLMs the step we needed to combine symbolic and subsymbolic approaches?** She leaves it open. The case for (not from the lecture): an LLM is subsymbolic inside (billions of learned parameters) but works with symbols on the outside (language, code, chain-of-thought reasoning written as text). The case against: its reasoning carries none of the guarantees of an inference engine, and it is no easier to interpret than any other neural network.
+The obvious move is a **hybrid agent** that combines the two. Onnes's question: **are LLMs the step we needed to combine symbolic and subsymbolic approaches?** She leaves it open. The cases for and against (neither from the lecture): for, an LLM is subsymbolic inside (billions of learned parameters) but works with symbols on the outside (language, code, chain-of-thought reasoning written as text). Against, its reasoning carries none of the guarantees of an inference engine, and it is no easier to interpret than any other neural network.
 
 ## Agentic AI: AI agents in a multi-agent setting?
 
@@ -255,16 +255,16 @@ Full model answers are in the exam questions below.
 
 ## Exam questions
 
-> [!exam]- (10 points) (a) Describe the architecture of a knowledge-based agent and say what is domain-specific and what is domain-independent. (b) Define entailment. (c) Compare model checking and theorem proving as inference engines.
+> [!exam]- (a) Describe the architecture of a knowledge-based agent and say what is domain-specific and what is domain-independent. (b) Define entailment. (c) Compare model checking and theorem proving as inference engines.
 > **Key points:** KB of sentences (axioms), domain-specific, separated from a domain-independent inference engine; designer "only" specifies knowledge and goals; KB entails α iff α is true in all worlds where KB is true; model checking enumerates all models; theorem proving builds a proof that can ignore irrelevant propositions, so it can be more efficient.
 >
 > (a) A knowledge-based (symbolic) agent separates a knowledge base from an inference engine. The knowledge base consists of sentences, or axioms, in a formal language: domain-specific content about this environment and task. The inference engine is a set of domain-independent algorithms that derive what follows from the sentences; the agent queries what it knows to figure out what to do. The designer then "only" has to specify what the agent knows and what its goals are. Such an agent can deduce the state of the world from its percept history, keep track of the world without revisiting that history for every inference, and use logical inference to construct plans guaranteed to achieve its goals.
 >
 > (b) Semantics gives sentences meaning relative to possible worlds (models). A knowledge base KB entails a sentence α if and only if α is true in all worlds where KB is true. Logical inference is applying this definition to derive conclusions.
 >
-> (c) Model checking enumerates all possible models and checks that the sentence is true in every model in which KB is true: a direct use of the definition, but the number of models grows exponentially with the number of propositions. Theorem proving searches for a chain of inference steps from the KB to the sentence. Finding a proof can be more efficient because the proof can ignore irrelevant propositions, no matter how many there are.
+> (c) Model checking enumerates all possible models and checks that the sentence is true in every model in which KB is true: a direct use of the definition, but the number of models grows with every proposition (from outside the lecture: $2^n$ for $n$ propositions). Theorem proving searches for a chain of inference steps from the KB to the sentence. Finding a proof can be more efficient because the proof can ignore irrelevant propositions, no matter how many there are.
 
-> [!exam]- (10 points) A knowledge-based agent is promised plans "guaranteed to achieve its goals". (a) Describe planning by inference. (b) Explain the frame problem and the qualification problem, with an example of each. (c) Why do these problems, and the grounding question, weaken the guarantee?
+> [!exam]- A knowledge-based agent is promised plans "guaranteed to achieve its goals". (a) Describe planning by inference. (b) Explain the frame problem and the qualification problem, with an example of each. (c) Why do these problems, and the grounding question, weaken the guarantee?
 > **Key points:** sentence with initial state, actions and goal, given with the KB to a solver, plan distilled from the resulting model; frame problem: what stays unchanged is not represented; qualification problem: listing all exceptions is infeasible; representing the world requires generalising, which runs into both, so designers must judge the level of detail; grounding asks whether the KB is true in the world, an open question.
 >
 > (a) The agent constructs a sentence describing the initial state, the possible actions and the goal, presents it together with the KB to an inference engine (a solver), and distils the plan from the resulting model (from outside the lecture: the actions true at each time step in the world the solver found). This only works with a carefully constructed knowledge base.
@@ -273,7 +273,7 @@ Full model answers are in the exam questions below.
 >
 > (c) The guarantee holds inside the model. Representing the environment and how it changes in axioms requires generalising, and generalisation runs into both problems: what actions leave unchanged and the exceptions to rules cannot all be written down. So designers must judge how detailed to be, aiming to represent all relevant aspects but no more, and the model never fits the world exactly. Grounding goes further: how do we know that what is in the KB is true in the real world at all? Onnes leaves it as an open question, pointing at the agent's sensors or learning rules as possible links. A plan guaranteed by the KB can therefore still fail in the world.
 
-> [!exam]- (10 points) (a) Name the two sources of uncertainty an agent must handle, and say why they make purely logical planning insufficient. (b) State decision theory and the maximum expected utility principle. (c) An agent believes it will rain with probability 0.4. Utilities: umbrella and rain 6, umbrella and dry 8, no umbrella and rain 0, no umbrella and dry 10. What does a rational agent do?
+> [!exam]- (a) Name the two sources of uncertainty an agent must handle, and say why they make purely logical planning insufficient. (b) State decision theory and the maximum expected utility principle. (c) An agent believes it will rain with probability 0.4. Utilities: umbrella, rain 6; umbrella, no rain 8; no umbrella, rain 0; no umbrella, no rain 10. What does a rational agent do?
 > **Key points:** partial observability (cannot represent the environment fully) and nondeterminism (actions do not always have the planned effect) rule out guaranteed plans; the rational decision weighs importance of goals against likelihood of achieving them; decision theory = probability theory (degrees of belief) + utility theory (preferences over outcomes); MEU: rational iff it chooses the action with the highest expected utility; EU(take) = 7.2 > EU(leave) = 6.0, take the umbrella.
 >
 > (a) Partial observability: the agent is unable to represent the environment fully. Nondeterminism: an action will not always have the planned effect. Together they mean a plan guaranteed to achieve a goal usually does not exist, so the rational decision depends on both the relative importance of the goals and the likelihood that, and the degree to which, they will be achieved.
@@ -282,7 +282,7 @@ Full model answers are in the exam questions below.
 >
 > (c) Onnes states the MEU principle in words only, so this computation is practice beyond her material. $EU(\text{take}) = 0.4 \cdot 6 + 0.6 \cdot 8 = 2.4 + 4.8 = 7.2$. $EU(\text{leave}) = 0.4 \cdot 0 + 0.6 \cdot 10 = 6.0$. The rational agent takes the umbrella.
 
-> [!exam]- (10 points) (a) How does a subsymbolic agent represent knowledge and decide? (b) Compare symbolic and subsymbolic agents. (c) Discuss whether LLMs could be the step that combines the two.
+> [!exam]- (a) How does a subsymbolic agent represent knowledge and decide? (b) Compare symbolic and subsymbolic agents. (c) Discuss whether LLMs could be the step that combines the two.
 > **Key points:** knowledge implicit, learned from data, in numerical parameters adjusted to improve performance; decides by the output of a learned function (neural network) on percepts; symbolic: strong reasoning, interpretable, fragile in new settings; subsymbolic: generalises, less knowledge engineering, hard to interpret; whether LLMs combine the two is left open, and an answer argues one side.
 >
 > (a) A subsymbolic agent represents knowledge implicitly by learning from experience or data: information is encoded in numerical parameters or distributed patterns, adjusted to improve performance. It maps inputs to actions with a learned function, such as a neural network, and decides based on the function's output given its percepts. There is no knowledge base to query and no explicit inference.
@@ -291,7 +291,7 @@ Full model answers are in the exam questions below.
 >
 > (c) Onnes leaves this open; the arguments are from outside the lecture. In favour: an LLM is subsymbolic inside (learned parameters) yet reasons in symbols on the outside (language, code, written chains of reasoning), so it might offer the generality of learning together with something like explicit reasoning. Against: its reasoning has no guarantee of following from what it knows, unlike an inference engine, and it is as hard to interpret as other neural networks.
 
-> [!exam]- (10 points) Onnes asks whether agentic AI is "AI agents in a multi-agent setting". (a) Describe one LLM-based agent in an agentic AI system in terms of sensors, agent program, actuators and environment. (b) Why does this framing matter for the key question of multi-agent systems? (c) Onnes pairs the autonomous agent with a single AI agent and the agentic workflow with agentic AI. Are they two opposite approaches?
+> [!exam]- Onnes asks whether agentic AI is "AI agents in a multi-agent setting". (a) Describe one LLM-based agent in an agentic AI system in terms of sensors, agent program, actuators and environment. (b) Why does this framing matter for the key question of multi-agent systems? (c) Onnes pairs the autonomous agent with a single AI agent and the agentic workflow with agentic AI. Are they two opposite approaches?
 > **Key points:** sensors: incoming text; program: LLM plus harness; actuators: tool calls, text, messages; environment: users, tools and the other agents; key question: what dynamics emerge, and knowing how each agent decides helps hypothesise about them; autonomous agent: the agents govern the workflow (one AI agent with tools); agentic workflow: the workflow governs the agents (several agents around an orchestrator); Onnes leaves the question open, one reading: agentic AI is built from AI agents.
 >
 > (a) Onnes leaves the parts blank; one defensible filling: the sensors are whatever text reaches the agent (user messages, tool results, messages from the orchestrator and other agents); the agent program is the LLM with its harness (prompt, memory, planning, guardrails); the actuators are tool calls, generated text and messages to other agents; the environment is the user, the tools and files, and the other agents.
@@ -377,9 +377,6 @@ Full model answers are in the exam questions below.
 > [!card]- What are the three steps of planning by inference?
 > Build a sentence of initial state, actions and goal; give it and the KB to a solver; distil the plan from the model.
 
-> [!card]- How is a plan read off the model a solver returns?
-> Actions are propositions with time steps; those true in the model, in time order, form the plan.
-
 > [!card]- What does planning by inference need in order to work?
 > A carefully constructed knowledge base.
 
@@ -464,6 +461,9 @@ Full model answers are in the exam questions below.
 > [!card]- What are the strengths of symbolic agents?
 > Strong reasoning capabilities and interpretability.
 
+> [!card]- What is the weakness of symbolic agents?
+> They are fragile in new settings.
+
 > [!card]- What are the strengths of subsymbolic agents?
 > They generalise well and need less knowledge engineering.
 
@@ -473,14 +473,8 @@ Full model answers are in the exam questions below.
 > [!card]- What open question does Onnes ask about LLMs and hybrid agents?
 > Are LLMs the step needed to combine symbolic and subsymbolic approaches?
 
-> [!card]- Why might an LLM count as a hybrid agent?
-> Learned parameters inside, but it reasons in symbols (language, code) on the outside.
-
 > [!card]- What open question does Onnes ask about agentic AI?
 > Is agentic AI AI agents in a multi-agent setting?
-
-> [!card]- Why is the environment of an agent in an agentic AI system partially observable?
-> It contains other agents whose behaviour it cannot fully observe or predict.
 
 > [!card]- How does an autonomous agent differ from an agentic workflow?
 > Autonomous: the agents govern the workflow. Agentic workflow: the workflow governs the agents.

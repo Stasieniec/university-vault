@@ -27,25 +27,28 @@ flowchart LR
   C1 -->|fail| X[rejected]
   C1 -->|pass and approved| DV[develop]
   DV -->|CD| ACC[Acceptance]
-  DV -->|release pull request| C2{CI}
+  DV -->|cut| RB[release branch]
+  RB -->|pull request| C2{CI}
   C2 -->|pass and approved| M[main]
   M -->|CD| PRD[Production]
 ```
 
 **A typical CI pipeline:** run the full test suite ([[Unit Testing|unit]] and [[Integration Testing|integration tests]]), build the [[Docker]] image or package, check formatting, run security checks (vulnerable dependencies, committed secrets), and any other standards the team agreed on.
 
-**A typical CD pipeline:** build the Docker image and deploy it to the target environment. In more detail (Kästner): push the versioned image to a registry, start new containers, switch traffic to them, stop the old ones. Keeping every version makes rollback a switch back to the previous image.
+**A typical CD pipeline:** build the Docker image and deploy it to the target environment. In more detail (Kästner): upload the versioned container to a cloud service, start new instances, switch network routing to them, shut down the old ones. Keeping every version makes rollback a switch back to the previous image.
 
-**Where it runs:** pipelines are scripts that someone has to write and some machine has to run. The EPRM course uses **GitHub Actions**: workflows are YAML files in `.github/workflows/`, triggered by events such as a pull request or a push to a branch, with jobs running on fresh virtual machines (runners). Other CI/CD services include Jenkins, GitLab CI and CircleCI.
+**Where it runs:** pipelines are scripts that someone has to write and some machine has to run. The EPRM course uses **GitHub Actions**: workflows are YAML files in `.github/workflows/`, triggered by events such as a pull request or a push to a branch, with jobs running on fresh virtual machines (runners). Other CI/CD services include Jenkins and CircleCI (named by Kästner).
 
-**Enforcement:** the "rejected if CI fails" rule is a branch protection setting on the git provider: merges into protected branches require passing checks and an approved review.
+**Enforcement** (GitHub documentation, outside the course): the "rejected if CI fails" rule is a branch protection setting; a protected branch can be configured to require passing checks and an approved review before merging.
+
+A hotfix branch cut from main goes through the same CI, and its merge into main deploys to production.
 
 ## Key Properties / Variants
 
 - **Continuous delivery** (the other meaning of CD, outside the EPRM slides): every change that passes CI is kept ready to deploy, but a person triggers the production deployment.
 - **Builds on a clean machine:** CI downloads the code fresh, so a missing dependency or a skipped test cannot slip through.
 - **Paired with telemetry:** frequent automatic deployments are safe only if monitoring shows the effect of each one; canary releases automate this pairing.
-- **For ML:** besides code, pipelines can build and test the training and serving images, and data scientists' changes go through the same checks as everyone else's.
+- **For ML** (a general point, outside the course): besides code, pipelines can build and test the training and serving images.
 
 ## Connections
 

@@ -51,7 +51,7 @@ Silent errors live in the data layer, which is why drift detection is the ML-spe
 - **Pull or push collection:** Prometheus pulls metrics from services; short-lived jobs push to a Pushgateway; statsd is a push design.
 - **Plan it early:** Kästner argues observability is cheaper to build in from the start, by choosing infrastructure that emits telemetry out of the box.
 - **Telemetry is not free:** volume strains storage and networks (sample, or keep only extracted features), and logs can hold personal data.
-- **Basis for experiments:** A/B tests and canary releases are monitoring with a deliberate change in one group.
+- **Basis for experiments:** A/B tests and canary releases are experiments in production that build on telemetry.
 
 ## Connections
 

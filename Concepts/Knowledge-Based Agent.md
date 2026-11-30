@@ -3,7 +3,7 @@ type: concept
 aliases: [knowledge-based agents, knowledge-based agent, symbolic agent, symbolic agents, symbolic AI agent, logical agent, knowledge base, inference engine]
 course: [AGAI]
 tags: [agents, logic]
-status: draft
+status: complete
 ---
 
 # Knowledge-Based Agent

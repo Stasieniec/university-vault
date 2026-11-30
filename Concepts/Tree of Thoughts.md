@@ -23,21 +23,7 @@ status: draft
 
 ## Mathematical Formulation
 
-The four prompting styles compared by Yao et al.:
-
-```
- IO prompting     CoT          CoT-SC                 ToT
-   input         input          input                input
-     |             |          /   |   \            /   |    \
-     |            [ ]       [ ]  [ ]  [ ]        [+]  [++]  [x]
-     |             :         :    :    :              /   \
-     |            [ ]       [ ]  [ ]  [ ]          [x]    [++]
-     |             |         \    |    /                    |
-   output        output    majority vote                 [++]
-                             -> output                     |
-                                                         output
- [ ] thought   [+] promising   [++] chosen path   [x] pruned
-```
+Compared with other prompting styles: IO prompting (plain input-output prompting) maps the input straight to the output; chain-of-thought writes one chain; self-consistency (CoT-SC) runs several chains and votes at the end; tree of thoughts branches at every step, scores the partial chains, prunes the bad ones and follows the good ones to the output.
 
 ```pseudo
 Algorithm: Tree of thoughts, breadth-first (sketch)
@@ -64,7 +50,7 @@ where:
 - $b$ is the number of states kept per step (breadth)
 - $k$ is the number of next thoughts proposed per state
 
-Batching (one call proposing all $k$ thoughts, or scoring all candidates at once) lowers the count; backtracking in depth-first search raises it.
+One propose call can return several thoughts at once, which lowers the count; evaluation may sample the evaluator several times per state, and backtracking in depth-first search adds calls, which raise it.
 
 ## Key Properties / Variants
 

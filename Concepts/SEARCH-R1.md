@@ -1,7 +1,7 @@
 ---
 type: concept
 aliases: [Search-R1, SEARCH-R1]
-course: [IR]
+course: [IR, AGAI]
 tags: [rag, agentic-search, reinforcement-learning, llm]
 status: complete
 ---
@@ -24,8 +24,8 @@ Extends [[DeepSeek-R1]]'s pure RL approach to retrieval-augmented generation:
 ```
 <think>
 [Reasoning about the problem]
-<search>query to search engine</search>
 </think>
+<search>query to search engine</search>
 <information>
 [Retrieved documents inserted by system]
 </information>
@@ -53,11 +53,11 @@ Extends [[DeepSeek-R1]]'s pure RL approach to retrieval-augmented generation:
 
 | Choice | Recommendation | Rationale |
 |--------|----------------|-----------|
-| **Algorithm** | [[PPO]] over [[GRPO]] | Value function absorbs retrieval noise; GRPO suffers reward collapse |
-| **Starting model** | Base (not instruct) | More malleable to RL |
+| **Algorithm** | [[PPO]] over [[GRPO]] | GRPO converges faster but its reward collapses in long runs; PPO is stable with comparable final reward (Kanoulas' hypothesis: PPO's value model sees the retrieved evidence) |
+| **Starting model** | Base | Base came out ahead on the 7B test results and often writes better queries; instruct starts faster, but RL closes the gap in training reward |
 | **Documents per search** | 3 | Balance coverage vs noise |
-| **Reward** | Outcome + format | Sparse but clean signal |
-| **Loss masking** | Mask retrieved content | Critical for generalization |
+| **Reward** | Outcome only (exact match) | Sparse but clean signal; a follow-up study (Jin et al., 2025) finds an added format reward helps and intermediate retrieval rewards hurt |
+| **Loss masking** | Mask retrieved content | Training stability; the largest single gain in the ablations (about 9 points of average exact match) |
 
 ## Comparison with Static RAG
 
@@ -66,7 +66,7 @@ Extends [[DeepSeek-R1]]'s pure RL approach to retrieval-augmented generation:
 | **Retrieval timing** | Before generation | During reasoning |
 | **Query source** | User query | Model-generated |
 | **Number of retrievals** | Fixed | Adaptive |
-| **Training** | SFT | RL |
+| **Training** | None in retrieve-and-prepend RAG (model unchanged) | RL |
 | **Multi-hop** | Limited | Natural |
 
 ## Results
@@ -77,10 +77,11 @@ SEARCH-R1 significantly outperforms static RAG on multi-hop reasoning benchmarks
 
 - Builds on [[DeepSeek-R1]] (pure RL for reasoning)
 - Improves upon [[Retrieval-Augmented Generation]]
-- Uses [[GRPO]] for optimization
+- Optimised with [[PPO]] or [[GRPO]] (PPO preferred for stability)
 - Related to ReAct and Self-RAG approaches
 
 ## Appears In
 
 - [[IR-L13 - RL for Reasoning and Search]]
+- [[AGAI-L09 - Agentic Retrieval]]
 - Jin et al., "Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning" (2025)

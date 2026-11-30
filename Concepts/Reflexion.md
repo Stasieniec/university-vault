@@ -3,7 +3,7 @@ type: concept
 aliases: [Reflexion agent, verbal reinforcement learning]
 course: [AGAI]
 tags: [agents, llm, memory]
-status: draft
+status: complete
 ---
 
 # Reflexion
@@ -21,7 +21,7 @@ status: draft
 Three modules do the work:
 
 - **Actor:** produces actions and trajectories, with ReAct or another reasoning strategy.
-- **Evaluator:** scores the outcome, by exact match, heuristics or a human, or an LLM.
+- **Evaluator:** scores the outcome, by exact match, heuristics or a human, or an LLM (the paper's own experiments use no human evaluator; they also use self-written unit tests).
 - **Self-reflection:** converts the feedback into natural-language lessons and stores them in episodic memory.
 
 The current **trajectory** is short-term memory; the stored reflections (the **experience**) are long-term memory. Feedback is internal (from the evaluator) or external (an observation or reward from the environment).
@@ -42,7 +42,7 @@ Algorithm: Reinforcement via self-reflection
 ────────────────────────────────────────────
 Initialize Actor M_a, Evaluator M_e, Self-Reflection M_sr
 Generate trajectory τ_0 with π_θ; evaluate it with M_e
-Generate reflection sr_0 with M_sr; mem ← [sr_0]; t ← 0
+Generate reflection sr_0 with M_sr; mem ← [sr_0]; t ← 1
 While M_e does not pass the trajectory and t < max trials:
   Generate τ_t = [a_0, o_0, ..., a_i, o_i] with π_θ
   Evaluate τ_t with M_e
@@ -50,11 +50,13 @@ While M_e does not pass the trajectory and t < max trials:
   t ← t + 1
 ```
 
+Shinn et al.'s Algorithm 1 writes the loop condition with "or"; read literally it would never stop on a task that keeps failing, so the intended reading is "and".
+
 ## Key Properties / Variants
 
 - **Verbal reinforcement learning:** the agent improves from a reward signal over trials, as in RL, but the update is text added to memory instead of a gradient step on weights.
-- **Evaluator depends on the task:** a heuristic that flags hallucinated actions (household tasks), self-generated unit tests (programming), a binary reward from the environment (question answering).
-- **Needs repeated trials** on the same or a similar task, and a useful failure signal; a lesson is only as good as the feedback it is written from.
+- **Evaluator depends on the task:** a heuristic that flags hallucinated actions (household tasks) and self-generated unit tests (programming) give internal feedback; a binary reward from the environment (question answering) is external feedback.
+- **Needs repeated trials** on the same or a similar task.
 - **Example:** an agent tries to take a pan from stoveburner 1, "nothing happens", the reflection notes the pan was not there, and the next trial takes it from stoveburner 2.
 
 ## Connections
@@ -68,3 +70,4 @@ While M_e does not pass the trajectory and t < max trials:
 
 - [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
 - [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]] (first mention)
+- [[AGAI-Paper - Reflexion]]

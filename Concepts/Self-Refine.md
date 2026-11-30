@@ -44,7 +44,7 @@ where $1$ is the initial answer and each round costs one feedback and one refine
 - **One model, three roles:** generator, critic and editor are the same LLM with different prompts.
 - **Sequential test-time compute.** Self-refine spends extra inference compute in sequence on one answer, where [[Self-Consistency]] spends it in parallel on many; both are forms of [[Test-Time Compute Scaling]].
 - **Merged variant.** Feedback and refinement can be one call ("check your answer and correct it"), which makes one round 2 calls in total, as in Lab 3 of Agentic AI.
-- **Weakness:** the critic has the same blind spots as the writer. A model that cannot see its own mistake will approve it, and sometimes "fixes" a correct answer into a wrong one.
+- **Weakness:** the critic has the same blind spots as the writer, so a model that cannot see its own mistake will approve it. Outside the course material: Huang et al. (ICLR 2024) found that without external feedback, LLMs often fail to correct their own reasoning errors and sometimes turn a correct answer into a wrong one.
 - **Agents.** Feeding feedback back into the next attempt is the idea behind reflection in LLM agents, such as [[Reflexion]], where the feedback comes from the environment across attempts.
 
 ## Connections

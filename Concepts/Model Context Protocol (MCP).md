@@ -3,7 +3,7 @@ type: concept
 aliases: [MCP, Model Context Protocol, MCP server, MCP client, MCP host]
 course: [AGAI]
 tags: [agents, llm, tools, protocols]
-status: draft
+status: complete
 ---
 
 # Model Context Protocol (MCP)
@@ -36,11 +36,11 @@ flowchart LR
 - **Roles:** the host is the application; a client is a connection to **one** server (a host typically creates one client per server); a server exposes capabilities and executes requests.
 - **Server capabilities:** **tools**, actions the AI can ask the server to do (`tools/call`); **resources**, information the server provides (`resources/read`); **prompts**, templates that help the AI perform a task (`prompts/get`). Discovery: `tools/list`.
 - **Message format:** JSON-RPC 2.0. Every request has a **method** and **params**; every response a **result** or an **error**.
-- **A tool is its description:** with a helper such as FastMCP, a decorated Python function becomes a tool whose name, signature and docstring are all the model sees, so a precise docstring matters.
+- **A tool is its description:** with a helper such as FastMCP, a decorated Python function becomes a tool; in the course notebooks the server builds its schema from the name, signature and docstring, which are all the model sees, so a precise docstring matters.
 - **Transport:** a server can run as a local process the client talks to over standard input and output (the course's setup), or over the network.
 - **Scope:** MCP connects an agent to its tools ("vertical"); agent-to-agent communication is the job of [[Agent2Agent Protocol (A2A)|A2A]] ("horizontal").
 - **Gate:** in a harness, a gate can check each tool call before it reaches the MCP server (see [[Agent Harness]]).
-- Background beyond the course material: introduced by Anthropic in November 2024.
+- Released in November 2024 (see [[AGAI-L08 - Tools, Memory and Planning]]); outside the lectures: Anthropic introduced it.
 
 ## Connections
 

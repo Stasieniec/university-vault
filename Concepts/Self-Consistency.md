@@ -44,7 +44,7 @@ return the most frequent element of answers                   // majority vote
 
 ## Key Properties / Variants
 
-- **Cost: $K$ LLM calls**, one per sampled path; the vote is ordinary code. Accuracy rises with $K$ with diminishing returns, an instance of [[Test-Time Compute Scaling]].
+- **Cost: $K$ LLM calls**, one per sampled path; the vote is ordinary code. Outside the course material: Wang et al. report accuracy rising with $K$ and levelling off, an instance of [[Test-Time Compute Scaling]].
 - **No extra model.** It needs no verifier or reward model, and no training.
 - **Needs comparable answers.** Votes are counted by equality of final answers, so it suits maths, multiple choice and short plans; free-form text answers are hard to vote over.
 - **Needs diversity.** The paths must differ, so they are sampled with randomness; identical greedy chains would all make the same mistake.
