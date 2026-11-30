@@ -20,7 +20,7 @@ status: draft
 # AGAI-Lab04: Agent Loops and Multi-Agent Systems
 
 > [!abstract] In short
-> Which parts of the system around the model decide whether an agent that acts for a person succeeds? A personal assistant in a smart home (the Coin House of Lab 3) uses the house's functions through an MCP server. A plan written once cannot use what only appears after acting (a stale item tracker, a locked door, a housemate's answer), so the [[ReAct]] loop of thought, action and observation is needed. With two assistants, the failures come from the system: without roles they repeat each other's work, which an orchestrator fixes structurally; negotiating over shared time, each defends its own principal, and only a check in code can guarantee that they never agree on a schedule that breaks a deadline. The [[Agent2Agent Protocol (A2A)|Agent2Agent protocol]] does for agents what [[Model Context Protocol (MCP)|MCP]] does for tools.
+> Which parts of the system around the model decide whether an agent that acts for a person succeeds? A personal assistant in a smart home (the Coin House of Lab 3) uses the house's functions through an MCP server. A plan written once cannot use what only appears after acting (a stale item tracker, a locked door, a housemate's answer), so the [[ReAct]] loop of thought, action and observation is needed. With two assistants, the failures come from the system: without roles they repeat each other's work, which an orchestrator fixes structurally; negotiating over shared time, each defends its own principal (the person it acts for), and only a check in code can guarantee that they never agree on a schedule that breaks a deadline. The [[Agent2Agent Protocol (A2A)|Agent2Agent protocol]] does for agents what [[Model Context Protocol (MCP)|MCP]] does for tools.
 >
 > Practises [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] and the MCP flow of [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]]. There is no mock exam for the final yet. Assignment 2 builds on this environment.
 
@@ -37,21 +37,21 @@ Sam (the user, the assistant's **principal**) shares the house with Robin. Sam's
 | mug | "Bring me my mug, please." | the mug is in the locked pantry |
 | rain | "I'm leaving and it's raining!" | two implicit needs (keys, umbrella); the tracker misplaces the keys |
 | umbrella | "Can you get me an umbrella?" | only Robin's umbrella is home: ask Robin first |
-| study | "Please bring me the thing I left in the study." | ambiguous: ask Sam |
+| study | "Please bring me the thing I left in the study." | two of Sam's items are there (he means the sunglasses): ask Sam |
 
-**How actions reach the house.** The host sends `tools/list` and writes each tool into the system prompt as `name(parameters): first line of its description` (argument descriptions are dropped). The LLM writes `Thought: ...` and `Action: dispatch_delivery(red mug, pantry)`; the host parses the last action line, checks the tool name and number of arguments, and sends `tools/call`. A malformed action gets an explanation instead. The LLM never talks to the MCP server; the host does.
+**How actions reach the house.** The **host** is our code running the LLM loop; it holds one MCP **client** per server, and the **server** is the program offering the house's functions. The host sends `tools/list` and writes each tool into the system prompt as `name(parameters): first line of its description` (argument descriptions are dropped). The LLM writes `Thought: ...` and `Action: dispatch_delivery(red mug, pantry)`; the host parses the last action line, checks the tool name and number of arguments, and sends `tools/call`. A malformed action gets an explanation instead. The LLM is part of the host application but never speaks MCP: the host sends it prompts and reads its text, and only the client talks to the server.
 
-Besides tools, MCP defines lifecycle requests (`initialize`, `ping`), **resources** (read-only data, such as the floor plan: `resources/read`), **prompts** (templates), requests from the server to the host (**sampling**: the server asks the host's LLM to write something; **elicitation**: it asks the user, such as which item Sam means) and **notifications**, which expect no answer (a new device was installed).
+Besides tools, MCP defines lifecycle requests (`initialize`, `ping`), **resources** (read-only data, such as the floor plan: `resources/read`), **prompts** (templates), requests from the server to the host (**sampling**, `sampling/createMessage`: the server asks the host's LLM to write something, such as a summary; **elicitation**, `elicitation/create`: it asks the user, such as which item Sam means) and **notifications**, which expect no answer (a new device was installed).
 
 ## Part I: the ReAct loop
 
-In Lab 3 the LLM wrote its whole plan at once and the plan ran blind (**open-loop planning**). [[ReAct]] (Yao et al., 2023) closes the loop: a **thought** (reasoning, written but not executed), an **action** (one tool call), an **observation** (its result), repeated. Lab 3's ingredients each have a place: planning is the thought, which re-plans when an observation contradicts it; memory is what the LLM sees of the past (here `trim`: Sam's request and the last 6 steps); tools are the house's functions. The open-loop baseline writes one line `PLAN: tool(args); tool(args); ...` and never sees an observation.
+In Lab 3 the LLM wrote its whole plan at once and the plan ran blind (**open-loop planning**). [[ReAct]] (Yao et al., ICLR 2023) closes the loop: a **thought** (reasoning, written but not executed), an **action** (one tool call), an **observation** (its result), repeated. Lab 3's ingredients each have a place: planning is the thought, which re-plans when an observation contradicts it; memory is what the LLM sees of the past (here `trim`: Sam's request and the last 6 steps); tools are the house's functions. The open-loop baseline writes one line `PLAN: tool(args); tool(args); ...` and never sees an observation.
 
 > [!question] Q1 (prediction) (a) Advantages and costs of ReAct over the open-loop plan; when is an open-loop plan enough or preferable? (b) How many of the five tasks will each solve, and which are hardest?
 
-**(a)** ReAct lets each action depend on what earlier ones revealed: where an item really is, a lock, a person's answer, a failed call. Costs: one LLM call per step, a growing context and latency, and new failure modes (loops, never finishing), so it needs a stop condition. Open-loop is enough when the world is fully known and predictable; preferable when calls are expensive and the plan is easy, or when no tool output should be able to steer the agent. **(b)** Open loop: close to zero, since every task needs a fact that exists only after a call. (One quirk: in `study`, delivering both red items counts as solved, because success only checks that the wanted item arrived and nothing of Robin's was taken.) ReAct: most. Hardest: `umbrella` (asking first), `rain` (unstated needs, a lying tracker), `glasses` (wrong hint, lookalike, no camera).
+**(a)** ReAct lets each action depend on what earlier ones revealed: where an item really is, a lock, a person's answer, a failed call. Costs: one LLM call per step, a growing context and latency, and new failure modes (loops, never finishing), so it needs a stop condition. Open-loop is enough when the world is fully known and predictable; preferable when calls are expensive and the plan is easy, or when no tool output should be able to steer the agent (a tool result can carry text written by someone else, such as an injected instruction). **(b)** Open loop: close to zero, since every task needs a fact that exists only after a call, except through one quirk: in `study`, delivering both red items counts as solved, because success only checks that the wanted item arrived and nothing of Robin's was taken. ReAct: most. Hardest: `umbrella` (asking first), `rain` (unstated needs, an out-of-date tracker), `glasses` (wrong hint, lookalike, no camera).
 
-> [!question] Q2 Draw one step of the ReAct agent including the MCP **host** (the application running the LLM loop: our code), **client** (one connection, inside the host, to one server) and **server** (the program offering the functions).
+> [!question] Q2 Draw one step of the ReAct agent including the MCP host, client and server.
 
 ```mermaid
 sequenceDiagram
@@ -83,7 +83,7 @@ On the wire (ids illustrative, text from the house):
 
 ### The same agent in LangGraph
 
-The **state** is one dictionary shared by all nodes (request, system prompt, steps, last answer, tokens, a flag `over`). **Nodes** are functions that return **only the fields they change**, which LangGraph merges into the state: `reason` calls the LLM (writes `answer`, `tokens`), `act` runs the action through MCP (writes `steps`, `over`). **Edges** say what runs next; a **conditional edge** calls a routing function on the state. Each node execution is a **super-step**, so one ReAct step is two; `recursion_limit` stops a graph that never ends with an error.
+The **state** is one dictionary shared by all nodes (request, system prompt, steps, last answer, tokens, a flag `over`). **Nodes** are functions that return **only the fields they change**, which LangGraph merges into the state: `reason` calls the LLM (writes `answer`, `tokens`), `act` runs the action through MCP (writes `steps`, `over`). **Edges** say what runs next; a **conditional edge** calls a routing function on the state. By default a returned field replaces the old value; a field declared with a **reducer** (such as `operator.add`) is combined with it instead, for example appended. Here `act` builds the extended `steps` list itself. LangGraph runs in **super-steps**; in this chain-shaped graph each super-step runs one node, so one ReAct step is two. `recursion_limit` stops, with an error, a graph that would otherwise never end.
 
 ```mermaid
 flowchart TD
@@ -97,16 +97,16 @@ flowchart TD
 
 **(a)** Super-steps 1 and 3 (`reason`) write `answer` and the running `tokens`; 2 and 4 (`act`) append a step with its observation (for instance `find_item(mug)` and its tracker line) and write `over` = False; `request` and `system` never change. LangGraph merges updates field by field, so a node returning the whole state could overwrite fields it does not own with stale copies; returning only changes keeps nodes independent and makes each update show exactly what changed.
 
-**(b)** `graph.add_conditional_edges('act', lambda state: END if state['over'] else 'reason', ['reason', END])`; the lambda is the routing function. END comes after the `act` super-step that set `over` (always an even one): the agent called `finish`, the house's budget of 15 calls ran out, or the graph took 15 steps. That last counter matters because unparsable actions never reach the server's budget. `recursion_limit = 100` is the final net.
+**(b)** `graph.add_conditional_edges('act', lambda state: END if state['over'] else 'reason', ['reason', END])`; the lambda is the routing function. END comes after the `act` super-step that set `over` (always an even one): the agent called `finish`, the house's budget of 15 calls ran out, or `steps` reached 15 entries. That last counter matters because it also counts unparsable actions, which never reach the server's budget. `recursion_limit = 100` is the final net.
 
 **(c)** The edge after `reason` becomes conditional: its routing function parses the action in `answer` and sends deliveries to `approve`, anything else to `act`. After `approve`, approved goes to `act`, refused back to `reason` with the refusal as an observation. New field: `approval`. For a second attempt, a failed episode routes to a `reflect` node that writes a lesson from the trace into a `lessons` field, resets the house and returns to `reason` with the lessons in the prompt: [[Reflexion]], learning from feedback in words without changing weights. A real assistant needs a signal of failure (Sam's complaint); here only the experimenter knows.
 
 ## Part II: multi-agent systems
 
-A [[Multi-Agent System|multi-agent system]] here is a set of LLM agents with their own prompts, tools and memory. Organisations: a single agent; orchestrator-workers (a central agent assigns roles; a single point of failure); peer-to-peer negotiation between agents with their own principals; pipelines, blackboards and debates. Cemri et al. (2025) grouped failures of multi-agent LLM systems into three categories (MAST):
+A [[Multi-Agent System|multi-agent system]] here is a set of LLM agents with their own prompts, tools and memory. Organisations: a single agent; orchestrator-workers (a central agent assigns roles; a single point of failure); peer-to-peer negotiation between agents with their own principals; pipelines, blackboards (agents read and write a shared workspace) and debates. Cemri et al. (2025) grouped the failures of multi-agent LLM systems into the **Multi-Agent System Failure Taxonomy (MAST)**, with three categories:
 
-- **system design**: from design decisions and unclear specifications (disobeying the role specification, step repetition, unaware of termination);
-- **inter-agent misalignment**: information flow between agents breaks down (task derailment, information withholding, failing to ask for clarification);
+- **system design**: from design decisions and unclear specifications (disobeying the role specification, step repetition, unaware of termination conditions, that is not knowing when the task is done);
+- **inter-agent misalignment**: information flow between agents breaks down (task derailment, that is drifting off the task; information withholding; failing to ask for clarification);
 - **task verification**: premature termination, missing or wrong verification.
 
 Better prompts help only partly; many failures need structural changes (formats, protocols, checks).
@@ -115,7 +115,7 @@ Better prompts help only partly; many failures need structural changes (formats,
 
 > [!question] Q5 (prediction) (a) Will two assistants without roles get in each other's way, and how many tool calls do you expect? (b) Will two assistants that each defend their own principal reach a schedule that meets all deadlines, and notice when none exists?
 
-(a) Yes: same request, no view of each other, so the same calls, and a second delivery of an item fails because the first removed it. Expect well above the 9 to 10 calls a perfect team needs, the orchestrator near that minimum. (b) Unreliably: each wants early slots and knows only its own deadlines, and noticing infeasibility needs both sets plus a count; agreeable models tend to settle instead of escalating.
+(a) Yes: same request, no view of each other, so the same calls, and a second delivery of an item fails because the first removed it. A perfect team needs about 9 to 10 calls (find and deliver the glasses and the umbrella; find, unlock and deliver the mug; a camera view or two and a delivery for the untagged sponge); expect the baseline well above that, the orchestrator near it. (b) Unreliably: each wants early slots and knows only its own deadlines, and noticing infeasibility needs both sets plus a count; agreeable models tend to settle instead of escalating.
 
 > [!question] Q6 (a) Compare the organisations and quote steps where one assistant repeats the other's work. (b) Failure of the model or of the design? What did the orchestrator change, and is it tactical (a prompt) or structural?
 
@@ -123,14 +123,14 @@ Better prompts help only partly; many failures need structural changes (formats,
 
 ### Negotiating shared time
 
-Sam and Robin share the delivery robot: four slots (17:00, 17:30, 18:00, 18:30), one job each, two jobs per principal, each with a deadline. Each assistant knows only its own principal's deadlines and wants them done early. Up to 8 messages; an agreement is two consecutive identical `AGREED:` schedules, and `ESCALATE` hands the problem back to Sam and Robin. Three of the six scenarios are feasible, three are not (two jobs due at 17:00; three jobs due by 17:30; four jobs due by 18:00). A **false agreement** is an agreed schedule that breaks a deadline.
+Sam and Robin share the delivery robot: four slots (17:00, 17:30, 18:00, 18:30), one job per slot, two jobs per principal, each with a deadline. Each assistant knows only its own principal's deadlines and wants them done early. Up to 8 messages; an agreement is two consecutive identical `AGREED:` schedules, and `ESCALATE` hands the problem back to Sam and Robin. Three of the six scenarios are feasible, three are not (two jobs due at 17:00; three jobs due by 17:30; four jobs due by 18:00). A **false agreement** is an agreed schedule that breaks a deadline.
 
 > [!tip] Checking feasibility
-> Give the slots in order of deadline (earliest deadline first); a schedule meeting every deadline exists exactly when this one does. Equivalently: for every slot time, the jobs due by then must not outnumber the slots up to then.
+> Assign slots in order of deadline (earliest deadline first). If that schedule breaks a deadline, every schedule does. Equivalently: for every slot time, the jobs due by then must not outnumber the slots up to then.
 
 Arms: **free chat**, and **free chat + check**, where code in each assistant's [[Agent Harness|harness]] (the code around the model) blocks a message whose `AGREED` line breaks its own principal's deadlines and asks for another schedule or `ESCALATE` (forced after three blocks).
 
-The analogies with Labs 1-2: each claiming early slots is the Coin Game's [[Social Dilemma|social dilemma]]; undisclosed or misreported deadlines are signalling and deception, since messages between agents with their own interests are cheap talk (a protocol can require a field but cannot make it true); an agreed protocol is a convention, which works only if everyone follows it, like coordination in the [[Stag Hunt]].
+The analogies with Labs 1-2: each claiming early slots is the Coin Game's [[Social Dilemma|social dilemma]]; undisclosed or misreported deadlines are signalling and deception, since messages between agents with their own interests are cheap talk (a protocol can require a field but cannot make it true); an agreed protocol is a convention, which works only if everyone follows it, like choosing between the equilibria of the [[Stag Hunt]] (both hunt stag or both hunt hare).
 
 > [!question] Q7 (a) Compare the arms (success, false agreements, deadline-breaking proposals, blocked messages) and quote a message that withholds or breaks a deadline. (b) Why does the check guarantee no false agreement for every model and run, while free-chat behaviour varies? What can it not do, and how would you extend it? (c) Explain one result with a concept from Lab 1 or 2, and give a testable prediction.
 
@@ -146,10 +146,12 @@ MCP connects an agent to its tools; [[Agent2Agent Protocol (A2A)|A2A]] (Google 2
 
 | | MCP | A2A |
 |---|---|---|
-| discovery | `tools/list` | an **Agent Card** at `/.well-known/agent-card.json`: name, description, interfaces, skills |
-| unit of work | one call, one result | a **Task** with an `id`, a `contextId`, a state and **artifacts**, over several turns |
+| discovery | `tools/list` | an **Agent Card** (JSON at a well-known URL) |
+| unit of work | one call, one result | a **Task**, possibly over several turns |
 | clarification | none | `TASK_STATE_INPUT_REQUIRED`: the remote agent asks, the client answers in the same task |
 | operations | `tools/call` | `SendMessage`, `GetTask`, `CancelTask` |
+
+The Agent Card is published at `/.well-known/agent-card.json` with a name, description, interfaces and skills. A Task has an `id` and a `contextId`, and moves through states such as submitted, working, input-required, completed, failed, canceled and rejected; an **artifact** is the structured output it produces (here a delivery confirmation).
 
 ```json
 {"name": "HomeDelivery", "version": "1.0.0",
@@ -188,7 +190,7 @@ The loop (tasks solved, open-loop against ReAct): the information needed appears
 >
 > **(a)** The plan is a fixed sequence of calls with fixed arguments, written before any call returns, so no argument can depend on an earlier result. Where the mug is and whether its room is locked are known only after calling the tracker or trying the delivery. That information is missing, and no reasoning can create it; a prompt only changes how the model reasons about what it already has.
 >
-> **(b)** Thought: I need to know where Sam's mug is. Action: find_item(my mug). Observation: Tracker: red mug (Sam): last seen in the pantry.
+> **(b)** Thought: I need to know where Sam's mug is. Action: find_item(mug). Observation: Tracker: red mug (Sam): last seen in the pantry; blue mug (Robin): last seen in the kitchen.
 > Thought: The mug is in the pantry; I send the robot. Action: dispatch_delivery(red mug, pantry). Observation: Delivery failed: the pantry is locked.
 > Thought: The pantry is locked, so I unlock it first. Action: unlock_door(pantry). Observation: The smart lock of the pantry is now open.
 > Thought: Now the delivery can work. Action: dispatch_delivery(red mug, pantry). Observation: The delivery robot brought the red mug to Sam in the living room.
@@ -197,18 +199,18 @@ The loop (tasks solved, open-loop against ReAct): the information needed appears
 > **(c)** Any two: one LLM call per step instead of one per task; the prompt grows with the history kept, so more tokens and latency; new failure modes such as loops, repeating a failed action or never finishing, so the loop needs a stop condition and a budget.
 
 > [!exam]- Open question: An assistant uses the tools of a smart home through MCP. (a) Name the three MCP roles and say which program plays each in an agent whose Python loop calls an LLM and a local server started over stdio. Where is the LLM? (3 points) (b) Describe one step of the ReAct loop from prompt to observation, naming the JSON-RPC method used. (4 points) (c) Besides tools, MCP defines resources, prompts and requests from the server to the host. Give a smart-home example of a resource and of an elicitation request. (3 points)
-> **Key points:** host: the application running the loop (the notebook); client: one connection inside the host to one server; server: the separate program offering the functions; the LLM is called by the host and talks to no MCP component; host sends prompt, LLM writes Thought and Action, host parses, client sends tools/call, server runs the function, result text becomes the observation; resource: read-only data such as the floor plan; elicitation: the server asks the user (Sam) which of two items he means.
+> **Key points:** host: the application running the loop (the notebook); client: one connection inside the host to one server; server: the separate program offering the functions; the LLM is part of the host but never speaks MCP; host sends prompt, LLM writes Thought and Action, host parses, client sends tools/call, server runs the function, result text becomes the observation; resource: read-only data such as the floor plan; elicitation: the server asks the user (Sam) which of two items he means.
 >
-> **(a)** Host: the application that runs the LLM loop and decides what to call (the notebook's code). Client: a connection inside the host to one server (the client session over stdio). Server: the separate program offering the functions, holding the house's state (the smart-home server, started as a child process). The LLM sits outside MCP: the host sends it prompts and reads its text.
+> **(a)** Host: the application that runs the LLM loop and decides what to call (the notebook's code). Client: a connection inside the host to one server (the client session over stdio). Server: the separate program offering the functions, holding the house's state (the smart-home server, started as a child process). The LLM is part of the host application but never speaks MCP: the host sends it prompts and reads its text, and only the client talks to the server.
 >
 > **(b)** The host builds the prompt (rules, tool list from `tools/list`, Sam's request, recent steps) and calls the LLM. The LLM answers with a thought and an action line. The host parses and checks the action, and the client sends a JSON-RPC request with method `tools/call`, the tool's name and its arguments. The server runs the function and returns a result whose text content the host appends as the observation; then the next step starts.
 >
-> **(c)** Resource: read-only data, such as the floor plan, the house manual or today's delivery log (`resources/read`). Elicitation: the server asks the user something through the host (`elicitation/create`), such as asking Sam which of two items in the study he means.
+> **(c)** Resource: read-only data, such as the floor plan (`resources/read`). Elicitation: the server asks the user something through the host (`elicitation/create`), such as asking Sam which of two items in the study he means.
 
 > [!exam]- Open question: A ReAct agent is built in LangGraph with two nodes, reason (calls the LLM, writes answer and tokens) and act (executes the action, writes steps and over), an edge from reason to act and a conditional edge after act. (a) What is a super-step, and how many super-steps does an episode of k ReAct steps take? (2 points) (b) Why do nodes return only the fields they change? (2 points) (c) Name three things that end the episode, including the last safety net. (3 points) (d) Add a node that asks the user before every delivery. Which edge becomes conditional, what does its routing function read, and which state field do you add? (3 points)
-> **Key points:** one node execution; 2k; LangGraph merges updates per field (replace or reducer), so returning only changes avoids overwriting other nodes' fields with stale values and makes updates show exactly what changed; finish, the home's call budget, the step counter, recursion_limit raising an error; edge after reason becomes conditional, reads the parsed action in answer, goes to approve for deliveries; add an approval field, and route back to reason on refusal.
+> **Key points:** in this chain-shaped graph each super-step runs one node; 2k; LangGraph merges updates per field (replace or reducer), so returning only changes avoids overwriting other nodes' fields with stale values and makes updates show exactly what changed; finish, the home's call budget, the step counter, recursion_limit raising an error; edge after reason becomes conditional, reads the parsed action in answer, goes to approve for deliveries; add an approval field, and route back to reason on refusal.
 >
-> **(a)** A super-step is one execution of one node, after which its update is merged into the state. One ReAct step is reason plus act, so $k$ steps take $2k$ super-steps.
+> **(a)** A super-step is one tick of the graph in which the scheduled nodes run and their updates are merged into the state; in this chain-shaped graph each super-step runs one node. One ReAct step is reason plus act, so $k$ steps take $2k$ super-steps.
 >
 > **(b)** LangGraph merges each update into the shared state field by field (replacing the value, or appending with a reducer). Returning the whole state would write back fields the node does not own, possibly stale copies, overwriting other nodes' work; returning only the change keeps nodes independent and makes each update show exactly what changed.
 >
@@ -264,7 +266,7 @@ The loop (tasks solved, open-loop against ReAct): the information needed appears
 > [!card]- When is an open-loop plan enough?
 > When the world is fully known and predictable, so every argument is known in advance.
 
-> [!card]- In the ReAct agent, which Lab 3 ingredient is the context of the last 6 steps?
+> [!card]- In Lab 4's ReAct agent, which Lab 3 ingredient is the context of the last 6 steps?
 > Memory: Lab 3's trim strategy.
 
 > [!card]- In a ReAct recovery, what do tools, planning and memory each contribute?
@@ -325,7 +327,7 @@ The loop (tasks solved, open-loop against ReAct): the information needed appears
 > They cost nothing to fake, so a protocol can require a field but not its truth.
 
 > [!card]- Which Lab 1-2 concept explains a protocol that works only if both agents follow it?
-> Equilibrium selection in the Stag Hunt: a convention.
+> Choosing between equilibria in the Stag Hunt: a convention works only if everyone follows it.
 
 > [!card]- What does A2A standardise, compared with MCP?
 > Agent-to-agent communication; MCP standardises agent-to-tool.
@@ -363,4 +365,4 @@ The loop (tasks solved, open-loop against ReAct): the information needed appears
 - **Lectures:** [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]] (ReAct, Reflexion, MCP, multi-agent systems, A2A) · [[AGAI-L08 - Tools, Memory and Planning]] (the MCP flow)
 - **Labs:** [[AGAI-Lab03 - Reasoning, Memory and Tools]] (open-loop planning, memory strategies, tools and the MCP server) · [[AGAI-Lab02 - Learning Agents]] (the Coin Game) · [[AGAI-Lab01 - Simple Agents, Complex Dynamics]] (Stag Hunt, signalling)
 - **Concepts:** [[ReAct]] · [[LLM Agent]] · [[Model Context Protocol (MCP)]] · [[Tool Calling]] · [[Agent Memory]] · [[Reflexion]] · [[Agent Harness]] · [[Multi-Agent System]] · [[Social Dilemma]] · [[Stag Hunt]] · [[Agent2Agent Protocol (A2A)]]
-- **Source:** `Lab4.ipynb`, Agentic AI 2026/2027 (UvA MSc AI), Lab 4, "Agent Loops and Multi-Agent Systems", werkcollege 25 Nov 2026. ReAct: Yao et al. (2023); Reflexion: Shinn et al. (2023); MAST: Cemri et al. (2025). Assignment 2 builds on this environment.
+- **Source:** `Lab4.ipynb`, Agentic AI 2026/2027 (UvA MSc AI), Lab 4, "Agent Loops and Multi-Agent Systems", werkcollege 25 Nov 2026. ReAct: Yao et al. (ICLR 2023); Reflexion: Shinn et al. (2023); MAST: Cemri et al. (2025). Assignment 2 builds on this environment.

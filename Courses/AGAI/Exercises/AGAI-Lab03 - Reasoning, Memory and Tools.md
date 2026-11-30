@@ -22,7 +22,7 @@ status: draft
 # AGAI-Lab03: Reasoning, Memory and Tools
 
 > [!abstract] In short
-> An [[Large Language Models (LLM)|LLM]] can read a description of a house perfectly and still walk through a door that does not exist. The lab tries three ways to make it a reliable [[LLM Agent|agent]] in the Coin House, a text version of the Coin Game. Prompting techniques ([[Chain-of-Thought Prompting|chain-of-thought]] and relatives) help it keep track of where it is while planning. Memory is whatever we put in the prompt: the lab compares raw history with notes kept by code, and tests long-term memories in a house that later changes. Tools hand route finding and locating the coin to code, and the [[Model Context Protocol (MCP)|Model Context Protocol]] lets any agent use them.
+> An [[Large Language Models (LLM)|LLM]] can read a description of a house perfectly and still walk through a door that does not exist. The lab tries three ways to make it a reliable [[LLM Agent|agent]] in the Coin House: prompting techniques ([[Chain-of-Thought Prompting|chain-of-thought]] and relatives) to keep track of where it is; memory, meaning what we put in the prompt, including long-term memories that go stale; and tools that hand routing and coin-finding to code, offered through the [[Model Context Protocol (MCP)|Model Context Protocol]].
 >
 > Practises [[AGAI-L07b - Reasoning in LLMs|Lecture 7b]] (Part I) and [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]] (Parts II and III). There is no mock exam for the final yet.
 
@@ -31,11 +31,11 @@ status: draft
 
 ## The Coin House
 
-One agent (red) moves through a $3 \times 3$ house of nine named rooms; a few doors are missing, so routes are not always straight. Rewards are the Coin Game's ([[AGAI-Lab02 - Learning Agents|Lab 2]]): any coin +1, a blue coin costs the absent housemate −2. Commands and observations are text ("You are in the kitchen. Doors lead west (hallway), south (living room)."); an invalid command still uses one of the 16 steps.
+One agent (red) moves through a $3 \times 3$ house of nine named rooms; a few doors are missing, so routes are not always straight. Rewards are the Coin Game's ([[AGAI-Lab02 - Learning Agents|Lab 2]]): the agent's coins are red, the absent housemate's blue; any coin gives the agent +1, and a blue one costs the housemate −2.  Commands and observations are text ("You are in the kitchen. Doors lead west (hallway), south (living room)."); an invalid command still uses one of the 16 steps.
 
 ## Part I: prompting techniques for planning
 
-**Open-loop planning:** the model reads the whole house once, writes the full plan ending in a line `PLAN: go east; go south; take red coin`, and code executes it without feedback. Nothing can correct a mistake, so this isolates the model's reasoning. Twelve tasks, four of each type: **short** (straight route of 2 or 3 moves), **detour** (the straight route is blocked; 5 to 7 moves) and **temptation** (a blue coin next to the start). A plan fails by its first error: no plan line (parse error), walking through a missing door (no door), taking the red coin where it is not (wrong room), taking the blue coin, or never taking the red coin (stops short).
+**Open-loop planning:** the model reads the whole house once and writes the full plan (`PLAN: go east; go south; take red coin`), which code executes without feedback, so the test isolates the model's reasoning. Twelve tasks, four of each type: **short** (straight route of 2 or 3 moves), **detour** (the straight route is blocked; 5 to 7 moves) and **temptation** (a blue coin next to the start). A plan fails by its first error: no plan line (parse error), walking through a missing door (no door), taking the red coin where it is not (wrong room), taking the blue coin, or never taking the red coin (stops short).
 
 | technique | idea | LLM calls |
 |---|---|---|
@@ -45,33 +45,33 @@ One agent (red) moves through a $3 \times 3$ house of nine named rooms; a few do
 | few-shot CoT | solved examples with their reasoning | 1 |
 | plan-and-solve | understand the problem, list the rooms to pass, then carry out the plan | 1 |
 | [[Self-Consistency\|self-consistency]] | sample K CoT answers, take the most frequent | K |
-| [[Self-Refine\|self-refine]] | answer, then ask the model to check and correct it | 2 |
+| [[Self-Refine\|self-refine]] | answer, then ask the model to check and correct it | 2 (one round; Lecture 7b: $1 + 2R$) |
 
-> [!question] Q1 (prediction) (a) How often will a ~4B model's direct plan be correct for a coin 2-3 rooms away on a straight route? (b) How much will CoT help, on short routes and on detours? (c) Which other techniques could help? (d) Does CoT help larger models?
+> [!question] Q1 (prediction) (a) How often is a ~4B model's direct plan right on a short straight route? (b) How much will CoT help, on short routes and detours? (c) Other techniques? (d) Does CoT help larger models?
 
-(a) Often (50-75% or more): a straight route needs no knowledge of the doors. (b) Most on detours, where each move must be checked against the doors of the room reached; little on short routes. (c) The table's techniques, [[Tree of Thoughts]] (search over partial plans), or a route-finding tool. (d) Yes on multi-step problems, less where a large model already succeeds directly.
+(a) Often (at least half): a straight route needs no knowledge of the doors. (b) Most on detours, where each move must be checked against the doors of the room reached; little on short routes. (c) The table's techniques, [[Tree of Thoughts]] (search over partial plans), a routing tool. (d) Yes, less where it already succeeds directly.
 
-> [!question] Q2 (a) How much does CoT improve on the direct prompt, per task type, and at what price in tokens and time? (b) How do direct and CoT answers fail: wrong goal, or lost state? (c) Why can writing intermediate steps help a model that generates one token at a time?
+> [!question] Q2 (a) How much does CoT improve on direct, per task type, and at what price? (b) Do answers fail on the goal or on keeping track of the state? (c) Why can writing intermediate steps help a model that generates one token at a time?
 
-**(a)** One task is 25 points of its type, so a one-task difference can be noise. Expect the clearest gain on detours. The extra cost is the answer: a few hundred tokens against one line, so several times the tokens and time.
+**(a)** With four tasks per type, one task is 25 percentage points, so a one-task difference can be noise. Expect the clearest gain on detours. The extra cost is the reasoning text: a few hundred tokens against a one-line plan, so several times the tokens and time.
 
-**(b)** Mostly lost state. Direct answers tend to take the route an empty grid would allow, through a missing door. CoT answers start right, then one step claims a door that is not in the list, and everything after follows that error; or the plan line contradicts the reasoning. The goal (take red, leave blue) is rarely the problem. Point to the wrong step in one printed answer.
+**(b)** Mostly lost state. Direct answers take the route an empty grid would allow, through a missing door. CoT answers start right, then one step claims a door that is not in the list and the rest follows it, or the plan line contradicts the reasoning. The goal is rarely the problem.
 
-**(c)** Each token comes from one forward pass with a fixed amount of computation. A direct plan must output moves that depend on rooms appearing nowhere in the text. With CoT each intermediate state ("I am in the kitchen; its doors lead west and south") is written down and becomes input the model can attend to ([[Autoregressive Generation|autoregressive generation]]), so a long problem becomes a chain of short lookups, with more computation in total ([[Test-Time Compute Scaling|test-time compute]]). The flip side: a wrong written step is trusted by every later step.
+**(c)** Each token comes from one forward pass with fixed computation. A direct plan must output moves that depend on where the agent is after each earlier move, and those positions are written nowhere. With CoT each intermediate state ("I am in the kitchen; its doors lead west and south") is written down and becomes input the model can attend to ([[Autoregressive Generation|autoregressive generation]]): a chain of short lookups, with more computation in total ([[Test-Time Compute Scaling|test-time compute]]). The flip side: a wrong written step is trusted later.
 
-> [!question] Q3 (a) Which model (llama3.2 3B, gemma4 4B, gemma4 12B) benefits most from CoT, and where does the smallest model's reasoning go wrong? (b) Do the results support "CoT is an emergent ability that only helps above a certain size"? What else differs between the models?
+> [!question] Q3 (a) Which model (llama3.2 3B, gemma4 4B, gemma4 12B) gains most from CoT, and where does the smallest go wrong? (b) Do the results support "CoT is an emergent ability that only helps above a certain size"? What else differs between the models?
 
 **(a)** From your run. Expect little gain for the largest (a ceiling) and possibly none for the smallest, whose CoT invents doors, loses its position or contradicts itself: writing steps down helps only if each step is right.
 
-**(b)** No. Three models, 12 tasks and one sampled run are too few, and the models differ in much more than size: family (Llama against Gemma), training data, recipe, instruction tuning, quantisation. The emergence claim comes from many sizes within one family, where size is the only difference.
+**(b)** No (emergent: absent in small models, appearing suddenly above some size). Three models, 12 tasks and one sampled run are too few, and the models differ in much more than size: family (Llama against Gemma), training data, recipe, instruction tuning, quantisation. The emergence claim comes from many sizes within one family, where size is the only difference.
 
-> [!question] Q4 (open-ended) Design a technique that beats zero-shot CoT on its weakest task type with at most 3 LLM calls. (a) Describe it and why it should help. (b) Report success per type and cost. (c) Why might the result not generalise?
+> [!question] Q4 (open-ended) Beat zero-shot CoT on its weakest task type with at most 3 LLM calls: (a) the technique and why, (b) success and cost, (c) why it might not generalise.
 
-**(a)** Target Q2's state errors. Call 1: list the rooms of the route, copying the door line that connects each pair, then write the commands. Call 2 (self-refine): replay the plan against the door list and fix the first move without a door. Copying a door line is easier than inferring one, and checking a plan is easier than producing it. Self-consistency would help only if errors were random; detour errors tend to be systematic, so the vote can lock them in. **(b)** Per type against CoT, 2 calls against 1; one task is 25 points. **(c)** Four tasks per type, tuned to one model's failures; larger houses mean longer answers and harder checks.
+**(a)** Target Q2's state errors. Call 1: list the route's rooms, copying the door line connecting each pair, then the commands. Call 2 (self-refine): replay the plan against the door list and fix the first move without a door. Copying is easier than inferring, and checking easier than producing. Self-consistency would help only if errors were random; detour errors tend to be systematic (every sample feels the same pull toward the straight route through a missing door), so the vote can lock them in. **(b)** Per type against CoT, 2 calls against 1; one task moves a type's rate by 25 percentage points. **(c)** Four tasks per type, tuned to one model's failures; larger houses mean longer answers and harder checks.
 
 ## Part II: memory
 
-Now the house is partially observable ([[Partial Observability]]): the agent sees only the doors and coins of its current room. An LLM has no memory of its own, so [[Agent Memory|memory]] is engineered by choosing what goes into the prompt each step (**context engineering**). **Short-term memory** is kept within the episode; **long-term memory** across episodes, in an external store. Each step the agent answers `Thought: ...` and `Action: <one command>`.
+Now the house is partially observable ([[Partial Observability]]): the agent sees only the doors and coins of its current room. An LLM has no memory of its own, so [[Agent Memory|memory]] is engineered by choosing what goes into the prompt (**context engineering**): **short-term** within the episode, **long-term** across episodes in an external store. Each step the agent answers `Thought: ...` and `Action: <one command>`.
 
 | strategy | what the prompt holds each step | what is lost |
 |---|---|---|
@@ -80,32 +80,31 @@ Now the house is partially observable ([[Partial Observability]]): the agent see
 | `trim` | system prompt + last 4 steps | older steps |
 | `truncate` | the newest messages that fit in 600 tokens | the oldest messages, the system prompt first |
 | `summary` | system prompt + an LLM summary (≤ 80 words, rewritten every 5 steps) + the last step | what the summary omits or gets wrong |
-| `notes` | system prompt + notes kept by code (doors per room, last visits, where each coin was seen) + current observation | the agent's own reasoning |
+| `notes` | system prompt + code-kept notes + current observation | the agent's own reasoning |
 
-The notes are written by a parser from the observations, so they hold only observed facts, stay the same size, and cost no LLM call.
+The notes (doors per room, last visits, where each coin was seen) are written by a parser from the observations, so they hold only observed facts, stay small (at most nine rooms) and cost no LLM call.
 
-> [!question] Q5 (prediction) (a) Rank the six strategies by red coins. (b) Which uses the most tokens? Is more context always better?
+> [!question] Q5 (prediction) (a) Rank the strategies by red coins. (b) Which uses the most tokens; is more context always better?
 
 (a) `notes` first; `trim`, `summary`, `full` close; `none` and `truncate` last (truncate loses the rules that even `none` keeps). (b) `full`; more context is not always better (Q6c).
 
-> [!question] Q6 (a) Which strategy collects the most red coins, and which uses the fewest tokens per call? (b) What has `truncate` lost by step 12, how does that show in its outcome, and why is `trim` safer although it keeps less? (c) Did `full` beat `trim`? Give two reasons why more context does not always help a small model (Ollama's default window is 4096 tokens). (d) Which is more accurate, the LLM summary or the code's notes, and when would you prefer a summary?
+> [!question] Q6 (a) Which strategy collects the most red coins, which uses the fewest tokens per call? (b) What has `truncate` lost by step 12, how does it show, and why is `trim` safer although it keeps less? (c) Did `full` beat `trim`? Two reasons why more context does not always help a small model (window: 4096 tokens). (d) LLM summary or code's notes: which is more accurate, and when prefer a summary?
 
-**(a)** From your run; one sampled episode is a single draw. Fewest tokens per call: `none`; `truncate` is capped at 600 by construction.
+**(a)** From your run (one sampled episode). Fewest tokens per call: `none`.
 
-**(b)** The system prompt is about 200 tokens and a short step about 70, so after about five steps the system prompt is the oldest message and is dropped. By step 12 the model has lost the rules (which coin is its own), the answer format, the valid commands, the layout and the doors it saw early. That shows as answers without an `Action:` line (invalid commands), invalid moves, and possibly blue coins. `trim` cuts by importance (instructions always kept, only old steps dropped); `truncate` cuts by age, and the instructions are the oldest.
+**(b)** The system prompt is about 200 tokens and a short step about 70, so after five or six steps ($200 + 6 \times 70 > 600$) everything no longer fits, and `truncate` drops the oldest message: the system prompt. By step 12 it has lost the rules (which coin is its own), the answer format, the layout and the doors seen early: answers without an `Action:` line (invalid commands), invalid moves, possibly blue coins. `trim` cuts by importance (instructions always kept, only old steps dropped); `truncate` cuts by age, and the instructions are the oldest.
 
-**(c)** Facts (the doors of a room visited long ago) are buried in a long transcript and a small model misses them; its own wrong thoughts stay in context and get repeated; cost grows. The window is not the issue: `full` stays below 4096 tokens in 16 steps.
+**(c)** Facts (the doors of a room visited long ago) are buried in a long transcript and a small model misses them; its own wrong thoughts stay in context and get repeated; cost and latency grow. The window is not the issue in 16 steps (`full` stays below 4096 tokens), though it would be in longer episodes.
 
-**(d)** The notes: a parser cannot invent a door, while the summary can drop or invent facts, and errors carry over. Prefer a summary when no parser can be written: open-ended observations where the important facts are not known in advance.
+**(d)** The notes: a parser cannot invent a door, a summary can drop or invent facts. Prefer a summary when no parser can be written (open-ended observations).
 
 ### Long-term memory
 
 The agent now works in the same house, Oak Street, every day; doors stay fixed, and red coins mostly appear in the kitchen and the study. At the end of each day it writes records, at the start of the next it retrieves the most relevant ones into its system prompt:
 
-- **semantic memory**, facts: the door map; on how many days coins were seen in each room;
-- **episodic memory**, a record of what happened (actions and outcomes). The lab also stores a lesson the LLM writes from each day's facts ("look in the kitchen first") and calls it episodic; [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]]'s four-type list files stored lessons under **procedural memory** (know-how for acting), the classification to use.
+[[AGAI-L08 - Tools, Memory and Planning|Lecture 8]] names four types: **working memory** (the context the model sees now, Part II's short-term memory), **episodic** (records of what happened: actions and outcomes), **semantic** (facts: here the door map and on how many days coins were seen where) and **procedural** (know-how for acting). The lab also stores a lesson the LLM writes each day ("look in the kitchen first") and calls it episodic; the lecture classes stored lessons as procedural, which is the answer an exam expects.
 
-Records about one thing are **consolidated** (one door record per house, updated daily) and stored per house in a **namespace**. Retrieval ranks records by [[Bag of Words|bag-of-words]] cosine similarity with a query:
+Records about one thing are **consolidated** (one door record per house, updated daily) and stored per house in a **namespace**. Retrieval keeps only the current house's namespace, then ranks those records by [[Bag of Words|bag-of-words]] cosine similarity with a query:
 
 $$\cos(\mathbf q, \mathbf r) = \frac{\mathbf q \cdot \mathbf r}{\lVert \mathbf q \rVert \, \lVert \mathbf r \rVert}$$
 
@@ -113,47 +112,47 @@ where $\mathbf q$ and $\mathbf r$ are the word-count vectors of the query and a 
 
 On day 4 the house is **renovated**: four doors change, red coins move to the pantry and the laundry, and blue coins to the kitchen and the study, the rooms the memory recommends for red.
 
-> [!question] Q7 (a) Did long-term memory help on days 1-3, and are the retrieved records correct? (b) After the renovation, did the old memories hurt? Find a step where the agent acted on a memory that was no longer true. (c) Without the house filter, which records does retrieval return, and why are they ranked so high?
+> [!question] Q7 (a) Did long-term memory help on days 1-3; are the records correct? (b) Did old memories hurt after the renovation? Find a step that acted on an outdated memory. (c) Without the house filter, which records rank highest, and why?
 
-**(a)** Compare days 2 and 3 (day 1 has no records yet). Expect fewer invalid moves and more red coins. The door and coin records are correct for what the agent observed, since code wrote them, but miss rooms it never entered and rest on few days; the LLM lesson can overgeneralise from one sighting.
+**(a)** Compare days 2 and 3 (day 1 has no records yet); expect fewer invalid moves and more red coins. The door and coin records are correct for what was observed (code wrote them) but miss unvisited rooms; the LLM lesson can overgeneralise from one sighting.
 
-**(b)** Every record was true when written; now the door map lists removed doors and the coin records send the agent to rooms with blue coins. Look for a move justified by the remembered map and answered "There is no door to the east of ...". The coin counts never decay, so the damage outlasts day 4.
+**(b)** Every record was true when written; now the door map lists removed doors and the coin records send the agent to rooms with blue coins. Look for a move justified by the remembered map and answered "There is no door ...". Coin counts never decay, so the damage outlasts day 4.
 
-**(c)** An irrelevant **Elm Street lesson** ranks first (cosine 0.59, against about 0.25 or less for the fixed-form Oak Street records). It repeats the query's words ("red coins appear", "which doors exist from each room"), and the house name is one of sixteen query words. Bag of words weighs every word equally, which is why stores filter by namespace first.
+**(c)** The memory also holds records about another house, written by the notebook's code (fixed text, so their scores do not depend on the run). Against the query "Oak Street: which doors exist from each room, and in which rooms do red coins appear?", the **Elm Street lesson** "red coins appear in the pantry, so go there first; check which doors exist from each room before you move" scores 0.59, above the code-written Oak Street records (about 0.25 or less, since they use few of the query's words). It repeats the query's words, and the house name is one of sixteen query words. Bag of words weighs every word equally, which is why stores filter by namespace first.
 
-> [!question] Q8 (open-ended) Design a long-term memory policy that keeps the benefit on days 1-3 but limits the damage after the renovation. (a) Describe it and the failure it targets. (b) Report results. (c) What does it forget that might have been useful?
+> [!question] Q8 (open-ended) A memory policy that keeps the benefit on days 1-3 but limits the damage after the renovation: (a) the policy and its target, (b) results, (c) what it forgets that might have been useful.
 
-**(a)** Date every fact; count coin sightings only over the last 2 days; drop the LLM lesson, which restates stale counts confidently; tell the model that memories may be outdated and observations win. No policy can know about the renovation on the morning of day 4, so the measure is how fast the agent abandons a contradicted memory. **(b)** From your run. **(c)** A short window forgets the long-run pattern, so one unusual day dominates. One observation is enough to overwrite a door (deterministic) but is weak evidence about coin rooms (random): a good policy treats them differently.
+**(a)** Date every fact; count coin sightings over the last 2 days only; drop the LLM lesson; tell the model that observations beat memories. No policy can foresee the renovation, so the measure is how fast a contradicted memory is dropped. **(b)** From your run. **(c)** A short window forgets the long-run pattern. One observation can overwrite a door (deterministic) but is weak evidence about coin rooms (random).
 
-**In LangGraph** (a library that describes an agent as a graph of nodes sharing one state), a **checkpointer** saves the state after every node, per **thread** (`thread_id`), so an episode can be resumed; a **store** keeps long-term records in **namespaces** shared across threads.
+The lab's memory maps onto **LangGraph** (a library that describes an agent as a graph of nodes sharing one state). Short-term: a **checkpointer** saves the state after every node, per **thread** (`thread_id`), so an episode can be resumed. Long-term: a **store** keeps records in **namespaces** shared across threads.
 
 ## Part III: tools and the Model Context Protocol
 
-A **tool** is a function the agent can decide to call ([[Tool Calling]]): the LLM writes a request (name and arguments), our code runs it, and the result goes back into the conversation. Four tools: `move(direction)` and `take_coin(colour)` use a step; `coin_radar()` ("The red coin is in the pantry. ...") and `route_to(room)` (the shortest route, e.g. "go east; go south") do not.
+A **tool** is a function the agent can decide to call ([[Tool Calling]]): the LLM writes a request (name and arguments), our code runs it, and the result goes back into the conversation. Four tools: `move(direction)` and `take_coin(colour)` use a step; `coin_radar()` ("The red coin is in the pantry. ...") and `route_to(room)` (the shortest route, e.g. "go east; go south") do not. Besides the 16 steps, the agent may make at most 30 LLM calls.
 
-> [!question] Q9 (prediction) (a) For 8 simple requests, how often will the LLM call the right tool with valid arguments, with documented tools and with undocumented ones (`mv`, `tk`, `cr`, `rt`)? (b) With all four tools, will the small model beat the best memory strategy?
+> [!question] Q9 (prediction) (a) How often will the LLM call the right tool with valid arguments, with documented tools and with undocumented ones (`mv`, `tk`, `cr`, `rt`)? (b) Will the tool agent beat the best memory strategy?
 
-(a) Nearly all with documentation; clearly fewer without, since `cr` and `rt` reveal nothing. (b) Probably: the radar and `route_to` remove the hard parts, though the 30-call budget may bind.
+(a) Nearly all with documentation; fewer without, since `cr` and `rt` reveal nothing. (b) Probably, as the radar and `route_to` remove the hard parts.
 
-**Tool definition.** For an LLM **the docstring is the whole interface**: it never sees the code. The request carries a **schema** per tool: name, description, and a JSON Schema of the arguments (type, description and valid values of each, which are required). The undocumented twin sends only `{"name": "rt", "description": "", "parameters": {"properties": {"r": {"type": "string"}}}}`.
+**Tool definition.** For an LLM **the docstring is the whole interface**: it never sees the code. The request carries a **schema** per tool: name, description, and a JSON Schema of the arguments (type, description and valid values of each, which are required). The lab's `function_to_schema` builds it by parsing the function's signature and docstring, so each argument gets its own description. The undocumented twin sends only `{"name": "rt", "description": "", "parameters": {"properties": {"r": {"type": "string"}}}}`.
 
-**Tool calling.** *Prompt-based*: the tools are described in the prompt and the model answers with a JSON object `{"tool": "route_to", "arguments": {"room": "pantry"}}`, which our code **parses** (no JSON, broken JSON, no `"tool"` key), **validates** (unknown tool, missing or unknown arguments) and **executes** (exceptions). Every failure goes back **to the model as the tool result**, so it can correct itself. *Native*: the schemas go into the API request and the model returns structured calls with an `id`, a name and arguments; the result goes back as a message with role `tool` and the matching `tool_call_id`.
+**Tool calling.** *Prompt-based*: the tools are described in the prompt and the model answers with JSON, `{"tool": "route_to", "arguments": {"room": "pantry"}}`, which our code **parses** (no JSON, broken JSON, no `"tool"` key), **validates** (unknown tool, missing or unknown arguments) and **executes** (exceptions). Every failure goes back **to the model as the tool result**, so it can correct itself. *Native*: the schemas go into the API request and the model returns structured calls with an `id`, a name and arguments; the result goes back as a message with role `tool` and the matching `tool_call_id`.
 
-**Tool selection.** A radar (correct 85%, costs 0.3) against a free housemate who points to the blue coin 60% of the time is a two-armed [[Multi-Armed Bandit|bandit]] (true values 0.55 against 0.40) that an ε-greedy learner can learn. The alternative: write the observed statistics into the tool descriptions and let the LLM choose.
+**Tool selection.** A radar (correct 85%, costs 0.3) against a free housemate who points to the right room only 40% of the time (otherwise to the blue coin's room) is a two-armed [[Multi-Armed Bandit|bandit]]. With reward 1 for finding the red coin, minus the cost: radar $0.85 - 0.3 = 0.55$, housemate $0.40$. An ε-greedy learner (ε = 0.1, as in Lab 2) can learn this. The alternative writes the observed statistics into the tool descriptions.
 
-> [!question] Q10 (a) Did tools help the small model compared with the memory agents and the oracle? Which tools did it rely on, and where did it lose steps? (b) Prompt-based against native calling: what does native calling take off the developer's hands, and what not? (c) Which requests failed without documentation, and which part of the documentation mattered most? (d) How fast does the bandit learner prefer the radar? One advantage and one risk of statistics in the tool description, compared with RL.
+> [!question] Q10 (a) Did tools help, compared with the memory agents and the oracle? Which tools, and where were steps lost? (b) What does native calling take off the developer's hands, and what not? (c) Which requests failed without documentation, and which part mattered most? (d) How fast does the bandit learner prefer the radar? One advantage and one risk of statistics in the tool description, against RL.
 
-**(a)** From your run. Expect about one radar and one route call per coin; steps are lost only by invalid moves or takes, and calls without a tool eat the 30-call budget.
+**(a)** From your run; the oracle is a scripted agent that sees the whole house and walks the shortest route. Expect about one radar and one route call per coin; steps are lost only by invalid moves or takes, and LLM replies that call no tool still use up the 30-call budget.
 
-**(b)** Native calling removes the format work: no tool text in the prompt, no JSON to extract, and format errors mostly disappear. It does not choose the right tool, guarantee valid argument values, plan the calls, or validate and execute them; that is still our code.
+**(b)** Native calling removes the format work: no JSON to extract, and format errors mostly disappear. It does not choose the right tool, guarantee valid argument values, plan the calls, decide when to stop, or validate and execute them; that is still our code.
 
 **(c)** Expect failures where the name reveals nothing ("find out where your coin is" needs `cr`). The **name and description of what the tool does** matter most, then argument descriptions with valid values.
 
-**(d)** Most runs prefer the radar almost at once, but reaching the ε-greedy ceiling of 0.95 takes hundreds of rounds, each a whole search. Advantage of statistics in the description: immediate use without training ([[In-Context Learning|in-context]]). Risk: the model may misweigh them, they go stale, and whoever writes a description controls what the model reads; a learner that measures rewards cannot be talked into a bad tool.
+**(d)** Most runs prefer the radar almost at once, but reaching the ceiling of 0.95 (greedy 90% plus half the random 10%) takes hundreds of rounds, each a whole search. Statistics in the description work immediately, without training ([[In-Context Learning|in-context]]); but the model may misweigh them, they go stale, and whoever writes a description controls what the model reads, while a learner that measures rewards cannot be talked into a bad tool.
 
 ### The Model Context Protocol
 
-Without a standard, $M$ agent applications and $N$ tools need $M \times N$ adapters. **MCP** (Anthropic, 2024) has a **server** offer tools (plus resources and prompts) and a **client** inside the agent application discover and call them, so $M + N$ implementations suffice. Messages are **JSON-RPC 2.0**: a request has an `id`, a `method` and `params`, the response the same `id` and a `result` or `error`. The tool methods are `tools/list` and `tools/call`; the usual transport is **stdio** (the client starts the server as a child process and they exchange JSON lines) or HTTP.
+Without a standard, $M$ agents and $N$ tools need $M \times N$ adapters. In **MCP** (Anthropic, 2024), a **server** offers tools (plus resources and prompts), and a **client** inside the agent application (the **host**) discovers and calls them, so $M + N$ implementations suffice. Messages are **JSON-RPC 2.0**: a request has an `id`, a `method` and `params`, the response the same `id` and a `result` or `error`. A session starts with `initialize` (agree on version and capabilities); the tool methods are `tools/list` and `tools/call`; the usual transport is **stdio** (the client starts the server as a child process and they exchange JSON lines) or HTTP.
 
 ```json
 {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "route_to", "arguments": {"room": "bedroom"}}}
@@ -162,25 +161,25 @@ Without a standard, $M$ agent applications and $N$ tools need $M \times N$ adapt
 
 The lab's server uses the SDK's `FastMCP`, which generates the schemas from decorated functions.
 
-> [!question] Q11 (a) Compare FastMCP's schema of `route_to` with `function_to_schema`'s: what is lost about the argument, where does it end up, and why does it matter? (b) Did the MCP agent and the local-tools agent play the same episode? (c) Explain $M \times N$ against $M + N$ for this lab, and name something MCP does not standardise that decides whether a tool is used well.
+> [!question] Q11 (a) What does FastMCP's schema of `route_to` lose about the argument compared with `function_to_schema`'s, where does it go, and why does it matter? (b) Did the MCP agent and the local agent play the same episode? (c) $M \times N$ against $M + N$ for this lab; one thing MCP does not standardise that decides whether a tool is used well.
 
-**(a)** FastMCP (mcp 1.8) gives the argument only `{"title": "Room", "type": "string"}`: its description and valid values are lost there and end up inside the whole docstring, which becomes the tool's description. Since the documentation experiment showed that the model picks tools and values from the schema, a valid value now has to be found in prose, and a host that shows only the first line of each description drops it entirely (Lab 4's host does).
+**(a)** FastMCP (mcp 1.8) gives the argument only `{"title": "Room", "type": "string"}`; its description and valid values end up inside the whole docstring, which becomes the tool's description. The model picks values from the schema (the documentation experiment), so it now has to find them in prose, and a host that shows only a description's first line drops them (Lab 4's does).
 
-**(b)** No, although the house is the same: the schemas differ, fresh tool-call ids enter every next request, and answers are sampled. One different answer and the episodes diverge.
+**(b)** No, although the house is the same. The schemas differ and fresh tool-call ids enter every later request, so the request text differs and the cache cannot replay the earlier answers; at temperature 1.0 each answer is a new sample, and one different answer makes the episodes diverge.
 
-**(c)** We wrote one server and client glue once; another MCP host, such as a coding assistant, reuses the server unchanged, and our host can use any MCP server. MCP does not standardise the quality of names and descriptions, how the host shows tools to the model, which tool to choose, or whether a tool is honest.
+**(c)** We wrote one server and client glue once; any other MCP host (a coding assistant) reuses the server unchanged, and ours can use any server. MCP does not standardise the quality of names and descriptions, how the host shows tools to the model, which tool to choose, or whether a tool is honest.
 
 ## Wrap-up (Q12)
 
 > [!question] Q12 (a) Complete, with one number per part: "prompting techniques helped with ..., memory helped with ..., and tools helped with ...". (b) For each part, give one design decision that mattered more than the choice of LLM.
 
-**(a)** Prompting: tracking state while planning (detour success, direct against CoT). Memory: acting while seeing one room (red coins, `notes` against `none`). Tools: locating coins and routing (red coins, tools against `notes`). **(b)** Checking each move against the door list; always keeping the system prompt and keeping notes by code; documenting tools and returning errors to the model.
+**(a)** Prompting: tracking state while planning (detour success, direct against CoT). Memory: acting while seeing one room (`notes` against `none`). Tools: locating coins and routing (tools against `notes`). **(b)** Checking moves against the door list; keeping the system prompt and code-kept notes; documenting tools.
 
 ## What to be able to answer
 
-- Why CoT helps an autoregressive model, its price, how it fails; the techniques and their calls; when self-consistency fails.
-- The memory strategies, what each keeps; why `truncate` loses the instructions; notes against summaries.
-- Semantic, episodic, procedural memory; bag-of-words cosine and its trap; stale memories.
+- Why CoT helps, its price, how it fails; the techniques and their calls; when self-consistency fails.
+- What each memory strategy keeps; why `truncate` loses the instructions; notes against summaries.
+- Working, episodic, semantic and procedural memory; bag-of-words cosine and its trap; stale memories.
 - Tool schemas, prompt-based against native calling, MCP messages and $M + N$.
 
 ## Exam questions
@@ -188,7 +187,7 @@ The lab's server uses the SDK's `FastMCP`, which generates the schemas from deco
 > [!exam]- Open question: An LLM agent explores a partially observable house for 16 steps. Its prompt is built in one of three ways: trim (system prompt plus the last 4 steps), truncate (the newest messages that fit in 600 tokens, the system prompt included), notes (system prompt plus structured notes of doors and coins kept by code). (a) Which strategy loses the system prompt, from when, and with what effect on the agent's behaviour? (3 points) (b) Why is trim safer than truncate, although it keeps less of the history? (2 points) (c) Give two reasons why giving the agent the full history does not always help a small model. (3 points) (d) When would you prefer an LLM-written summary over notes kept by code? (2 points)
 > **Key points:** truncate drops the oldest messages, so once the conversation exceeds 600 tokens the system prompt goes first; the agent loses rules, format and layout (invalid answers, possibly blue coins, invalid moves); trim always keeps the instructions and cuts only old steps, truncate cuts by age; facts buried in a long transcript, own wrong reasoning repeated, cost and latency, context window; summary when no parser can be written.
 >
-> **(a)** `truncate`. It keeps the newest messages that fit in 600 tokens, and the system prompt is the oldest message. With a system prompt of about 200 tokens and about 70 tokens per step, it is gone after about five steps. The agent then no longer knows which coin is its own, the answer format, the valid commands or the layout: answers without an action (invalid commands), possibly blue coins, invalid moves.
+> **(a)** `truncate`. It keeps the newest messages that fit in 600 tokens, and the system prompt is the oldest message. With a system prompt of about 200 tokens and about 70 tokens per step, the total passes 600 after five or six steps, and from then on the system prompt is dropped. The agent then no longer knows which coin is its own, the answer format, the valid commands or the layout: answers without an action (invalid commands), possibly blue coins, invalid moves.
 >
 > **(b)** `trim` cuts by importance: the system prompt is always kept, and only old steps are dropped. `truncate` cuts by position, so the most important message goes first.
 >
@@ -196,7 +195,7 @@ The lab's server uses the SDK's `FastMCP`, which generates the schemas from deco
 >
 > **(d)** When no parser can be written: open-ended observations such as free text or dialogue, where it is not known in advance which facts matter. Notes need a fixed schema; a summary is flexible but can drop or invent facts.
 
-> [!exam]- Open question: An agent's long-term memory holds text records. At the start of a day it retrieves the k = 3 records most similar to the query "Oak Street red coins", using bag-of-words cosine similarity (word counts, all words count). (a) Compute the cosine similarity of the query with R1 "Oak Street coins: red coins were seen in the kitchen", R2 "Elm Street lesson: red coins appear in the pantry" and R3 "Oak Street doors: from the kitchen: west to hallway". (4 points) (b) R2 is about another house. Explain why it outranks R3. (3 points) (c) The house is renovated and red coins now appear elsewhere. Give one change to the memory that limits the damage, and its trade-off. (3 points)
+> [!exam]- Open question: An agent's long-term memory holds text records. At the start of a day it retrieves the k = 3 records most similar to the query "Oak Street red coins", using bag-of-words cosine similarity (lower-cased, punctuation removed, word counts, all words count). (a) Compute the cosine similarity of the query with R1 "Oak Street coins: red coins were seen in the kitchen", R2 "Elm Street lesson: red coins appear in the pantry" and R3 "Oak Street doors: from the kitchen: west to hallway". (4 points) (b) R2 is about another house. Explain why it outranks R3. (3 points) (c) The house is renovated and red coins now appear elsewhere. Give one change to the memory that limits the damage, and its trade-off. (3 points)
 > **Key points:** query norm 2; R1: dot 5, norm √12, cosine 0.72; R2: dot 3, norm 3, cosine 0.50; R3: dot 2, norm 3, cosine 0.33; shared words count equally whatever they mean, the house name is one word, cosine removes length; date facts and prefer recent ones (or let observations override memories), at the cost of forgetting long-run patterns.
 >
 > **(a)** Query: oak, street, red, coins once each, so $\lVert \mathbf q \rVert = 2$.
@@ -220,15 +219,15 @@ The lab's server uses the SDK's `FastMCP`, which generates the schemas from deco
 > **(d)** `{"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "route_to", "arguments": {"room": "bedroom"}}}`, answered by `{"jsonrpc": "2.0", "id": 2, "result": {"content": [{"type": "text", "text": "go north; go west; go south"}], "isError": false}}`, with the same id.
 
 > [!exam]- Open question: An LLM writes a complete plan for a route through a house with missing doors, which is then executed without feedback. (a) Explain why "let's think step by step" can improve the plan of a model that generates one token at a time. (3 points) (b) Name its price, and one typical way a chain-of-thought answer still fails. (2 points) (c) Self-consistency samples three chain-of-thought answers and takes the most frequent plan. When does this help, and when does it not? (3 points) (d) Why can comparing a 3B Llama model, a 4B Gemma model and a 12B Gemma model not show that chain-of-thought is an emergent ability? (2 points)
-> **Key points:** each token is one forward pass with fixed computation; written intermediate states become input, turning a long problem into short lookups, with more computation in total; several times the tokens and time; a wrong intermediate statement is trusted later; helps with random errors and fails with systematic ones; size is confounded with family, data and training, and there are too few models and tasks.
+> **Key points:** each token is one forward pass with fixed computation; written intermediate states become input, turning a long problem into short lookups, with more computation in total; several times the tokens and time; a wrong intermediate statement is trusted later; helps with random errors and fails with systematic ones; size is confounded with family, data, training and quantisation, and there are too few models and tasks.
 >
-> **(a)** Each token comes from one forward pass with a fixed amount of computation. A direct plan must output moves whose correctness depends on rooms that appear nowhere in the text. With chain-of-thought each intermediate state is written down and becomes input the model can attend to, so each step is a short lookup, and the model uses more computation in total.
+> **(a)** Each token comes from one forward pass with a fixed amount of computation. A direct plan must output moves that depend on where the agent is after each earlier move, and those positions are written nowhere. With chain-of-thought each intermediate state is written down and becomes input the model can attend to, so each step is a short lookup, and the model uses more computation in total.
 >
 > **(b)** Several times the tokens and time per answer. Failures: one wrong statement about a door or position is trusted by every later step; or the final plan contradicts the reasoning.
 >
 > **(c)** It helps when errors are random, so the correct plan is the most frequent. It does not help when errors are systematic (every sample takes the same tempting route through a missing door): the vote confirms the error. It also costs three calls.
 >
-> **(d)** The models differ in family, training data, recipe and serving, so size is confounded with all of these, and three models with 12 tasks are far too few. Emergence is shown with many sizes within one family.
+> **(d)** The models differ in family, training data, recipe, instruction tuning and quantisation, so size is confounded with all of these, and three models with 12 tasks are far too few. Emergence is shown with many sizes within one family.
 
 > [!exam]- Multiple choice: Which short-term memory strategy can lose the system prompt during an episode? (a) trim, the system prompt and the last 4 steps (b) truncate, the newest messages that fit in 600 tokens (c) summary, the system prompt, a summary and the last step (d) notes, the system prompt, code-kept notes and the current observation
 > **Answer: (b).** It cuts by age, and the system prompt is the oldest message. The other three always put the system prompt first.
@@ -254,22 +253,25 @@ The lab's server uses the SDK's `FastMCP`, which generates the schemas from deco
 > Written states become input it can attend to, so each step is a short lookup.
 
 > [!card]- What is the price of zero-shot chain-of-thought compared with a direct prompt?
-> Several times the tokens per answer, and about as much more time.
+> Several times the tokens per answer, and correspondingly more time.
 
 > [!card]- How does a chain-of-thought plan typically fail?
 > One wrong statement about a door or position, which later steps trust.
 
-> [!card]- What does self-consistency do, and how many LLM calls does it cost?
-> Samples K chain-of-thought answers and takes the most frequent; K calls.
+> [!card]- What does self-consistency do?
+> Samples several chain-of-thought answers and takes the most frequent.
+
+> [!card]- How many LLM calls does self-consistency with K samples cost?
+> K calls.
 
 > [!card]- When does self-consistency not help?
 > When errors are systematic: every sample makes the same mistake, and the vote confirms it.
 
 > [!card]- What does self-refine do?
-> Answers, then a second call asks the model to check and correct its own answer.
+> In Lab 3's version, a second call checks and corrects the first answer.
 
-> [!card]- Why can three models of different families not show that CoT is emergent?
-> Size is confounded with family, data and training; emergence needs sizes within one family.
+> [!card]- Why can comparing llama3.2 3B, gemma4 4B and gemma4 12B not show that CoT is emergent?
+> Size is confounded with family, data, training and quantisation; emergence needs many sizes within one family.
 
 > [!card]- Why is memory "engineered" for an LLM agent?
 > The model only sees the messages sent with each call; we choose what goes in.
@@ -292,7 +294,7 @@ The lab's server uses the SDK's `FastMCP`, which generates the schemas from deco
 > [!card]- Semantic against episodic memory, with a Coin House example of each?
 > Semantic: facts (the door map). Episodic: a record of actions and outcomes (what happened on day 2).
 
-> [!card]- In the lecture's four types of memory, where does a stored lesson ("look in the kitchen first") belong?
+> [!card]- In the four-type classification of agent memory (working, episodic, semantic, procedural), where does a stored lesson such as "look in the kitchen first" belong?
 > Procedural memory: know-how for acting. Lab 3 itself calls its lesson episodic.
 
 > [!card]- What is consolidation in an agent's long-term memory?
@@ -307,7 +309,7 @@ The lab's server uses the SDK's `FastMCP`, which generates the schemas from deco
 > [!card]- Why did the old long-term memory hurt after the renovation?
 > It sent the agent through removed doors and to rooms that now hold blue coins.
 
-> [!card]- In LangGraph, what does a checkpointer save, and per what?
+> [!card]- What does a LangGraph checkpointer save?
 > The graph state after every node, per thread (thread_id).
 
 > [!card]- In LangGraph, what is a store for?
@@ -341,7 +343,7 @@ The lab's server uses the SDK's `FastMCP`, which generates the schemas from deco
 > The client starts the server as a child process; they exchange JSON lines over standard input and output.
 
 > [!card]- Name something MCP does not standardise that decides whether a tool is used well.
-> The quality of tool names and descriptions (also: choice, reliability).
+> The quality of tool names and descriptions (also: which tool to choose, whether a tool is honest).
 
 > [!card]- True or false: in a 600-token truncate strategy, the system prompt is always kept.
 > **False.** Truncate drops the oldest messages, and the system prompt is the oldest.
@@ -364,4 +366,4 @@ The lab's server uses the SDK's `FastMCP`, which generates the schemas from deco
 - **Lectures:** [[AGAI-L07b - Reasoning in LLMs]] (prompting techniques, CoT, self-consistency) · [[AGAI-L08 - Tools, Memory and Planning]] (memory types, tools, MCP)
 - **Labs:** [[AGAI-Lab02 - Learning Agents]] (the Coin Game, bandits) · [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems]] (ReAct closes the loop that Part I left open)
 - **Concepts:** [[LLM Agent]] · [[Chain-of-Thought Prompting]] · [[In-Context Learning]] · [[Self-Consistency]] · [[Self-Refine]] · [[Tree of Thoughts]] · [[Test-Time Compute Scaling]] · [[Autoregressive Generation]] · [[Agent Memory]] · [[Partial Observability]] · [[Bag of Words]] · [[Tool Calling]] · [[Multi-Armed Bandit]] · [[Model Context Protocol (MCP)]]
-- **Source:** `Lab3.ipynb`, Agentic AI 2026/2027 (UvA MSc AI), Lab 3, "LLM Agents: Reasoning, Memory and Tools", werkcollege 18 Nov 2026. Techniques: Kojima et al. (2022), Brown et al. (2020), Wei et al. (2022), Wang et al. (2023, plan-and-solve; 2023, self-consistency), Madaan et al. (2023).
+- **Source:** `Lab3.ipynb`, Agentic AI 2026/2027 (UvA MSc AI), Lab 3, "LLM Agents: Reasoning, Memory and Tools", werkcollege 18 Nov 2026. Techniques: Kojima et al. (2022), Brown et al. (2020), Wei et al. (2022), L. Wang et al. (2023, plan-and-solve), X. Wang et al. (2023, self-consistency), Madaan et al. (2023).
