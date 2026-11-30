@@ -41,7 +41,7 @@ status: complete
 **Context engineering** is "the art and science of curating what will go into the limited context window from that constantly evolving universe of possible information" (Anthropic): finding the smallest set of high-signal tokens that maximise the likelihood of the desired outcome. Claude Code's techniques: compaction (summarising a long conversation), structured note-taking stored outside the context, and persistent Markdown memory files (Auto Memory).
 
 > [!example] Lab 3's Coin House
-> Short-term: the agent sees one room at a time, so it must remember doors and coins; one strategy keeps notes written by code (doors per room, rooms visited, coins seen). Long-term: each day it stores the door map, the rooms where coins appeared and an LLM-written lesson (the four-type list files stored lessons as procedural, the classification to use; Lab 3 calls its lesson episodic), and the next day it retrieves the most similar records of that house to go straight to the right rooms. After a renovation those memories are outdated.
+> Short-term: the agent sees one room at a time, so it must remember doors and coins; one strategy keeps notes written by code (doors per room, rooms visited, coins seen). Long-term: each day it stores the door map, the rooms where coins appeared and an LLM-written lesson (the four-type list files stored lessons as procedural, Lecture 8's own example; Lab 3 calls its lesson episodic), and the next day it retrieves the most similar records of that house to go straight to the right rooms. After a renovation those memories are outdated.
 
 ## Connections
 

@@ -1,0 +1,403 @@
+# Lab 4: agent loops and multi-agent systems in a smart home. Conceptual
+# questions on ReAct against open-loop planning, one ReAct step through MCP,
+# the ReAct agent as a LangGraph graph, multi-agent failures (roles,
+# negotiation, harness checks) and A2A. Nothing keyed on run results.
+# Source: the lab note named below.
+course: AGAI
+lecture: AGAI-Lab04
+title: "Lab 4 Agent loops and multi-agent systems"
+sort: 16
+note: "AGAI-Lab04 - Agent Loops and Multi-Agent Systems"
+questions:
+
+  - id: agai-avh6cf
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [ReAct]
+    section: "Part I: the ReAct loop"
+    prompt: >-
+      A home assistant must fetch an item whose tracker entry may be out of
+      date, from a room that may be locked. Why can no better prompt make an
+      open-loop plan reliable here?
+    options:
+      - id: a
+        text: Open-loop plans cannot contain more than one tool call
+        why: A plan can list many calls. None of them can depend on what an earlier one returned.
+      - id: b
+        text: Its calls are fixed before any result, and the facts appear by acting
+        correct: true
+      - id: c
+        text: The model reasons worse when it writes a whole plan at once
+        why: Better reasoning would not help. The item's real room and the lock are not in the prompt at all.
+    why: >-
+      The problem is missing information, which no reasoning can supply. A loop
+      that reads each observation before choosing the next action can find out
+      where the item is and that the door is locked.
+
+  - id: agai-b2hsz4
+    type: multi
+    difficulty: easy
+    level: understand
+    topics: [ReAct]
+    section: "Part I: the ReAct loop"
+    prompt: Which are costs or risks of a ReAct loop compared with a plan written once?
+    options:
+      - id: a
+        text: One LLM call per step instead of one per task
+        correct: true
+      - id: b
+        text: A context that grows with the steps kept, adding latency
+        correct: true
+      - id: c
+        text: Loops or an episode with no end, so a stop condition is needed
+        correct: true
+      - id: d
+        text: It can no longer recover from a failed tool call
+        why: Recovering from failures is what the loop adds. Each observation can change the next step.
+    why: >-
+      The loop buys feedback with more calls, more tokens and new failure
+      modes. A ReAct agent therefore needs a budget and a stop condition.
+
+  - id: agai-eej2sg
+    type: order
+    difficulty: medium
+    level: understand
+    topics: [ReAct, Model Context Protocol (MCP)]
+    section: "Part I: the ReAct loop"
+    prompt: Put one step of a ReAct agent that uses tools through MCP in order.
+    items:
+      - id: a
+        text: The host sends the LLM the system prompt with the tools, the request and the recent steps
+      - id: b
+        text: The LLM answers with a thought and an action line
+      - id: c
+        text: The host parses and checks the action
+      - id: d
+        text: The MCP client sends a tools/call request to the server
+      - id: e
+        text: The server runs the function and returns its result
+      - id: f
+        text: The host appends the result as the observation
+    why: >-
+      The model only writes text. The host turns the action into a JSON-RPC
+      request, the server executes it, and the result becomes the observation
+      the next thought reads.
+
+  - id: agai-4k6pqh
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Model Context Protocol (MCP)]
+    section: "The smart home"
+    prompt: In an agent that uses tools through MCP, where does the LLM sit?
+    options:
+      - id: a
+        text: It is the MCP client and sends tools/call requests itself
+        why: The model only writes text. The host parses it and its client sends the request.
+      - id: b
+        text: It runs inside the MCP server next to the tools
+        why: The server is a separate program offering the functions. The model is called by the host.
+      - id: c
+        text: It sits in the host application, which speaks MCP through its client
+        correct: true
+    why: >-
+      The host runs the loop and calls the model, and it holds one client per
+      server. The model never sends a JSON-RPC message.
+
+  - id: agai-jv3932
+    type: match
+    difficulty: medium
+    level: remember
+    topics: [Model Context Protocol (MCP)]
+    section: "The smart home"
+    prompt: Match each MCP request to what it does.
+    targets: [Reads read-only data, Asks the user for information, Asks the host's LLM to write text, Expects no answer]
+    pairs:
+      - id: a
+        text: resources/read
+        target: Reads read-only data
+      - id: b
+        text: elicitation/create
+        target: Asks the user for information
+      - id: c
+        text: sampling/createMessage
+        target: Asks the host's LLM to write text
+      - id: d
+        text: notifications/progress
+        target: Expects no answer
+    why: >-
+      Besides tools, MCP has resources (such as a floor plan), requests from the
+      server to the host (sampling and elicitation) and notifications, which
+      are one-way.
+
+  - id: agai-ct2g5d
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [ReAct]
+    section: "The same agent in LangGraph"
+    prompt: Why should a LangGraph node return only the state fields it changes?
+    options:
+      - id: a
+        text: An appending field would receive its whole list again
+        correct: true
+      - id: b
+        text: LangGraph rejects any update that contains more than one field
+        why: A node may return several fields; the ReAct act node returns two.
+      - id: c
+        text: Returning the whole state would restart the graph from START
+        why: Updates are merged into the state. They do not change which node runs next.
+    why: >-
+      Updates are merged field by field: replaced by default, combined by a
+      reducer such as operator.add. A whole list returned to an appending field
+      is duplicated, parallel writes to one field conflict, and a minimal update
+      records exactly what the node did.
+
+  - id: agai-b32p92
+    type: single
+    difficulty: easy
+    level: apply
+    topics: [ReAct]
+    section: "The same agent in LangGraph"
+    prompt: >-
+      A ReAct graph has two nodes, reason and act, in a chain with a
+      conditional edge from act back to reason. How many super-steps does an
+      episode of 6 ReAct steps take?
+    options:
+      - id: a
+        text: "11"
+        why: The final act super-step that ends the episode counts too.
+      - id: b
+        text: "12"
+        correct: true
+      - id: c
+        text: "13"
+        why: START and END are not super-steps. Only node executions count.
+    why: >-
+      In this chain-shaped graph each super-step runs one node, and a ReAct
+      step is reason plus act, so k steps take 2k super-steps.
+
+  - id: agai-b6v2xr
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Reflexion]
+    section: "The same agent in LangGraph"
+    prompt: What does a Reflexion-style second attempt add to a ReAct agent?
+    options:
+      - id: a
+        text: After a failure it fine-tunes the model on the failed trace
+        why: Reflexion learns in words, kept in memory, without changing the weights.
+      - id: b
+        text: It samples several traces at once and keeps the most frequent answer
+        why: That is self-consistency. Reflexion retries after reflecting on a failed attempt.
+      - id: c
+        text: After a failure it writes a lesson in words and retries with the lesson in its prompt
+        correct: true
+    why: >-
+      Feedback is turned into a lesson in natural language, stored, and put in
+      the prompt of the next attempt. It needs a signal that the attempt failed.
+
+  - id: agai-8k3h6g
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Multi-Agent System]
+    section: "Part II: multi-agent systems"
+    prompt: >-
+      Two LLM assistants get the same request for four items, share a home and
+      never see each other's actions. They repeat each other's calls. Which
+      category of the MAST failure taxonomy fits?
+    options:
+      - id: a
+        text: System design
+        correct: true
+      - id: b
+        text: Inter-agent misalignment
+        why: That covers a breakdown in information exchanged during execution. Here no role or channel was designed in the first place.
+      - id: c
+        text: Task verification
+        why: That covers checking results and ending too early. Who does what is a design question.
+    why: >-
+      Each assistant follows its instructions sensibly. No model can avoid work
+      it cannot see being done, so the failure lies in the design: no role
+      specification.
+
+  - id: agai-pfwz2w
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "Part II: multi-agent systems"
+    prompt: An orchestrator assigns each item to one of two assistants, which then receive only their own items. Why is this a structural fix?
+    options:
+      - id: a
+        text: It adds "coordinate with the other assistant" to both prompts
+        why: That would be a tactical change, with nothing to coordinate through.
+      - id: b
+        text: It changes the division of labour and what each agent receives
+        correct: true
+      - id: c
+        text: It replaces the assistants' model with a larger one
+        why: The fix works whatever the model. It changes the system around the models.
+    why: >-
+      Many multi-agent failures need changes to formats, protocols or checks.
+      Splitting the work before execution removes the duplicated work by design.
+
+  - id: agai-tnuxst
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Multi-Agent System]
+    section: "Negotiating shared time"
+    prompt: >-
+      A robot does one job per slot at 17:00, 17:30, 18:00 and 18:30. Jobs and
+      latest slots: glasses 17:30, table 18:00, laundry 17:00, plants 18:00. Can
+      every deadline be met?
+    options:
+      - id: a
+        text: Yes, with 17:00 laundry, 17:30 glasses, 18:00 table, 18:30 plants
+        why: Plants is due by 18:00, so the 18:30 slot breaks its deadline.
+      - id: b
+        text: Yes, there are four jobs and four slots
+        why: Counting all slots ignores the deadlines. What matters is how many slots exist up to each deadline.
+      - id: c
+        text: No, four jobs are due by 18:00 but three slots come before then
+        correct: true
+    why: >-
+      Assign slots in order of deadline: if that schedule breaks a deadline,
+      every schedule does. Equivalently, the jobs due by any time must not
+      outnumber the slots up to that time.
+
+  - id: agai-3r8dua
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Agent Harness, Multi-Agent System]
+    section: "Negotiating shared time"
+    prompt: >-
+      Each negotiating assistant's harness blocks any message whose agreed
+      schedule breaks its own principal's deadlines. An agreement needs both to
+      send the same schedule. Why can no agreed schedule break a deadline?
+    options:
+      - id: a
+        text: Each side's messages meet its own deadlines, and both must send it
+        correct: true
+      - id: b
+        text: The harness checks both principals' deadlines on every message
+        why: Each harness knows only its own principal's deadlines. The guarantee comes from combining the two checks.
+      - id: c
+        text: The models are told to escalate whenever a deadline is at risk
+        why: An instruction can be ignored. The guarantee holds because code runs on every message.
+    why: >-
+      A schedule both have sent meets both principals' deadlines, whatever the
+      model writes. The check gives safety, though not progress: it cannot make
+      them agree.
+
+  - id: agai-efemn9
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [Agent Harness]
+    section: "Negotiating shared time"
+    prompt: A harness check blocks messages whose agreed schedule breaks the sender's own principal's deadlines. What can this check **NOT** do?
+    options:
+      - id: a
+        text: Make the assistants reach an agreement when a feasible schedule exists
+        correct: true
+      - id: b
+        text: Make what an assistant reports about its deadlines true
+        correct: true
+      - id: c
+        text: Stop an agreed schedule from breaking the sender's own principal's deadlines
+        why: That is exactly what it does. Such a message is blocked before it is sent.
+      - id: d
+        text: Stop proposals that break the other principal's deadlines from being sent
+        correct: true
+    why: >-
+      The check only sees the AGREED line and only knows its own principal's
+      deadlines. It rules out false agreements but leaves progress, honesty and
+      the other side's deadlines open.
+
+  - id: agai-cn6zqa
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System, Social Dilemma]
+    section: "Negotiating shared time"
+    prompt: Why are messages between assistants that serve different principals called cheap talk?
+    options:
+      - id: a
+        text: They are short, so they use few tokens
+        why: "The term is about credibility: nothing stops the sender from saying something false."
+      - id: b
+        text: Faking them costs nothing, so they cannot be trusted at face value
+        correct: true
+      - id: c
+        text: They are free to send, so the assistants exchange too many of them
+        why: The number of messages is not the issue. Each assistant may misreport its principal's deadlines.
+    why: >-
+      Each assistant has an interest in claiming early slots, and reporting a
+      tighter deadline costs nothing. The idea comes from signalling games.
+
+  - id: agai-jqa8x5
+    type: truefalse
+    difficulty: easy
+    level: understand
+    topics: [Agent2Agent Protocol (A2A)]
+    section: "The Agent2Agent protocol"
+    statement: >-
+      In A2A, when a remote agent asks a clarifying question, the client
+      answers by creating a new task.
+    answer: false
+    why: >-
+      The task enters the input-required state, and the client answers in the
+      same task by sending its taskId and contextId with the message.
+
+  - id: agai-5cdrek
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [Agent2Agent Protocol (A2A)]
+    section: "The Agent2Agent protocol"
+    prompt: How does a client discover what a remote A2A agent can do?
+    options:
+      - id: a
+        text: It sends tools/list to the agent
+        why: That is how an MCP client discovers a server's tools.
+      - id: b
+        text: It inspects the remote agent's tools and code
+        why: A remote agent is opaque. The client sees only what it publishes and answers.
+      - id: c
+        text: It reads the agent's Agent Card at a well-known URL
+        correct: true
+    why: >-
+      The Agent Card lists the agent's name, description, interfaces and
+      skills, published at /.well-known/agent-card.json.
+
+  - id: agai-hfedaj
+    type: match
+    difficulty: hard
+    level: apply
+    topics: [Agent2Agent Protocol (A2A), Model Context Protocol (MCP)]
+    section: "The Agent2Agent protocol"
+    prompt: Would you expose each of these through MCP as a tool or through A2A as an agent?
+    targets: [MCP tool, A2A agent]
+    pairs:
+      - id: a
+        text: A home camera that returns the items in a room
+        target: MCP tool
+      - id: b
+        text: A housemate's assistant that negotiates over shared time
+        target: A2A agent
+      - id: c
+        text: A route planner that returns the rooms between two rooms
+        target: MCP tool
+      - id: d
+        text: Another company's agent that takes orders, may ask back and delivers later
+        target: A2A agent
+    why: >-
+      A function with one typed call and an immediate result is a tool. A peer
+      with its own principal, multi-turn tasks, clarification and a lifecycle
+      is an agent.

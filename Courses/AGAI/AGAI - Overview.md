@@ -149,10 +149,10 @@ Fri 18 Dec, 13:00-15:00, 40%. It covers the material after the midterm: Sileno's
 | [[AGAI - Midterm Prep]] | complete |
 | [[AGAI-L07a - How Agents Decide]] | complete |
 | [[AGAI-L07b - Reasoning in LLMs]] | complete |
-| [[AGAI-Lab03 - Reasoning, Memory and Tools]] | draft |
+| [[AGAI-Lab03 - Reasoning, Memory and Tools]] | complete |
 | [[AGAI-L08 - Tools, Memory and Planning]] | complete |
 | [[AGAI-L09 - Agentic Retrieval]] | complete |
-| [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems]] | draft |
+| [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems]] | complete |
 | [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]] | complete |
 | [[AGAI-Paper - ReAct]] | complete |
 | [[AGAI-Paper - Reflexion]] | complete |

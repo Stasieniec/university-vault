@@ -24,7 +24,6 @@ questions:
       - Working memory
       - Episodic memory
       - Semantic memory
-      - Procedural memory
     pairs:
       - id: a
         text: The chat history fed back to the model on every call
@@ -35,13 +34,9 @@ questions:
       - id: c
         text: A database of facts the agent queries
         target: Semantic memory
-      - id: d
-        text: Stored lessons learned while debugging
-        target: Procedural memory
     why: >-
       Working memory is held while in use, episodic memory records experienced
-      events, semantic memory holds general facts, and procedural memory is
-      know-how for performing skills.
+      events and semantic memory holds general facts.
 
   - id: agai-dzqb6k
     type: single

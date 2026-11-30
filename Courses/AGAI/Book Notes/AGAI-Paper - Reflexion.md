@@ -40,7 +40,7 @@ People learn hard tasks in a few attempts by thinking about what went wrong and 
 
 The Actor's prompt holds both, so it acts on recent detail and on lessons from earlier trials. To fit the context window, long-term memory keeps only the last $\Omega$ reflections: 3 for the household game and question answering, 1 for code.
 
-The paper and Lecture 10 call the store of reflections **episodic memory**. Lecture 8's list of memory types would file a stored lesson about how to act under **procedural memory**, so the same thing gets different names depending on the source. Lecture 8 files it under procedural memory, the classification it says to use. Lab 3 calls its lesson episodic.
+The paper and Lecture 10 call the store of reflections **episodic memory**. Lecture 8's list of memory types would file a stored lesson about how to act under **procedural memory**, so the same thing gets different names depending on the source. Lecture 8 files it under procedural memory, as its own example of procedural memory. Lab 3 calls its lesson episodic.
 
 ```mermaid
 flowchart LR

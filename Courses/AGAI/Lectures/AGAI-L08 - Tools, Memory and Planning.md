@@ -84,7 +84,7 @@ Long-term memory saves information to a database and retrieves it later, in anot
 > [!example] Long-term memory in the Coin House
 > The agent works in the same house every day. The doors do not change, and red coins almost always appear in the kitchen or the study. At the end of each day the agent writes records to an external store: the door map, the rooms where coins were seen, and a short lesson written by the LLM ("look in the kitchen first"). At the start of the next day it retrieves the three records of this house whose words overlap most with a query about the house and adds them to its system prompt, so it can walk straight to the right rooms.
 
-The door map and coin rooms are semantic memory. The lesson is harder to place: the four-type list puts stored lessons (such as debugging lessons) under procedural memory, as know-how for acting, and that is the classification to use. Lab 3 calls its lesson episodic memory, a reflection on what happened that day.
+The door map and coin rooms are semantic memory. The lesson is harder to place: the four-type list puts stored lessons (such as debugging lessons) under procedural memory, as know-how for acting. Lab 3 calls its lesson episodic memory, a reflection on what happened that day, and Reflexion's stored reflections are called episodic too ([[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]), so the course files the same kind of thing in both places.
 
 **Advantages:**
 - It supports continuity across sessions.

@@ -1,0 +1,472 @@
+# Lab 3: reasoning, memory and tools for an LLM agent in the Coin House.
+# Conceptual questions on prompting techniques for planning, short- and
+# long-term memory, tool schemas and calling, and MCP. Nothing keyed on run
+# results. Source: the lab note named below.
+course: AGAI
+lecture: AGAI-Lab03
+title: "Lab 3 Reasoning, memory and tools"
+sort: 13
+note: "AGAI-Lab03 - Reasoning, Memory and Tools"
+questions:
+
+  - id: agai-9cb8ay
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Chain-of-Thought Prompting]
+    section: "Part I: prompting techniques for planning"
+    prompt: An LLM writes a complete route plan, which code then executes without any feedback. Why does this setup isolate the model's reasoning?
+    options:
+      - id: a
+        text: Nothing in the environment can correct a mistake, so every error is the model's
+        correct: true
+      - id: b
+        text: The model sees an observation after every move and can fix its errors
+        why: That is a closed loop. In open-loop planning no observation reaches the model.
+      - id: c
+        text: The environment is random, so success measures luck more than skill
+        why: The house and its doors are fixed; nothing random decides whether a plan works.
+    why: >-
+      In open-loop planning the plan is written once and executed blind. A
+      wrong move cannot be noticed or repaired, so the outcome reflects only how
+      well the model reasoned from the description.
+
+  - id: agai-yzas4v
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Chain-of-Thought Prompting, Autoregressive Generation]
+    section: "Part I: prompting techniques for planning"
+    prompt: Why can "let's think step by step" improve a route plan written by a model that generates one token at a time?
+    options:
+      - id: a
+        text: The longer prompt gives the model access to more facts about the house
+        why: The prompt is the same; only the answer gets longer. The extra text is written by the model itself.
+      - id: b
+        text: Each stated position stays in context, so later moves can read it off
+        correct: true
+      - id: c
+        text: The model updates its weights while it reasons through the steps
+        why: Nothing is learned during generation. The weights stay fixed.
+      - id: d
+        text: Reasoning text makes the model sample with a lower temperature
+        why: Sampling settings do not change with the prompt's wording.
+    why: >-
+      Each token comes from one forward pass with fixed computation. Writing
+      "I am in the kitchen; its doors lead west and south" puts the agent's
+      position into the context, so later moves can be read off it, and the
+      model also spends more computation in total.
+
+  - id: agai-7j54wu
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Chain-of-Thought Prompting]
+    section: "Part I: prompting techniques for planning"
+    prompt: >-
+      A chain-of-thought answer starts correctly, then states "from the
+      kitchen I go south" although the kitchen has no south door. Every later
+      step is consistent with being south of the kitchen. What explains why the
+      rest of the plan is wrong too?
+    options:
+      - id: a
+        text: The model forgot that its task is to collect the red coin
+        why: The goal is not the issue. The model lost track of where it is.
+      - id: b
+        text: The answer ran out of tokens before the plan line
+        why: The plan was written. Its moves follow a wrong position, which is a state error.
+      - id: c
+        text: That false claim stays in context, and the following steps build on it
+        correct: true
+    why: >-
+      Writing intermediate states is what makes chain-of-thought work. It is
+      also how it fails, since every later step trusts a false written step.
+
+  - id: agai-7ykqby
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [Self-Consistency]
+    section: "Part I: prompting techniques for planning"
+    prompt: Self-consistency samples three chain-of-thought plans and keeps the most frequent. Which statements are true?
+    options:
+      - id: a
+        text: It helps when different samples make different, random mistakes
+        correct: true
+      - id: b
+        text: It cannot help when every sample makes the same mistake
+        correct: true
+      - id: c
+        text: It costs one LLM call, like zero-shot chain-of-thought
+        why: Each sample is a separate call, so three samples cost three calls.
+      - id: d
+        text: It checks each plan against the list of doors before voting
+        why: The vote only counts plans. Nothing checks them against the house.
+    why: >-
+      A majority vote filters out random errors, since the right plan is the
+      most frequent. If every sample takes the same tempting route through a
+      missing door, the vote confirms the error.
+
+  - id: agai-4fav2z
+    type: match
+    difficulty: medium
+    level: remember
+    topics: [Chain-of-Thought Prompting, Self-Consistency, Self-Refine]
+    section: "Part I: prompting techniques for planning"
+    prompt: How many LLM calls per task does each technique need?
+    targets: [One call, Two calls, K calls]
+    pairs:
+      - id: a
+        text: Zero-shot chain-of-thought
+        target: One call
+      - id: b
+        text: Few-shot chain-of-thought
+        target: One call
+      - id: c
+        text: Self-refine as run in Lab 3 (one round, check and correct merged into one call)
+        target: Two calls
+      - id: d
+        text: Self-consistency with K samples
+        target: K calls
+    why: >-
+      Prompting techniques that only change the prompt cost one call. Self-refine
+      adds a call that checks and corrects the first answer, and self-consistency
+      samples K separate answers before voting.
+
+  - id: agai-xb4x6w
+    type: single
+    difficulty: medium
+    level: analyze
+    topics: [Chain-of-Thought Prompting]
+    section: "Part I: prompting techniques for planning"
+    prompt: >-
+      Chain-of-thought helps a 12B Gemma model but not a 3B Llama model. Why
+      does this not show that chain-of-thought is an emergent ability?
+    options:
+      - id: a
+        text: Size is confounded with model family and training
+        correct: true
+      - id: b
+        text: Emergence only concerns models above 100B parameters
+        why: No such threshold defines emergence. The problem is that size is not the only difference here.
+      - id: c
+        text: Chain-of-thought rarely helps small models, so the result was expected
+        why: Small models can gain from it. The comparison cannot separate size from everything else.
+    why: >-
+      Emergence is shown by comparing many sizes within one model family, where
+      size is the only thing that changes. Two families, three models and a
+      dozen tasks cannot do that.
+
+  - id: agai-ynj8ye
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [Agent Memory]
+    section: "Part II: memory"
+    prompt: Which short-term memory strategy can lose the system prompt during an episode?
+    options:
+      - id: a
+        text: Keeping the system prompt and the last 4 steps
+        why: This strategy always puts the system prompt first and only drops old steps.
+      - id: b
+        text: Keeping the newest messages that fit in 600 tokens
+        correct: true
+      - id: c
+        text: Keeping the system prompt and structured notes kept by code
+        why: The notes replace the history, while the system prompt always stays.
+    why: >-
+      Truncation cuts by age. The system prompt is the oldest message, so once
+      the conversation no longer fits, it is the first thing dropped.
+
+  - id: agai-vamrs4
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Agent Memory]
+    section: "Part II: memory"
+    prompt: >-
+      From step 7 on, an agent answers without the required "Action:" line,
+      walks into walls it saw earlier and takes a blue coin. Which way of
+      building its prompt most likely causes this?
+    options:
+      - id: a
+        text: Keeping the system prompt plus the last 4 steps
+        why: That keeps the rules and format, so the agent would still answer in the right format and know which coin is its own.
+      - id: b
+        text: Keeping the system prompt plus notes of doors and coins kept by code
+        why: The notes hold every observed door, and the system prompt keeps the rules.
+      - id: c
+        text: Keeping the newest messages that fit in a fixed token budget
+        correct: true
+    why: >-
+      Once the conversation passes the budget, truncation drops the system
+      prompt: the rules (which coin is its own), the answer format and the
+      layout. Wrong format, invalid moves and blue coins all follow.
+
+  - id: agai-ycdkhq
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Part II: memory"
+    statement: Giving a small model the full history of the episode is guaranteed to improve its decisions.
+    answer: false
+    why: >-
+      Facts get buried in a long transcript and the model misses them (context
+      rot). Its own earlier wrong thoughts also stay in context and get
+      repeated, and cost and latency grow every step.
+
+  - id: agai-8xbwvg
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Part II: memory"
+    prompt: When is a summary written by the LLM preferable to notes kept by code?
+    options:
+      - id: a
+        text: When observations are open-ended and no parser can handle them
+        correct: true
+      - id: b
+        text: When the observations follow a fixed format that is easy to parse
+        why: Then a parser gives exact notes that never invent a fact, which beats a summary.
+      - id: c
+        text: When accuracy of the remembered facts matters most
+        why: The summary can drop or invent facts; parsed notes hold only what was observed.
+    why: >-
+      Notes need a known schema of what matters. A summary is flexible enough
+      for free text or dialogue, at the price of possible errors.
+
+  - id: agai-phaq7d
+    type: match
+    difficulty: medium
+    level: apply
+    topics: [Agent Memory]
+    section: "Long-term memory"
+    prompt: Match each piece of an agent's memory to its type.
+    targets: [Working, Episodic, Semantic, Procedural]
+    pairs:
+      - id: a
+        text: The prompt the model sees at the current step
+        target: Working
+      - id: b
+        text: The map of which doors exist between the rooms
+        target: Semantic
+      - id: c
+        text: A record of the actions taken on an earlier day and their outcomes
+        target: Episodic
+      - id: d
+        text: Know-how for performing a skill
+        target: Procedural
+    why: >-
+      Working memory is the current context, episodic memory a record of
+      actions taken and their outcomes, semantic memory facts, and procedural
+      memory know-how for acting.
+
+  - id: agai-g9s2nv
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Bag of Words, Agent Memory]
+    section: "Long-term memory"
+    prompt: >-
+      Without a filter by house, bag-of-words retrieval ranks a lesson about
+      another house ("red coins appear in the pantry; check which doors exist
+      from each room") first for the query "Oak Street: which doors exist from
+      each room, and in which rooms do red coins appear?". Why?
+    options:
+      - id: a
+        text: Bag of words gives proper names such as street names more weight
+        why: Every word counts the same. That is exactly why one differing word barely matters.
+      - id: b
+        text: It shares many words with the search, and one word tells the houses apart
+        correct: true
+      - id: c
+        text: Cosine similarity favours longer records with more words
+        why: Dividing by the lengths removes the effect of length; what counts is the share of query words.
+    why: >-
+      Shared words raise the score whatever they mean. Stores therefore filter
+      by namespace (here, by house) before ranking by similarity.
+
+  - id: agai-k6gmyx
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Long-term memory"
+    prompt: >-
+      After a renovation moves doors and coin rooms, an agent with long-term
+      memory does worse than one without. Why?
+    options:
+      - id: a
+        text: The retrieved records no longer fit in its context window
+        why: The records are short. Their problem is that they are outdated.
+      - id: b
+        text: The renovation erases the memory store
+        why: The store is kept, and that is the problem, since it still holds the old facts.
+      - id: c
+        text: Records that were once true now mislead it
+        correct: true
+    why: >-
+      Stale memories are the central risk of long-lived agents. The old door
+      map and coin rooms were correct until the house changed, and coin counts
+      that never decay keep pointing to the old rooms.
+
+  - id: agai-3g4mum
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Long-term memory"
+    prompt: In LangGraph, what is the difference between a checkpointer and a store?
+    options:
+      - id: a
+        text: A checkpointer saves the state per thread; a store keeps records in namespaces shared across threads
+        correct: true
+      - id: b
+        text: A checkpointer keeps records shared across threads; a store saves the state per thread
+        why: This swaps the two. Resuming an episode uses the checkpointer of its thread.
+      - id: c
+        text: Both save the state after every node, one in memory and one in a database
+        why: Only the checkpointer saves the graph state; the store holds long-term records.
+    why: >-
+      The checkpointer is short-term memory as infrastructure: invoking again
+      with the same thread_id resumes the episode. The store is long-term memory,
+      organised in namespaces such as one per house.
+
+  - id: agai-f8b3rd
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Tool Calling]
+    section: "Part III: tools and the Model Context Protocol"
+    prompt: Why is a tool's docstring "the whole interface" for an LLM?
+    options:
+      - id: a
+        text: The model runs the docstring's examples to learn how the tool behaves
+        why: The model runs nothing. It only writes a request that our code executes.
+      - id: b
+        text: It sees the name, description and argument schema, and no code
+        correct: true
+      - id: c
+        text: The docstring is compiled into the model's weights when the agent starts
+        why: Nothing is trained. The schema is sent as text with every request.
+    why: >-
+      The schema built from the docstring is all the model knows about a tool.
+      Names, descriptions and valid values decide whether it is chosen and
+      called correctly.
+
+  - id: agai-musnw5
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Tool Calling]
+    section: "Part III: tools and the Model Context Protocol"
+    prompt: Compared with tools described in the prompt and called through JSON in the answer, what does native tool calling take care of?
+    options:
+      - id: a
+        text: Extracting the tool call from free text
+        correct: true
+      - id: b
+        text: Returning the call in a structured format with a name and arguments
+        correct: true
+      - id: c
+        text: Choosing the right tool for the request
+        why: The model still chooses, and it can still choose badly.
+      - id: d
+        text: Checking that argument values are valid for the task
+        why: A wrong room name still arrives. Validation remains the developer's code.
+    why: >-
+      Native calling removes the format work, so format errors mostly
+      disappear. Tool choice, valid values, the plan and when to stop are not
+      solved by it.
+
+  - id: agai-yfpkzm
+    type: order
+    difficulty: medium
+    level: understand
+    topics: [Tool Calling]
+    section: "Part III: tools and the Model Context Protocol"
+    prompt: Put the handling of a prompt-based tool call in order.
+    items:
+      - id: a
+        text: The model answers with a JSON object naming a tool and its arguments
+      - id: b
+        text: The code parses the JSON out of the answer
+      - id: c
+        text: The code validates the tool name and arguments against the schema
+      - id: d
+        text: The code executes the tool
+      - id: e
+        text: The result, or the error message, goes back to the model
+    why: >-
+      Parsing, validation and execution can each fail. Every failure goes back
+      to the model as the tool result, so it can correct itself instead of the
+      agent crashing.
+
+  - id: agai-3mh4rz
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Model Context Protocol (MCP)]
+    section: "The Model Context Protocol"
+    prompt: What problem does the Model Context Protocol solve?
+    options:
+      - id: a
+        text: It trains models to call tools more accurately
+        why: MCP is a protocol between programs. It changes nothing about the model.
+      - id: b
+        text: It lets agents of different principals negotiate with each other
+        why: That is agent-to-agent communication, the job of A2A.
+      - id: c
+        text: It cuts M × N agent-tool adapters to M + N implementations
+        correct: true
+    why: >-
+      Each agent application implements an MCP client once and each tool
+      provider an MCP server once, and any client can then use any server.
+
+  - id: agai-nfezft
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Model Context Protocol (MCP)]
+    section: "The Model Context Protocol"
+    prompt: An MCP client learns which tools a server offers by sending the JSON-RPC request ___.
+    options:
+      - id: a
+        text: tools/list
+        correct: true
+      - id: b
+        text: tools/call
+        why: That runs a tool. Discovery comes first.
+      - id: c
+        text: initialize
+        why: That agrees on version and capabilities at the start of the session.
+    why: >-
+      tools/list returns each tool's name, description and input schema, which
+      the agent application turns into the schemas the model sees.
+
+  - id: agai-xmgqye
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Model Context Protocol (MCP), Tool Calling]
+    section: "Part III: tools and the Model Context Protocol"
+    prompt: >-
+      A server generates a tool's schema from type hints only, so the argument
+      "room" is described as just a string, and the whole docstring becomes the
+      tool's description. What is the main risk?
+    options:
+      - id: a
+        text: The model can no longer call the tool, since the argument has no description
+        why: The call still works. The model just gets less structured guidance about valid values.
+      - id: b
+        text: The valid values move from the argument's field into prose
+        correct: true
+      - id: c
+        text: The tool's description is lost entirely
+        why: The opposite happens. The whole docstring becomes the description.
+    why: >-
+      The information moves from the argument into free text. A host that shows
+      only the first line of each description then drops the valid values
+      altogether.
