@@ -508,6 +508,7 @@ questions:
       response, is the oracle in the name.
 
   - id: agai-9heurr
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -574,6 +575,7 @@ questions:
       training in a PSRO-like league, which suits StarCraft II's asymmetric roles.
 
   - id: agai-gxaexh
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -598,6 +600,7 @@ questions:
       is how current LLMs are described: next-token generation with no search.
 
   - id: agai-zj4u5s
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
