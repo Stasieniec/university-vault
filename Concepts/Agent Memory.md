@@ -25,23 +25,23 @@ status: draft
 | Working | held while in use | chat history fed back to the LLM |
 | Episodic | personally experienced events | log of actions and outcomes |
 | Semantic | general facts and meanings | external database, or the weights |
-| Procedural | how to perform skills | the weights, or stored experiences (lessons) |
+| Procedural | how to perform skills | the weights, or stored experiences (debugging lessons, Auto Memory) |
 
 ## Key Properties / Variants
 
 **Short-term memory and its problems.** The simplest version appends every message to the next prompt. The history can then exceed the context window, and even when it fits there is **context rot**: as the number of tokens in the context grows, the model's ability to accurately recall information from it decreases. Four strategies manage it:
 
-- **Truncation:** cut everything beyond a token limit. Simple and bounded; loses information indiscriminately and can drop critical instructions.
-- **Trimming:** keep the system prompt plus the last N turns. Removes old content while keeping instructions; needs selection rules and can drop relevant facts.
+- **Truncation:** cut everything beyond a token limit. Simple and bounded; loses information indiscriminately and can drop critical instructions such as the system prompt.
+- **Trimming:** keep the system prompt plus the last N turns. Always keeps the instructions and cuts the rest by age; the rule must be chosen, and relevant older facts still go.
 - **Summarisation:** ask the LLM to summarise the history. Compact, handles long histories; loses details and can introduce errors.
-- **Note-taking:** extract key facts, decisions, progress and constraints into structured notes. Preserves what matters and supports retrieval; needs maintenance and human effort to decide relevance.
+- **Note-taking:** extract key facts, decisions, progress and constraints into structured notes, written by code or by the agent. Preserves what matters and supports retrieval; needs maintenance and human effort to decide relevance.
 
 **Long-term memory** saves information to an external store and retrieves it later. It gives continuity across sessions, holds more than the context can, and can be updated without retraining the model. But retrieved memories can be outdated or used in the wrong context, and retrieval can fail. Retrieval from an external store is the idea behind [[Retrieval-Augmented Generation]].
 
 **Context engineering** is "the art and science of curating what will go into the limited context window from that constantly evolving universe of possible information" (Anthropic): finding the smallest set of high-signal tokens that maximise the likelihood of the desired outcome. Claude Code's techniques: compaction (summarising a long conversation), structured note-taking stored outside the context, and persistent Markdown memory files (Auto Memory).
 
 > [!example] Lab 3's Coin House
-> Short-term: the agent sees one room at a time, so notes kept by code (doors per room, rooms visited, coins seen) beat keeping the full history. Long-term: each day it stores the door map, the rooms where coins appeared and an LLM-written lesson, and the next day it retrieves the most similar records to go straight to the right rooms.
+> Short-term: the agent sees one room at a time, so it must remember doors and coins; one strategy keeps notes written by code (doors per room, rooms visited, coins seen). Long-term: each day it stores the door map, the rooms where coins appeared and an LLM-written lesson (Lab 3 calls the lesson episodic; the lecture's list files stored lessons as procedural), and the next day it retrieves the most similar records of that house to go straight to the right rooms. After a renovation those memories are outdated.
 
 ## Connections
 

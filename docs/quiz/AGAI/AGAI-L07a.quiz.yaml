@@ -1,0 +1,768 @@
+# Lecture 7a: Annet Onnes's guest lecture. Knowledge-based agents (knowledge
+# base and inference engine), syntax, semantics and entailment, model checking
+# and theorem proving, planning by inference, representing the world (frame and
+# qualification problems, belief state, grounding), deciding under uncertainty
+# (decision theory, maximum expected utility, probabilistic inference),
+# subsymbolic and hybrid agents, and agentic AI as AI agents in a multi-agent
+# setting.
+# Source: the lecture note named below. Nothing here is keyed on material the
+# note labels as from outside the lecture (the umbrella numbers, the filled-in
+# agent parts, the arguments about LLMs as hybrids, the reading of the
+# autonomous agent against agentic workflow question).
+course: AGAI
+lecture: AGAI-L07a
+title: "L07a How agents decide"
+sort: 11
+note: "AGAI-L07a - How Agents Decide"
+questions:
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "The question: what do decisions tell us about multi-agent dynamics?"
+    prompt: Why does Onnes look at how individual agents decide, when the key question of multi-agent systems is about many agents?
+    options:
+      - id: a
+        text: Knowing how each agent decides helps form hypotheses about the dynamics that emerge between them.
+        correct: true
+      - id: b
+        text: Knowing how each agent decides fixes in advance which outcome the group will reach.
+        why: Understanding decisions helps hypothesise about emerging dynamics. It does not determine them.
+      - id: c
+        text: Each agent's decision procedure removes the uncertainty created by the other agents.
+        why: Other agents remain part of an uncertain environment. Studying how they decide gives hypotheses, nothing more.
+    why: >-
+      The key question is what dynamics can emerge between agents. Onnes works
+      one level down: how each agent decides is what lets us reason about what
+      happens when many of them interact.
+
+  - id: new
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Rational Agent]
+    section: "Rational decisions as logic"
+    prompt: In Russell and Norvig's definition, a rational agent acts to achieve the best outcome or, when there is uncertainty, ___.
+    options:
+      - id: a
+        text: the most likely outcome
+        why: The most likely outcome ignores how good or bad the other outcomes are. Rationality averages over them.
+      - id: b
+        text: the best expected outcome
+        correct: true
+      - id: c
+        text: an outcome proven from its knowledge
+        why: Under uncertainty a proof of success is usually not available, which is why the definition switches to expectations.
+    why: >-
+      The uncertainty clause is what the second half of the topic is about:
+      when outcomes are uncertain, rationality means the best expected outcome.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [BDI Model]
+    section: "The question: what do decisions tell us about multi-agent dynamics?"
+    prompt: In Onnes's BDI picture of a symbolic agent's mind, which component holds the agent's stock of ready-made plans?
+    options:
+      - id: a
+        text: The intentions
+        why: Intentions are what the agent is committed to. The stock of available plans is a separate component.
+      - id: b
+        text: The beliefs
+        why: Beliefs are what the agent takes to be true of the world, not its plans.
+      - id: c
+        text: The plan library
+        correct: true
+    why: >-
+      Percepts come in, a reasoning step draws on goals, beliefs, intentions and
+      a plan library, and actions go out.
+
+  - id: new
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Knowledge-Based Agent]
+    section: "Knowledge-based agents"
+    prompt: The central design choice of a knowledge-based agent is to separate its knowledge base from ___.
+    options:
+      - id: a
+        text: an inference engine
+        correct: true
+      - id: b
+        text: a utility function
+        why: Utilities come in only with decision theory under uncertainty. The core split is knowledge against reasoning algorithms.
+      - id: c
+        text: a learned neural network
+        why: Learned functions belong to subsymbolic agents, which have no knowledge base at all.
+    why: >-
+      The knowledge base holds sentences (axioms) about the domain; the inference
+      engine holds domain-independent algorithms that derive what follows.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [Knowledge-Based Agent]
+    section: "Knowledge-based agents"
+    prompt: In a knowledge-based agent, what does the inference engine contain?
+    options:
+      - id: a
+        text: Domain-independent algorithms that derive what follows from sentences
+        correct: true
+      - id: b
+        text: Domain-specific sentences describing this environment and task
+        why: That is the knowledge base. The two parts are deliberately kept apart.
+      - id: c
+        text: Numerical parameters adjusted from data to improve performance
+        why: That is how subsymbolic agents store knowledge. A knowledge-based agent uses explicit sentences.
+      - id: d
+        text: A probability for each action of reaching the goal
+        why: Probabilities belong to the knowledge base once it becomes a distribution. The engine is the set of algorithms.
+    why: >-
+      Knowledge base: domain-specific content. Inference engine: domain-independent
+      algorithms that query it to work out what to do.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Knowledge-Based Agent]
+    section: "Knowledge-based agents"
+    prompt: What is gained by separating the knowledge base from the inference engine?
+    options:
+      - id: a
+        text: The agent's conclusions become guaranteed to be true in the real world.
+        why: Whether the knowledge base matches the world is the open grounding question. The separation does not settle it.
+      - id: b
+        text: The agent can learn its knowledge from data instead of from a designer.
+        why: Learning knowledge from data is what subsymbolic agents do. Here the designer writes the sentences.
+      - id: c
+        text: The same reasoning algorithms serve every domain, so the designer just writes knowledge and goals.
+        correct: true
+    why: >-
+      The appeal is that the designer "only" writes what the agent knows and what
+      its goals are. The scare quotes matter: writing that knowledge is the hard part.
+
+  - id: new
+    type: match
+    difficulty: medium
+    level: understand
+    topics: ["Logic: syntax, semantics and entailment"]
+    section: "Logic: syntax, semantics and entailment"
+    prompt: Match each description to the logical notion it describes.
+    targets: [Syntax, Semantics, Entailment, Logical inference]
+    pairs:
+      - id: a
+        text: The rules for writing well-formed sentences
+        target: Syntax
+      - id: b
+        text: What makes a sentence true or false in each possible world
+        target: Semantics
+      - id: c
+        text: One sentence following logically from others
+        target: Entailment
+      - id: d
+        text: Using the definition of entailment to derive conclusions
+        target: Logical inference
+    why: >-
+      Syntax lets knowledge be written as sentences, semantics ties sentences to
+      possible worlds, entailment is the follows-from relation, and inference
+      applies it to reach conclusions.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: remember
+    topics: ["Logic: syntax, semantics and entailment"]
+    section: "Logic: syntax, semantics and entailment"
+    prompt: When does a knowledge base KB entail a sentence α?
+    options:
+      - id: a
+        text: When α is true in some world where KB is true
+        why: That only shows α is possible given KB. Entailment needs α in every such world.
+      - id: b
+        text: When KB is true in every world where α is true
+        why: That reverses the direction. It would mean α entails KB.
+      - id: c
+        text: When α is true in every world where KB is true
+        correct: true
+      - id: d
+        text: When α appears as one of the sentences in KB
+        why: Sentences in KB are entailed, but so is much else. Entailment is defined over worlds, not membership.
+    why: >-
+      KB entails α if and only if α is true in all worlds where KB is true.
+      Logical inference applies this definition to derive conclusions.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: apply
+    topics: ["Logic: syntax, semantics and entailment"]
+    section: "Logic: syntax, semantics and entailment"
+    prompt: >-
+      A knowledge base contains only the sentence "if it rains, the grass is wet".
+      Why does it not entail "the grass is wet"?
+    options:
+      - id: a
+        text: In every world where the grass is dry, the knowledge base is false.
+        why: The world with no rain and dry grass makes the rule true, since its condition is not met.
+      - id: b
+        text: In a world with no rain and dry grass, the knowledge base holds but the grass is dry.
+        correct: true
+      - id: c
+        text: A knowledge base with a single sentence cannot entail any other sentence.
+        why: One sentence can entail others. Here it fails because of a particular world, not because of its size.
+    why: >-
+      Entailment needs the sentence to hold in every world where the knowledge
+      base holds. One counterexample world is enough to break it. Adding "it
+      rains" removes that world, and then the grass being wet is entailed.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: ["Inference engines"]
+    section: "Inference engines"
+    prompt: Which statements about model checking and theorem proving are correct?
+    options:
+      - id: a
+        text: Model checking enumerates the models to see whether the sentence holds wherever KB holds.
+        correct: true
+      - id: b
+        text: Theorem proving can be more efficient because a proof can ignore irrelevant propositions.
+        correct: true
+      - id: c
+        text: Model checking applies the definition of entailment directly.
+        correct: true
+      - id: d
+        text: Model checking can skip propositions that are irrelevant to the query.
+        why: It has to go through every model, irrelevant propositions included. Skipping them is the advantage of proofs.
+      - id: e
+        text: Theorem proving works by listing every possible world.
+        why: Listing worlds is model checking. Theorem proving builds a chain of inference steps.
+    why: >-
+      Model checking is the brute-force use of the definition, so its cost grows
+      with every proposition. A proof only touches the propositions it needs.
+
+  - id: new
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: ["Inference engines"]
+    section: "Inference engines"
+    statement: Adding many facts unrelated to a query slows model checking down but need not make a proof of the query any longer.
+    answer: true
+    why: >-
+      Every new proposition multiplies the worlds model checking must visit,
+      while a proof can ignore irrelevant propositions, however many there are.
+
+  - id: new
+    type: order
+    difficulty: easy
+    level: remember
+    topics: ["Planning by inference"]
+    section: "Planning by inference"
+    prompt: Put the steps of planning by inference in order.
+    items:
+      - id: a
+        text: Construct a sentence with the initial state, the possible actions and the goal.
+      - id: b
+        text: Present that sentence and the knowledge base to a solver.
+      - id: c
+        text: Distil the plan from the model the solver returns.
+    why: >-
+      Planning becomes an inference problem, and it only works with a carefully
+      constructed knowledge base.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: apply
+    topics: ["Representing the world"]
+    section: "Representing the world"
+    prompt: >-
+      A designer adds the colour of every house on a delivery robot's route to its
+      knowledge base, although no decision depends on it. Which part of the
+      knowledge representation challenge does this break?
+    options:
+      - id: a
+        text: Representing all relevant aspects of the environment
+        why: Nothing relevant is missing. The problem is detail that no decision uses.
+      - id: b
+        text: Listing every exception to the rules about actions
+        why: That is the qualification problem, about exceptions to rules, which the house colours are not.
+      - id: c
+        text: Representing no more than the agent needs to decide
+        correct: true
+    why: >-
+      The challenge is to represent all relevant aspects of the environment
+      needed to decide, but no more. Extra detail only gives inference more to
+      wade through.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: apply
+    topics: ["Representing the world"]
+    section: "Representing the world"
+    prompt: >-
+      A robot's axioms say that picking up a cup makes it hold the cup. After
+      picking it up, it can no longer conclude that the kitchen light is still
+      on. Which problem is this?
+    options:
+      - id: a
+        text: The qualification problem
+        why: The qualification problem is about exceptions to what an action does. Here the issue is what the action leaves unchanged.
+      - id: b
+        text: The frame problem
+        correct: true
+      - id: c
+        text: The grounding problem
+        why: Grounding asks whether the knowledge base is true in the world. Here a fact simply goes unrepresented after acting.
+      - id: d
+        text: Nondeterminism
+        why: Nondeterminism means an action may not have the planned effect. The pickup worked as planned.
+    why: >-
+      Axioms describe what an action changes; what remains unchanged is not
+      represented. Without that, the agent loses facts every time it acts.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: apply
+    topics: ["Representing the world"]
+    section: "Representing the world"
+    prompt: >-
+      A rule says ringing the doorbell brings the resident to the door. It fails
+      if the bell is broken, the resident is out, asleep, wearing headphones, and
+      so on. Which problem is this?
+    options:
+      - id: a
+        text: The frame problem
+        why: The frame problem is about what an action leaves unchanged. Here the rule's own effect has endless exceptions.
+      - id: b
+        text: The qualification problem
+        correct: true
+      - id: c
+        text: Partial observability
+        why: Partial observability is about what the agent can perceive. The trouble here is that the rule cannot list its exceptions.
+    why: >-
+      Specifying all exceptions to a rule is not feasible, so the qualification
+      problem persists however careful the designer is.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: ["Grounding"]
+    section: "Representing the world"
+    prompt: >-
+      A warehouse agent's knowledge base was written from a floor plan that was
+      wrong from the start. Every inference it makes is valid, yet its plans keep
+      failing. Which question does this case raise?
+    options:
+      - id: a
+        text: How can the knowledge base state what each action leaves unchanged?
+        why: That is the frame problem, about facts after an action. Here the content was wrong before any action.
+      - id: b
+        text: How can a rule list every exception to what an action does?
+        why: That is the qualification problem. Here the floor plan itself does not match the world.
+      - id: c
+        text: How can an action that does not have its planned effect be handled?
+        why: That is nondeterminism. The actions do what they should; the map they rely on is wrong.
+      - id: d
+        text: How do we know that what is in the knowledge base is true in the real world?
+        correct: true
+    why: >-
+      Valid inference from a wrong knowledge base gives wrong conclusions. The
+      grounding question asks what connects the agent's "mind" to the world;
+      Onnes leaves it open, pointing at sensors and learning rules.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Belief State]
+    section: "Representing the world"
+    statement: Onnes defines a belief state as a representation of the single most likely current state of the world.
+    answer: false
+    why: >-
+      It is a representation of the set of all possible current states of the
+      world, because the agent perceives only part of it.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Belief State]
+    section: "Representing the world"
+    prompt: Why does an agent keep a belief state instead of a single current state?
+    options:
+      - id: a
+        text: It perceives just part of the world, so several states fit its percepts.
+        correct: true
+      - id: b
+        text: The frame problem stops it from storing any facts after it acts.
+        why: The frame problem concerns unchanged facts after actions, not why several states remain possible.
+      - id: c
+        text: Its preferences between outcomes are not yet known.
+        why: Preferences are about utilities. A belief state is about what the world is like.
+    why: >-
+      A belief state is the set of all possible current states of the world.
+      The agent needs it because it rarely knows the exact state.
+
+  - id: new
+    type: multi
+    difficulty: easy
+    level: remember
+    topics: [Partial Observability, "Deciding under uncertainty"]
+    section: "Deciding under uncertainty"
+    prompt: Which are the sources of uncertainty that agents need to handle?
+    options:
+      - id: a
+        text: Partial observability
+        correct: true
+      - id: b
+        text: Nondeterminism
+        correct: true
+      - id: c
+        text: The qualification problem
+        why: That is a problem of representing rules in a knowledge base, not a source of uncertainty in the environment.
+      - id: d
+        text: Utility theory
+        why: Utility theory is a tool for deciding under uncertainty. It does not cause it.
+      - id: e
+        text: Entailment
+        why: Entailment is the logical follows-from relation, which gives certain conclusions.
+    why: >-
+      Partial observability: the agent cannot represent the environment fully.
+      Nondeterminism: an action will not always have the planned effect.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: ["Deciding under uncertainty"]
+    section: "Deciding under uncertainty"
+    prompt: Why can a real agent rarely construct plans guaranteed to achieve its goals?
+    options:
+      - id: a
+        text: Its inference engine has no way to write goals as sentences.
+        why: Planning by inference puts the goal into a sentence. Representing goals is not the obstacle.
+      - id: b
+        text: It lacks its exact state, and actions can miss their planned effect.
+        correct: true
+      - id: c
+        text: Theorem proving ignores propositions that matter to the plan.
+        why: A proof ignores only irrelevant propositions. The obstacle is uncertainty about the world.
+    why: >-
+      Partial observability and nondeterminism mean a guaranteed plan usually
+      does not exist. The rational decision weighs the importance of goals
+      against the likelihood of achieving them.
+
+  - id: new
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: ["Deciding under uncertainty"]
+    section: "Deciding under uncertainty"
+    prompt: To decide under uncertainty, an agent weighs the probabilities of outcomes together with its ___ over those outcomes.
+    options:
+      - id: a
+        text: entailments
+        why: Entailment is the logical follows-from relation. Deciding under uncertainty adds preferences to probabilities.
+      - id: b
+        text: proofs
+        why: Proofs belong to logical theorem proving, which assumes certain conclusions.
+      - id: c
+        text: utilities
+        correct: true
+    why: >-
+      Probability theory handles degrees of belief and utility theory handles
+      preferences between outcomes. Together they are decision theory.
+
+  - id: new
+    type: match
+    difficulty: medium
+    level: apply
+    topics: ["Deciding under uncertainty"]
+    section: "Deciding under uncertainty"
+    prompt: Which theory represents each of these for a decision-making agent?
+    targets: [Probability theory, Utility theory]
+    pairs:
+      - id: a
+        text: How likely the agent thinks it is to rain
+        target: Probability theory
+      - id: b
+        text: How much the agent prefers arriving dry to carrying an umbrella
+        target: Utility theory
+      - id: c
+        text: The chance that an action has its planned effect
+        target: Probability theory
+      - id: d
+        text: The relative importance of the agent's goals
+        target: Utility theory
+    why: >-
+      Probability theory represents degrees of belief (the likelihood half of a
+      rational decision); utility theory represents preferences between outcomes
+      (the importance half).
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: remember
+    topics: ["Deciding under uncertainty"]
+    section: "Deciding under uncertainty"
+    prompt: By the maximum expected utility principle, an agent is rational if and only if it chooses the action that...
+    options:
+      - id: a
+        text: has the highest utility in its best possible outcome
+        why: That ignores how likely the good outcome is. Expected utility averages over all outcomes.
+      - id: b
+        text: leads to the most likely outcome
+        why: That ignores how much the outcomes are worth. Utilities and probabilities both count.
+      - id: c
+        text: is part of a plan proven to reach the goal
+        why: Under uncertainty such proofs are rarely available. The principle works with expectations.
+      - id: d
+        text: has the highest utility averaged over its possible outcomes
+        correct: true
+    why: >-
+      The agent decides from probabilistic predictions of action outcomes given
+      its belief state, weighted by how much it prefers each outcome.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: ["Deciding under uncertainty", Belief State]
+    section: "Deciding under uncertainty"
+    prompt: >-
+      Two agents have exactly the same utilities for every outcome. Both follow
+      the maximum expected utility principle, yet they choose different actions.
+      What best explains this?
+    options:
+      - id: a
+        text: Their belief states assign the outcomes unequal probabilities.
+        correct: true
+      - id: b
+        text: One of them must be irrational.
+        why: Rationality under this principle is relative to the agent's beliefs. Both can be rational with different beliefs.
+      - id: c
+        text: Their preferences between outcomes must differ after all.
+        why: The utilities are stated to be identical, so preferences cannot be the difference.
+      - id: d
+        text: One uses model checking and the other theorem proving.
+        why: Those are logical inference engines. Expected utility depends on probabilities and utilities.
+    why: >-
+      Expected utility combines utilities with probabilities given the belief
+      state. With utilities fixed, different beliefs can still change the choice.
+
+  - id: new
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: ["Probabilistic inference"]
+    section: "Deciding under uncertainty"
+    statement: A probabilistic agent still queries a knowledge base, but the knowledge base is now a probability distribution queried with rules such as Bayes' rule.
+    answer: true
+    why: >-
+      The symbolic picture stays with one change: the knowledge base becomes a
+      probability distribution. Queries are computed with Bayes' rule and other
+      rules of probability.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Knowledge-Based Agent, "Taking stock: how symbolic agents decide"]
+    section: "Taking stock: how symbolic agents decide"
+    prompt: Which are challenges Onnes names for making rational decisions with symbolic agents?
+    options:
+      - id: a
+        text: Representing the environment well enough to reason about it
+        correct: true
+      - id: b
+        text: Finding efficient inference algorithms that result in workable plans
+        correct: true
+      - id: c
+        text: Collecting enough training data to fit the parameters
+        why: Training data matters for subsymbolic agents. Symbolic agents get their knowledge from designers.
+      - id: d
+        text: Interpreting what the learned parameters encode
+        why: Being hard to interpret is the weakness of subsymbolic agents. Symbolic agents are interpretable.
+    why: >-
+      Symbolic agents decide by inference in a knowledge base, so they need a
+      good enough representation of the world and efficient inference.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: remember
+    topics: ["Subsymbolic agents"]
+    section: "Subsymbolic agents"
+    prompt: How does a subsymbolic agent represent its knowledge?
+    options:
+      - id: a
+        text: Explicitly, as axioms written in a formal language
+        why: Axioms in a knowledge base are how symbolic agents represent knowledge.
+      - id: b
+        text: As a probability distribution over possible worlds
+        why: That is a symbolic knowledge base under uncertainty, still queried with Bayes' rule.
+      - id: c
+        text: Implicitly, in parameters learned from experience or data
+        correct: true
+    why: >-
+      Information is encoded in numerical parameters or distributed patterns,
+      adjusted to improve performance, and a learned function maps percepts to
+      actions.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: ["Subsymbolic agents", "Hybrid agents"]
+    section: "Hybrid agents"
+    prompt: Which statements describe subsymbolic agents?
+    options:
+      - id: a
+        text: They learn their knowledge from data or experience.
+        correct: true
+      - id: b
+        text: They map percepts to actions with a learned function such as a neural network.
+        correct: true
+      - id: c
+        text: They generalise well.
+        correct: true
+      - id: d
+        text: They decide by querying a knowledge base with an inference engine.
+        why: That is how symbolic agents decide. Subsymbolic agents use the output of a learned function.
+      - id: e
+        text: They are easy to interpret.
+        why: Interpretability is a strength of symbolic agents. Subsymbolic ones are hard to interpret.
+    why: >-
+      Subsymbolic agents generalise well and need less knowledge engineering,
+      but are hard to interpret. Symbolic agents have the opposite profile.
+
+  - id: new
+    type: match
+    difficulty: easy
+    level: understand
+    topics: ["Hybrid agents"]
+    section: "Hybrid agents"
+    prompt: Sort each property into the kind of agent it describes.
+    targets: [Symbolic, Subsymbolic]
+    pairs:
+      - id: a
+        text: Strong reasoning capabilities
+        target: Symbolic
+      - id: b
+        text: Fragile in new settings
+        target: Symbolic
+      - id: c
+        text: Needs less knowledge engineering
+        target: Subsymbolic
+      - id: d
+        text: Hard to interpret
+        target: Subsymbolic
+      - id: e
+        text: Interpretable
+        target: Symbolic
+    why: >-
+      Each is strong where the other is weak, which is why combining them in a
+      hybrid agent is attractive.
+
+  - id: new
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: ["Subsymbolic agents"]
+    section: "Subsymbolic agents"
+    statement: For a subsymbolic agent, the connection between what is in its "mind" and the world is based on percepts.
+    answer: true
+    why: >-
+      Its knowledge is learned from what it perceived rather than written by a
+      designer, which looks like better grounding. Onnes adds that perceiving
+      the world through data is not trivial.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: ["Subsymbolic agents"]
+    section: "Subsymbolic agents"
+    prompt: Why does Onnes treat the grounding of subsymbolic agents as only a possible improvement?
+    options:
+      - id: a
+        text: Perceiving the world through data is not trivial.
+        correct: true
+      - id: b
+        text: Their knowledge is still written down by a designer.
+        why: Their knowledge is learned from data. Hand-written knowledge is the symbolic case.
+      - id: c
+        text: They have no sensors through which to perceive the world.
+        why: They are agents with sensors; their knowledge is tied to the world through percepts.
+    why: >-
+      Learning from percepts ties knowledge to the world, but only as well as
+      the agent can perceive the world through its data.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: apply
+    topics: ["Hybrid agents", Knowledge-Based Agent, "Subsymbolic agents"]
+    section: "Hybrid agents"
+    prompt: >-
+      A carefully built knowledge-based robot cannot derive any usable plan in a
+      kitchen layout its designers never described, while a robot with a learned
+      controller copes. Which contrast does this show?
+    options:
+      - id: a
+        text: Symbolic agents are interpretable; subsymbolic ones are hard to interpret.
+        why: True contrast, but the scenario is about coping with a new setting, not about explaining decisions.
+      - id: b
+        text: Symbolic agents are fragile in new settings; subsymbolic ones generalise well.
+        correct: true
+      - id: c
+        text: Symbolic agents need little knowledge engineering; subsymbolic ones need a lot.
+        why: Reversed. Subsymbolic agents need less knowledge engineering.
+    why: >-
+      Fragility in new settings is the weakness of symbolic agents, and
+      generalising well is a strength of subsymbolic ones. Each is strong where
+      the other is weak.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: ["Hybrid agents", LLM Agent]
+    section: "Hybrid agents"
+    statement: Onnes concludes that LLMs are the step that combines symbolic and subsymbolic approaches.
+    answer: false
+    why: >-
+      She asks whether LLMs are that step and leaves the question open.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: remember
+    topics: [Multi-Agent System, "Agentic AI: AI agents in a multi-agent setting?"]
+    section: "The question: what do decisions tell us about multi-agent dynamics?"
+    prompt: In Onnes's pairing, which picture goes with the agentic workflow, where the workflow governs the agents?
+    options:
+      - id: a
+        text: A single AI agent with its tools
+        why: That is the picture for the autonomous agent, where the agents govern the workflow.
+      - id: b
+        text: A knowledge base with an inference engine
+        why: That is the inside of a symbolic agent, not either side of the pairing.
+      - id: c
+        text: Several agents around an orchestrator
+        correct: true
+    why: >-
+      Autonomous agent: a single AI agent with tools. Agentic workflow: agentic
+      AI, several agents around an orchestrator. Onnes asks whether these are
+      opposites and does not answer directly.

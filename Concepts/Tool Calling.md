@@ -31,13 +31,13 @@ Making a tool usable takes five steps:
 **A native tool definition** (JSON schema):
 
 ```json
-{"type": "function", "name": "get_horoscope", "strict": true,
+{"type": "function", "name": "get_horoscope",
  "description": "Get today's horoscope (...)",
  "parameters": {"type": "object",
    "properties": {"sign": {"type": "string", "description": "An astrological sign (...)"}}}}
 ```
 
-**The model's output**, a structured tool-call object; the arguments are a JSON string the application must parse:
+**The model's output**, a structured tool-call object (from a separate weather example); the arguments are a JSON string the application must parse:
 
 ```json
 "tool_calls": [{"id": "call_123", "type": "function",

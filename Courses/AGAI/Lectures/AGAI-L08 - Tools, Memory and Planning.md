@@ -491,9 +491,6 @@ Full model answers are in the exam questions below.
 > [!card]- Which kind of memory covers how to perform skills, such as stored debugging lessons?
 > Procedural memory.
 
-> [!card]- Why is a stored lesson like "look in the kitchen first" hard to file as one memory type?
-> It reflects on what happened (episodic) and is know-how for acting (procedural).
-
 > [!card]- What is short-term memory in an LLM agent?
 > What is kept from the current episode or session: the conversation or a compressed version.
 

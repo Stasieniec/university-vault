@@ -47,9 +47,9 @@ with $\tau_f$ a threshold. Taking the minimum in $L_i^-$ checks that it is the *
 
 ## Key Properties / Variants
 
-- **Self-supervised:** only a handful of human-written examples per tool are needed for sampling; usefulness is decided by the text itself.
-- **The model decides when to call:** after fine-tuning, it emits a call mid-generation; decoding pauses, the tool runs, the result is inserted, and generation continues.
-- **Language modelling is preserved:** the fine-tuning data is the original text plus calls, so the model stays a general language model.
+- **Self-supervised:** no human labels which calls are useful; the text decides. (From the paper, beyond the lecture: only a handful of human-written examples per tool are needed for sampling.)
+- From the paper, beyond the lecture: **the model decides when to call:** after fine-tuning, it emits a call mid-generation; decoding pauses, the tool runs, the result is inserted, and generation continues.
+- From the paper, beyond the lecture: **language modelling is preserved:** the fine-tuning data is the original text plus calls, so the model stays a general language model.
 - Background beyond the course material: the paper used GPT-J with a calculator, a question-answering system, Wikipedia search, a machine translator and a calendar.
 
 ## Connections
