@@ -153,7 +153,7 @@ questions:
         why: There is no summarising action. The model extracts what matters in its own thoughts.
       - id: e
         text: "click[link]"
-        why: Clicking belongs to WebShop's action space, a different environment.
+        why: "There is no such action: the API has only search, lookup and finish."
     why: >-
       search returns the first 5 sentences of a page or similar titles. lookup
       returns the next sentence containing a string, and finish ends the task
@@ -316,8 +316,6 @@ questions:
         text: Keep the trajectories that reached a correct answer
       - id: c
         text: Fine-tune a smaller model on those trajectories
-      - id: d
-        text: Let the fine-tuned model generate whole trajectories for new questions
     why: >-
       Hand-written traces do not scale, so the model's own correct trajectories
       (3,000 of them) become the training data, as in STaR.
@@ -424,6 +422,5 @@ questions:
       the current answer because it reads Wikipedia during the task.
     answer: true
     why: >-
-      A hotel's room count had changed since the dataset was built. Methods that
-      answer from the model's parameters gave old or invented answers; ReAct
-      retrieved the current one.
+      Only ReAct, reading live Wikipedia during the task, found the up-to-date
+      answer.

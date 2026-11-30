@@ -242,7 +242,7 @@ questions:
         text: Code tasks need a human evaluator to judge each attempt
         why: The code agent judges itself with its own unit tests.
     why: >-
-      With StarChat-beta, Reflexion matched the baseline exactly. The authors
+      With StarChat-beta, Reflexion gave no improvement. The authors
       conclude that the ability to write useful self-corrections emerges in
       stronger models.
 

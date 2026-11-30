@@ -95,7 +95,7 @@ The baselines are made by deleting parts of the same ReAct trajectories, so the 
 
 What they found:
 - **ReAct beats Act on both tasks**: reasoning guides the searching and, above all, the final synthesis.
-- **ReAct against CoT is split.** ReAct wins on FEVER (60.9 against 56.3 accuracy), where a claim can turn on a small detail that has to be looked up. It is slightly behind on HotpotQA (27.4 against 29.4 exact match).
+- **ReAct against CoT is split.** ReAct wins clearly on FEVER, where a claim can turn on a small detail that has to be looked up. It is slightly behind on HotpotQA.
 - **Combining internal and external knowledge is best.** Two back-off rules. *ReAct → CoT-SC*: if ReAct has not answered within 7 steps (HotpotQA) or 5 (FEVER), switch to CoT-SC. *CoT-SC → ReAct*: if the majority answer gets fewer than $n/2$ of the $n$ CoT-SC votes, the model's own knowledge is unsure, so switch to ReAct. These were the best prompting methods on HotpotQA and FEVER respectively, and they match 21-sample CoT-SC with only 3 to 5 samples.
 
 ## Why ReAct and CoT fail differently
@@ -133,10 +133,10 @@ This points to how ReAct is used now ([[AGAI-L10 - ReAct, Reflexion, MCP and Mul
 **WebShop** is a simulated online shop with 1.18 million real products. Given an instruction ("a nightstand with drawers, nickel finish, under $140"), the agent searches, picks a product and options, and buys. Two metrics: the score (share of required attributes the product has) and the success rate (share of episodes where it has all of them). Baselines: imitation learning on human trajectories, and imitation plus reinforcement learning.
 
 With one or two examples in the prompt:
-- **ALFWorld:** the best ReAct prompt reaches 71% success, against 45% for the best Act prompt and 37% for BUTLER. Even the worst ReAct prompt (48%) beats the best of both. Each task type gets six prompts (built from pairs of three annotated trajectories), and ReAct beats Act in all six controlled comparisons. Without thoughts, Act fails to break the goal into subgoals or loses track of the state.
-- **WebShop:** ReAct raises the success rate by about 10 points over the previous best (40% against about 30%). Its thoughts check product options against the instruction. Act alone already matches the trained agents. All methods stay far below human experts.
+- **ALFWorld:** the best ReAct prompt succeeds far more often than the best Act prompt or BUTLER (71% against 45% and 37%), and even the worst ReAct prompt beats the best of both. Each task type gets six prompts (built from pairs of three annotated trajectories), and ReAct beats Act in all six controlled comparisons. Without thoughts, Act fails to break the goal into subgoals or loses track of the state.
+- **WebShop:** ReAct raises the success rate by about 10 points over the previous best. Its thoughts check product options against the instruction. Act alone already matches the trained agents. All methods stay far below human experts.
 
-**Reasoning thoughts against restated feedback.** The closest earlier system, Inner Monologue (Huang et al., 2022), feeds environment feedback to a robot's language model, but its "monologue" only restates observations and what remains to be done. The authors rewrote the ALFWorld prompts with dense thoughts that only restate the goal and current subgoal (ReAct-IM). ReAct won 71% to 53% overall and on five of six task types: ReAct-IM often misjudged when a subgoal was finished or what came next, and lacked the commonsense thoughts that say where an object is likely to be.
+**Reasoning thoughts against restated feedback.** The closest earlier system, Inner Monologue (Huang et al., 2022), feeds environment feedback to a robot's language model, but its "monologue" only restates observations and what remains to be done. The authors rewrote the ALFWorld prompts with dense thoughts that only restate the goal and current subgoal (ReAct-IM). ReAct won clearly overall and on five of six task types: ReAct-IM often misjudged when a subgoal was finished or what came next, and lacked the commonsense thoughts that say where an object is likely to be.
 
 **Humans can edit thoughts.** In one ALFWorld failure a thought hallucinates where an object is; a human edits two thoughts and the agent succeeds. With Act or earlier RL methods that is hard: a human cannot change the model's parameters, and changing a few actions may not change the rest of the behaviour.
 
@@ -155,7 +155,7 @@ One more limit is not on the ReAct paper's list, though [[AGAI-L10 - ReAct, Refl
 
 - **Agent loop.** ReAct is the perceive-act loop of an [[Intelligent Agent]] in text: $c_t$ is the percept and action history, and thoughts are internal state the agent writes for itself. It is the core pattern of [[LLM Agent|LLM agents]].
 - **Reasoning.** It grounds [[Chain-of-Thought Prompting]] in retrieved facts; the back-off rules use [[Self-Consistency]] ([[AGAI-L07b - Reasoning in LLMs|Lecture 7b]]).
-- **Memory and planning.** The growing prompt is the agent's short-term memory ([[Agent Memory]]), and its length is a limit the authors hit. In [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]]'s hotel-booking example a plan fixed in advance breaks when a search returns nothing; ReAct replans after every observation.
+- **Memory and planning.** The growing prompt is the agent's short-term memory ([[Agent Memory]]), and its length is a limit the authors hit. In [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]]'s hotel-booking example a plan fixed in advance breaks when no hotel fits the budget; ReAct replans after every observation.
 - **Tools.** Text-parsed actions became structured [[Tool Calling|tool calls]] and protocols like [[Model Context Protocol (MCP)]].
 
 ## What to be able to answer
@@ -179,7 +179,7 @@ One more limit is not on the ReAct paper's list, though [[AGAI-L10 - ReAct, Refl
 > (c) In question answering every step needs reasoning about what was found and what to search next, so Thought, Action and Observation alternate strictly. ALFWorld tasks take 50+ actions, most of them routine moves, so thoughts are needed only at key points (decomposing the goal, noticing a subgoal is done, guessing where an object is). The model decides itself when to think.
 
 > [!exam]- (a) Compare how ReAct and chain-of-thought fail on HotpotQA, according to the authors' error analysis. (b) What trade-off does this show? (c) How do the authors combine the two, and why does that help?
-> **Key points:** CoT: hallucination is the main failure (56%) and gives more false positives; ReAct: no hallucination failures, but more reasoning errors (including loops) and failures from uninformative search results; trade-off: grounded and factual against flexible; ReAct → CoT-SC when ReAct gives no answer within a step limit; CoT-SC → ReAct when the majority answer gets fewer than half the votes; uses internal and external knowledge, best prompting results.
+> **Key points:** CoT: hallucination is the main failure, and CoT reaches more of its correct answers through hallucinated reasoning; ReAct: no hallucination failures, but more reasoning errors (including loops) and failures from uninformative search results; trade-off: grounded and factual against flexible; ReAct → CoT-SC when ReAct gives no answer within a step limit; CoT-SC → ReAct when the majority answer gets fewer than half the votes; uses internal and external knowledge, best prompting results.
 >
 > (a) In 200 hand-labelled trajectories, hallucinated facts or reasoning made up more than half of CoT's failures and none of ReAct's, and CoT also had more correct answers reached through hallucinated reasoning. ReAct failed mostly through reasoning errors, often a loop where it repeated earlier thoughts and actions, and through searches that returned nothing useful, after which it struggled to reformulate.
 >
@@ -194,7 +194,7 @@ One more limit is not on the ReAct paper's list, though [[AGAI-L10 - ReAct, Refl
 >
 > (b) Fine-tuning on Standard or CoT outputs teaches the model to memorise knowledge facts, which may be hallucinated. Fine-tuning on ReAct (or Act) trajectories teaches it how to access information from Wikipedia, a more general skill.
 >
-> (c) Inner Monologue-style thoughts only restate observations, the goal and the current subgoal. With the same trajectories rewritten in that style, ReAct beat ReAct-IM 71% to 53% overall and on five of six task types. ReAct-IM often failed to recognise when a subgoal was done or what the next one should be, and could not guess where objects would be. So the gain comes from thoughts that reason (plan, judge progress, use commonsense), beyond simply echoing feedback.
+> (c) Inner Monologue-style thoughts only restate observations, the goal and the current subgoal. With the same trajectories rewritten in that style, ReAct beat ReAct-IM clearly overall and on five of six task types. ReAct-IM often failed to recognise when a subgoal was done or what the next one should be, and could not guess where objects would be. So the gain comes from thoughts that reason (plan, judge progress, use commonsense), beyond simply echoing feedback.
 
 > [!exam]- Multiple choice (one answer). In ReAct, what happens when the model produces a thought? (A) The environment returns an observation describing the thought's effect. (B) The thought is appended to the context and the environment is unchanged. (C) The thought is executed as a Wikipedia search. (D) The model's weights are updated with the thought.
 > **Key points:** B; thoughts are actions in the language space; no observation; only the context changes.
@@ -313,7 +313,7 @@ One more limit is not on the ReAct paper's list, though [[AGAI-L10 - ReAct, Refl
 > **False.** PaLM-540B is frozen and prompted with a few examples.
 
 > [!card]- True or false: on HotpotQA, ReAct had no failures caused by hallucination in the authors' sample.
-> **True.** Hallucination caused 0% of ReAct's failures, 56% of chain-of-thought's.
+> **True.** Hallucination caused none of ReAct's failures and most of chain-of-thought's.
 
 > [!card]- True or false: the Act baseline removes actions and observations from ReAct trajectories.
 > **False.** Act removes thoughts; CoT removes actions and observations.

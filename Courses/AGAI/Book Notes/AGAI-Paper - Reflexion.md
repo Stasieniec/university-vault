@@ -40,7 +40,7 @@ People learn hard tasks in a few attempts by thinking about what went wrong and 
 
 The Actor's prompt holds both, so it acts on recent detail and on lessons from earlier trials. To fit the context window, long-term memory keeps only the last $\Omega$ reflections: 3 for the household game and question answering, 1 for code.
 
-The paper and Lecture 10 call the store of reflections **episodic memory**. Lecture 8's list of memory types would file a stored lesson about how to act under **procedural memory**, so the same thing gets different names depending on the source; Lab 3 also calls its lesson episodic.
+The paper and Lecture 10 call the store of reflections **episodic memory**. Lecture 8's list of memory types would file a stored lesson about how to act under **procedural memory**, so the same thing gets different names depending on the source. Lecture 8 files it under procedural memory, the classification it says to use. Lab 3 calls its lesson episodic.
 
 ```mermaid
 flowchart LR
@@ -81,7 +81,7 @@ The paper prints the loop condition with "or" and starts $t$ at 0; read as above
 
 ### Why it is called reinforcement learning
 
-The authors map Reflexion onto RL. The policy is $\pi_\theta(a_i \mid s_i)$ with parameters $\theta = \{M_a, mem\}$: a fixed language model together with a memory. Learning changes $mem$, never the weights. The evaluator's scalar reward plays the role of the [[Reward Signal|reward signal]], and the reflection turns it into what the authors call a "semantic gradient": a direction for improvement in words, such as "look for the desk lamp first". The authors contrast this with "policy or value-based learning", whose scalar or vector rewards make accurate credit assignment hard. (The paper does not mention policy gradients. As a link to the course's RL part: in [[Policy Gradient Methods|policy gradient methods]] a scalar return nudges weights a little at a time, while one reflection can point at the exact step to change.)
+The authors map Reflexion onto RL. The policy is $\pi_\theta(a_i \mid s_i)$ with parameters $\theta = \{M_a, mem\}$: a fixed language model together with a memory. Learning changes $mem$, never the weights. The evaluator's scalar reward plays the role of the [[Reward Signal|reward signal]], and the reflection turns it into what the authors call a "semantic gradient": a direction for improvement in words, such as "I should have looked for the desklamp first". The authors contrast this with "policy or value-based learning", whose scalar or vector rewards make accurate credit assignment hard. (The paper does not mention policy gradients. As a link to the course's RL part: in [[Policy Gradient Methods|policy gradient methods]] a scalar return nudges weights a little at a time, while one reflection can point at the exact step to change.)
 
 The advantages they claim over policy or value-based RL:
 - it is lightweight: no fine-tuning of the model;
@@ -141,7 +141,7 @@ The reflection does what a scalar 0 cannot: it names the faulty part of the plan
 
 - **Without reflection, retrying does nothing.** Baselines given more trials at temperature 0.7 solved none of the tasks they failed in the first trial.
 - **With reflection, every actor improves** over several trials (each failed task is retried until 3 consecutive failures). ReAct + Reflexion gains about 20 points over ReAct alone. Even CoT (GT), which has the answer somewhere in its context, gets 39% of questions wrong at first; reflection raises its accuracy by 14 points.
-- **Ablation: is it memory or reflection?** Adding just the previous failed trajectory to the prompt (episodic memory without a reflection) helps a little. Adding the reflection on top gives another 8 points. So writing down *why* it failed adds learning beyond seeing *that* it failed, which the authors read as reflection-guided refinement beating refinement alone.
+- **Ablation, with CoT (GT) as the Actor: is it memory or reflection?** Adding just the previous failed trajectory to the prompt (episodic memory without a reflection) helps a little. Adding the reflection on top gives another 8 points. So writing down *why* it failed adds learning beyond seeing *that* it failed, which the authors read as reflection-guided refinement beating refinement alone.
 
 ### Programming
 
@@ -268,8 +268,8 @@ Without tests, the agent cannot tell whether its code is right, so it keeps edit
 > [!card]- What is updated when a Reflexion agent learns?
 > The memory text; the model's weights stay frozen.
 
-> [!card]- What do the authors call the reflection's role in learning?
-> A "semantic gradient": a direction for improvement in words.
+> [!card]- In Reflexion's RL framing, what does a reflection turn the scalar reward into?
+> A semantic gradient: a direction for improvement written in words.
 
 > [!card]- What is Reflexion's name for a direction for improvement written in words?
 > A semantic gradient.
@@ -290,7 +290,7 @@ Without tests, the agent cannot tell whether its code is right, so it keeps edit
 > They solved none of the tasks they failed at first.
 
 > [!card]- What does adding a reflection give beyond replaying the last failed trajectory?
-> Further improvement (about 8 points on HotpotQA with ground-truth context).
+> A further gain: knowing why it failed adds to seeing that it failed.
 
 > [!card]- Why does Reflexion underperform GPT-4 alone on MBPP Python?
 > Its own unit tests pass wrong solutions (false positives), so wrong code is submitted.
