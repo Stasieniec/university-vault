@@ -154,8 +154,8 @@ Fri 18 Dec, 13:00-15:00, 40%. It covers the material after the midterm: Sileno's
 | [[AGAI-L09 - Agentic Retrieval]] | draft (final check running) |
 | [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems]] | draft |
 | [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]] | complete |
-| [[AGAI-Paper - ReAct]] | draft |
-| [[AGAI-Paper - Reflexion]] | draft |
+| [[AGAI-Paper - ReAct]] | complete |
+| [[AGAI-Paper - Reflexion]] | complete |
 
 ---
 
