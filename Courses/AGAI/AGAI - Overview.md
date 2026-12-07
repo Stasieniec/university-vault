@@ -173,7 +173,7 @@ Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure 
 | [[AGAI-Paper - ReAct]] | complete |
 | [[AGAI-Paper - Reflexion]] | complete |
 | [[AGAI-L11 - Agentic AI Evaluation]] | complete |
-| [[AGAI-L12 - Agentic Societies]] | draft |
+| [[AGAI-L12 - Agentic Societies]] | complete |
 | [[AGAI-Lab05 - Coding Agents and Exam Revision]] | complete |
 
 ---

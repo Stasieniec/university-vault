@@ -1,0 +1,747 @@
+# Lecture 12 (guest lecture, agentic societies): Schelling's model against
+# generative agent-based modelling, orchestration against simulation, Social
+# Simulacra, Generative Agents (retrieval terms, reflection, planning and
+# reacting, dialogue), Concordia (Game Master, grounded variables, components,
+# sequential and quasi-simultaneous timelines), what the modeller specifies in
+# ABMs, RL and generative simulations, S³ memory and validation, OASIS exposure
+# and scale, survey and interview personas, persona failure modes, verification,
+# calibration, robustness and validation, equifinality, the evidence-to-claim
+# table, the minimal validation requirement, PIMMUR, exploration against
+# decision-making.
+# Source: the lecture note named below. Deliberately avoided: study years and
+# percentages, the believability ranking's exact order beyond "full system most
+# often taken for real", the Isabella score values, Park et al.'s weights and
+# decay factor (outside the course material), Concordia's per-component update
+# from the paper (outside the course material), and the party attendance count.
+course: AGAI
+lecture: AGAI-L12
+title: "L12 Agentic societies"
+sort: 21
+note: "AGAI-L12 - Agentic Societies"
+questions:
+
+  - id: agai-3y9pvk
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [Generative Agent-Based Modelling]
+    section: "Large language models change the agent"
+    prompt: In a generative agent-based model, what takes the place of each agent's behavioural rule?
+    options:
+      - id: a
+        text: An LLM policy conditioned on a persona written in text
+        correct: true
+      - id: b
+        text: A reward function the agent learns to maximise
+        why: Rewards are what the modeller specifies in reinforcement learning.
+      - id: c
+        text: A tolerance threshold fitted to survey data
+        why: A threshold such as Schelling's τ is exactly the kind of rule a classic ABM uses.
+    why: >-
+      The loop of observation, decision and action stays; the decision moves from
+      a rule f to an LLM policy π acting from a text persona.
+
+  - id: agai-vdb2a8
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Agent-Based Modelling]
+    section: "Before LLMs: simple rules, complex behaviour"
+    prompt: >-
+      A Schelling agent moves when the share of other-group neighbours is at
+      least its tolerance τ. What does a low τ say about the agent?
+    options:
+      - id: a
+        text: It moves once most of its neighbours are from the other group
+        why: That is a high τ. A low threshold is reached by a small share of other-group neighbours.
+      - id: b
+        text: It moves even when few of its neighbours are from the other group
+        correct: true
+      - id: c
+        text: It wants few of its neighbours to be from its own group
+        why: The share of same-group neighbours it wants is 1 − τ, which is large when τ is low.
+    why: >-
+      A low τ is a demanding agent. With τ = 0.3 it wants about 70% of its
+      neighbours alike and moves as soon as 30% are from the other group.
+
+  - id: agai-tswqb3
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Agent-Based Modelling]
+    section: "Before LLMs: simple rules, complex behaviour"
+    statement: >-
+      In Schelling's model, segregation arises once agents want most of their
+      neighbours to be alike.
+    answer: false
+    why: >-
+      Wanting only about a third of one's neighbours alike is already enough.
+      Nobody wants a segregated city; it emerges.
+
+  - id: agai-mx8hh5
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System, Generative Agent-Based Modelling]
+    section: "Large language models change the agent"
+    prompt: What distinguishes social simulation from multi-agent orchestration?
+    options:
+      - id: a
+        text: An orchestrator splits a specific task among specialised agents to complete it
+        why: That describes orchestration, whose aim is finishing a task.
+      - id: b
+        text: Agents learn from a reward the modeller defines for each role
+        why: Rewards belong to reinforcement learning; generative simulations specify no rewards.
+      - id: c
+        text: Agents with roles interact through a shared environment to generate possible outcomes
+        correct: true
+    why: >-
+      Both are multi-agent systems. Orchestration coordinates agents to tackle a
+      specific task; social simulation lets agents with roles interact through an
+      environment to generate different possible outcomes.
+
+  - id: agai-k6fupj
+    type: multi
+    difficulty: easy
+    level: remember
+    topics: [Generative Agent-Based Modelling]
+    section: "Social Simulacra (2022): one model writes a community"
+    prompt: Which building blocks of agentic societies did Social Simulacra already have?
+    options:
+      - id: a
+        text: Persona creation and conditioning
+        correct: true
+      - id: b
+        text: Social interaction through generated text
+        correct: true
+      - id: c
+        text: Memory of earlier events
+        why: Memory is one of the things Social Simulacra lacked; each generation is one shot.
+      - id: d
+        text: Reflection on past behaviour
+        why: Reflection is missing too, along with interaction protocols.
+    why: >-
+      Social Simulacra had personas, heterogeneous populations and interaction via
+      text generation. It lacked memory, interaction protocols and reflection.
+
+  - id: agai-nk9hck
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Simulation Validation]
+    section: "Social Simulacra (2022): one model writes a community"
+    prompt: >-
+      People mistook Social Simulacra's generated conversations for real Reddit
+      conversations more often than human-written ones. What does this support?
+    options:
+      - id: a
+        text: Its output is plausible
+        correct: true
+      - id: b
+        text: Its community behaves like a real one
+        why: Believability says nothing about how a real community would behave.
+      - id: c
+        text: The simulation can predict how a rule change affects a real forum
+        why: That would need the simulation to predict an intervention correctly.
+    why: >-
+      Looking believable supports "outputs are plausible". Stronger claims need
+      stronger evidence, up to predicting an intervention for counterfactual claims.
+
+  - id: agai-t9t45m
+    type: match
+    difficulty: medium
+    level: understand
+    topics: [Generative Agents]
+    section: "Memory: a stream with retrieval on top"
+    prompt: Assign each description to the term of the Generative Agents retrieval score.
+    targets:
+      - Recency
+      - Importance
+      - Relevance
+    pairs:
+      - id: a
+        text: Exponential decay over the time steps
+        target: Recency
+      - id: b
+        text: An LLM rates the memory from 1 to 10
+        target: Importance
+      - id: c
+        text: Cosine similarity of query and memory embeddings
+        target: Relevance
+      - id: d
+        text: Keeps rare, significant events from being drowned out by routine ones
+        target: Importance
+    why: >-
+      The score adds recency, importance and relevance. Importance is the LLM
+      rating, so a party invitation outranks "desk is idle".
+
+  - id: agai-993494
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Generative Agents, Agent Memory]
+    section: "Memory: a stream with retrieval on top"
+    statement: >-
+      Before each decision, a generative agent summarises its whole memory
+      stream into the prompt.
+    answer: false
+    why: >-
+      There is too much memory to summarise and it is too diverse, so the agent
+      retrieves the top-scoring memories instead.
+
+  - id: agai-mczwgk
+    type: order
+    difficulty: medium
+    level: remember
+    topics: [Generative Agents]
+    section: "Reflection: higher-level memories"
+    prompt: Put the steps of reflection in Generative Agents in order.
+    items:
+      - id: a
+        text: Retrieve the 100 most recent memories.
+      - id: b
+        text: Ask the LLM for three questions about their subjects.
+      - id: c
+        text: Retrieve relevant memories for each question.
+      - id: d
+        text: Ask the LLM for high-level insights from those memories.
+      - id: e
+        text: Store the insights in the memory stream.
+    why: >-
+      Questions come from recent memories, answers from retrieval, and the
+      insights go back into the stream, where they can be reflected upon again.
+
+  - id: agai-tfmyw6
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Generative Agents]
+    section: "Planning, reacting and dialogue"
+    prompt: >-
+      A generative agent is following its day plan when it sees its son taking a
+      walk. What does the agent do at this step?
+    options:
+      - id: a
+        text: Keeps to the plan, since the day was decomposed into steps in advance
+        why: Plans are constantly adapted to observations; the decomposition is not fixed.
+      - id: b
+        text: Decides whether to react; if it does, it replans and may start a dialogue
+        correct: true
+      - id: c
+        text: Reflects on its 100 most recent memories before choosing an action
+        why: Reflection builds higher-level memories; deciding whether to react is part of planning.
+    why: >-
+      Each step the agent perceives, retrieves memories and decides whether to
+      react. If not, it continues the plan; if so, it replans, much like ReAct.
+
+  - id: agai-bzjcgf
+    type: single
+    difficulty: easy
+    level: apply
+    topics: [Generative Agent-Based Modelling]
+    section: "The GM is a generative agent"
+    prompt: >-
+      In Concordia, Alice has €20 and says "I spend €50". What does the Game
+      Master record?
+    options:
+      - id: a
+        text: A successful purchase, leaving Alice with a negative balance
+        why: The GM checks grounded variables so the world stays consistent.
+      - id: b
+        text: A description of the purchase, leaving the money for the LLM to track
+        why: Without the check, an LLM narrating the world could let Alice spend money she does not have.
+      - id: c
+        text: A failed transaction, after checking the grounded variable for her money
+        correct: true
+    why: >-
+      The GM checks money = €20, so the event is "Transaction fails". Spending
+      €10 would succeed and set her money to €10.
+
+  - id: agai-8dbfwn
+    type: multi
+    difficulty: easy
+    level: remember
+    topics: [Generative Agent-Based Modelling]
+    section: "Concordia (2023): the Game Master"
+    prompt: Which are responsibilities of Concordia's Game Master?
+    options:
+      - id: a
+        text: Keep the state of the world consistent
+        correct: true
+      - id: b
+        text: Tell the agents the observable state
+        correct: true
+      - id: c
+        text: Decide the effects of agents' actions
+        correct: true
+      - id: d
+        text: Resolve conflicts between actions
+        correct: true
+      - id: e
+        text: Choose each agent's next action
+        why: Agents send action attempts themselves; the GM decides what they lead to.
+      - id: f
+        text: Write each agent's persona
+        why: Personas and component types come from the modeller.
+    why: >-
+      The GM is a Dungeon Master for agents: it keeps the world consistent, says
+      what agents observe, decides effects and resolves conflicts.
+
+  - id: agai-nhbjp5
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Generative Agent-Based Modelling]
+    section: "The GM is a generative agent"
+    prompt: >-
+      In a Concordia simulation, the agent listed first keeps getting the last
+      item in a shop whenever several agents want it at the same time. Which
+      setting removes that advantage?
+    options:
+      - id: a
+        text: Quasi-simultaneous resolution, with a random order within each time slot
+        correct: true
+      - id: b
+        text: Sequential resolution, with each action resolved before the next agent acts
+        why: A fixed sequence keeps the same agent first, so the advantage stays.
+      - id: c
+        text: A second Game Master, such as a PhoneGM, for part of the world
+        why: Several GMs split the world between them; the order of resolution is unchanged.
+    why: >-
+      In quasi-simultaneous mode all agents act in a time slot and the GM resolves
+      them in randomised order, so nobody systematically acts first.
+
+  - id: agai-4swxm4
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Generative Agent-Based Modelling]
+    section: "The GM is a generative agent"
+    statement: >-
+      In Concordia's quasi-simultaneous timeline, the order of resolution within a
+      time slot is fixed.
+    answer: false
+    why: >-
+      The order within a time slot is randomised; then the game clock moves on to
+      the next slot.
+
+  - id: agai-b9htwu
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Generative Agent-Based Modelling, Agent Memory]
+    section: "Memory as a set of components"
+    statement: >-
+      A Concordia agent chooses its action from its components, which summarise
+      its memory.
+    answer: true
+    why: >-
+      Only components matter for action taking: observations and memories are
+      assumed to be integrated into them. The agent acts, then updates its
+      components from the outcome.
+
+  - id: agai-68ckse
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Generative Agent-Based Modelling, Reinforcement Learning]
+    section: "A paradigm shift"
+    prompt: Where an ABM modeller writes behavioural rules, a reinforcement learning modeller specifies ___.
+    options:
+      - id: a
+        text: text personas
+        why: Text personas are what a generative simulation is given instead of rules or utilities.
+      - id: b
+        text: rewards or utilities
+        correct: true
+      - id: c
+        text: grounded variables
+        why: Grounded variables are quantities Concordia's Game Master keeps consistent.
+    why: >-
+      ABMs specify rules, RL specifies what counts as success, and generative
+      simulations need neither, only text, which is powerful and dangerous.
+
+  - id: agai-vt8ca7
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory, Generative Agents]
+    section: "S³: the Social-network Simulation System"
+    prompt: How does an S³ agent's memory differ from the memory of Generative Agents?
+    options:
+      - id: a
+        text: A full log scored by recency, importance and relevance
+        why: That is the memory stream of Generative Agents.
+      - id: b
+        text: A set of components whose types the modeller decides
+        why: Components are how Concordia structures working memory.
+      - id: c
+        text: A curated pool scored by recency, relevance and authenticity
+        correct: true
+    why: >-
+      S³ keeps a curated memory pool and replaces importance with authenticity:
+      who the source of a post is.
+
+  - id: agai-368329
+    type: cloze
+    difficulty: medium
+    level: remember
+    topics: [Agent Memory]
+    section: "S³: the Social-network Simulation System"
+    prompt: In S³, a post from a mutual follower scores higher than a platform recommendation on ___.
+    options:
+      - id: a
+        text: authenticity
+        correct: true
+      - id: b
+        text: relevance
+        why: Relevance is the cosine similarity between agent and post.
+      - id: c
+        text: importance
+        why: Importance is the LLM rating in Generative Agents; S³ scores authenticity in its place.
+    why: >-
+      Authenticity, also called authority, ranks the source: mutual follower, then
+      one-way follow, then platform recommendation.
+
+  - id: agai-97wku5
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [Simulation Validation]
+    section: "How validation is done today"
+    prompt: Which validation approaches did S³ use?
+    options:
+      - id: a
+        text: Comparison with real data
+        correct: true
+      - id: b
+        text: Comparison with other models
+        correct: true
+      - id: c
+        text: Human judgment of plausibility
+        why: Human judgment was how Social Simulacra and Generative Agents were validated.
+      - id: d
+        text: Internal consistency across runs
+        why: Internal consistency, with known phenomena, was OASIS's approach.
+    why: >-
+      S³ starts from real users and scores individual and collective predictions
+      against them, and compares with other models.
+
+  - id: agai-gjhzxd
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Recommender System, Generative Agent-Based Modelling]
+    section: "OASIS: a million agents and a feed"
+    prompt: What does OASIS's algorithmic feed add to a social network simulation?
+    options:
+      - id: a
+        text: Authenticity, since each post is weighted by who its source is
+        why: Authenticity scoring belongs to S³'s memory pool.
+      - id: b
+        text: Exposure, since what an agent can react to depends on what it is shown
+        correct: true
+      - id: c
+        text: Consistency, since a Game Master checks every quantity agents change
+        why: That is Concordia's Game Master with its grounded variables.
+    why: >-
+      With a feed the platform becomes part of the simulation: the recommender
+      decides what each agent sees and so what it can react to.
+
+  - id: agai-7ay788
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Generative Agent-Based Modelling]
+    section: "OASIS: a million agents and a feed"
+    statement: >-
+      In OASIS, the same agents simulated inside larger networks gave more
+      diverse opinions.
+    answer: true
+    why: >-
+      With more agents around, their opinions were more diverse and judged more
+      helpful. Whether more scale means more truth stays open.
+
+  - id: agai-x4yg35
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Generative Agent-Based Modelling]
+    section: "From human to agent: where personas come from"
+    prompt: What is a drawback of building personas from surveys, compared with interviews?
+    options:
+      - id: a
+        text: They are small in scale and hard to make representative
+        why: Small scale and unrepresentativeness are drawbacks of interviews; surveys are mostly representative and large.
+      - id: b
+        text: They give no demographics about the respondent
+        why: Surveys such as ANES give demographics as well as feeling thermometers.
+      - id: c
+        text: Each response can become a behavioural instruction
+        correct: true
+    why: >-
+      Respondents must answer every question, so the persona turns each answer into
+      behaviour. Interviews contain only what people care about, but are smaller
+      and thematic.
+
+  - id: agai-gfbzzz
+    type: match
+    difficulty: hard
+    level: apply
+    topics: [Generative Agent-Based Modelling]
+    section: "A persona is not a person"
+    prompt: Name the persona failure each observation shows.
+    targets:
+      - Flattening
+      - Essentialization
+      - Generative exaggeration
+      - Homophily overestimation
+    pairs:
+      - id: a
+        text: Simulated nurses answer far more alike than real nurses do
+        target: Flattening
+      - id: b
+        text: An agent told "you are a conservative" lets that fact decide everything
+        target: Essentialization
+      - id: c
+        text: Agents given a user's biography and tweets post more toxic content than the user
+        target: Generative exaggeration
+      - id: d
+        text: A generated friendship network has realistic density but too few cross-party links
+        target: Homophily overestimation
+    why: >-
+      Flattening is too little variance within a group, essentialization makes an
+      identity too causal, more context exaggerates, and generated networks
+      overweight similarity.
+
+  - id: agai-43p9mb
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Simulation Validation]
+    section: "A persona is not a person"
+    prompt: >-
+      A simulated population matches a national survey's average answer on
+      every question. Which claim does this evidence support?
+    options:
+      - id: a
+        text: It reproduces aggregate statistics
+        correct: true
+      - id: b
+        text: Its population resembles the real one
+        why: Matching means can hide too little variation and wrong regression relationships.
+      - id: c
+        text: It can predict a policy change's effect
+        why: Counterfactual claims need the simulation to predict an intervention.
+    why: >-
+      Matching the average supports "aggregate statistic reproduced". The
+      responses may still vary too little, relate to age or income differently,
+      or shift with small prompt changes.
+
+  - id: agai-ry3msb
+    type: match
+    difficulty: medium
+    level: apply
+    topics: [Simulation Validation]
+    section: "Evaluation, verification, validation"
+    prompt: Name the activity each check belongs to.
+    targets:
+      - Verification
+      - Calibration
+      - Robustness
+      - Validation
+    pairs:
+      - id: a
+        text: Confirming the code implements the conceptual model without errors
+        target: Verification
+      - id: b
+        text: Choosing the parameters that best fit observed data
+        target: Calibration
+      - id: c
+        text: Rerunning with other seeds, prompts and LLMs to see if the result holds
+        target: Robustness
+      - id: d
+        text: Checking the model is accurate enough to predict a policy's effect
+        target: Validation
+    why: >-
+      Validation is accuracy for an intended application. The other three can all
+      hold while the simulation is still an invalid model of humans.
+
+  - id: agai-vju8w5
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Simulation Validation]
+    section: "Evaluation, verification, validation"
+    statement: >-
+      A simulation that is verified, calibrated and robust can still be an
+      invalid model of humans.
+    answer: true
+    why: >-
+      Validity is accuracy for a specific purpose under specific conditions, which
+      correct code, fitted parameters and stable results do not establish.
+
+  - id: agai-pg2tjg
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Simulation Validation]
+    section: "What are we validating?"
+    prompt: >-
+      One simulation uses a homophily parameter, another a recommender system.
+      Both reproduce the polarisation measured on a real platform. What follows
+      about the real platform's mechanism?
+    options:
+      - id: a
+        text: The recommender drives it, since it is the more realistic mechanism
+        why: Realism of a mechanism is not evidence; both reach the same end state.
+      - id: b
+        text: The match cannot tell which mechanism is at work
+        correct: true
+      - id: c
+        text: Homophily drives it, since the simpler mechanism should be preferred
+        why: Simplicity does not decide it; aggregate agreement cannot pick a mechanism.
+    why: >-
+      This is equifinality: different mechanisms reaching the same end state.
+      Correct macro outcomes do not mean a correct mechanism.
+
+  - id: agai-av6v46
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Simulation Validation]
+    section: "Not all validation is equally strong"
+    prompt: >-
+      A team wants to use its simulated city to say what a rent cap would do.
+      Which evidence may support that claim?
+    options:
+      - id: a
+        text: It matches the real distribution of household incomes
+        why: Matching distributions supports "population resembles target".
+      - id: b
+        text: It predicts survey data held out from fitting
+        why: Predicting held-out data supports generalisation beyond the fitted data.
+      - id: c
+        text: It correctly predicted the effect of an earlier real intervention
+        correct: true
+    why: >-
+      Only predicting an intervention may support counterfactual claims, and even
+      then only "may".
+
+  - id: agai-uhq2hh
+    type: multi
+    difficulty: easy
+    level: remember
+    topics: [Simulation Validation]
+    section: "A minimal validation requirement"
+    prompt: Which belong to the minimal validation requirement for a simulation?
+    options:
+      - id: a
+        text: Purpose alignment
+        correct: true
+      - id: b
+        text: External grounding
+        correct: true
+      - id: c
+        text: Robustness
+        correct: true
+      - id: d
+        text: Believability
+        why: Looking believable supports only "outputs are plausible".
+      - id: e
+        text: Calibration
+        why: Fitting parameters to data is a separate step; a calibrated model can still be invalid.
+    why: >-
+      What exactly is claimed, what real-world evidence tests it, and whether the
+      conclusion survives reasonable changes.
+
+  - id: agai-txmwtg
+    type: multi
+    difficulty: medium
+    level: apply
+    topics: [Simulation Validation]
+    section: "PIMMUR: making sure phenomena emerge"
+    prompt: >-
+      In a study, every agent gets the same persona and is told the study is
+      about echo chambers. Which PIMMUR principles does this break?
+    options:
+      - id: a
+        text: Profile heterogeneity
+        correct: true
+      - id: b
+        text: Unawareness
+        correct: true
+      - id: c
+        text: Memory
+        why: Nothing in the design says agents lose their state between steps.
+      - id: d
+        text: Interaction
+        why: Nothing in the design says agents react to aggregates instead of each other.
+    why: >-
+      One shared persona gives no diversity of backgrounds, and telling agents the
+      hypothesis invites them to produce what they think is expected.
+
+  - id: agai-6cd9u6
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Simulation Validation]
+    section: "PIMMUR: making sure phenomena emerge"
+    prompt: >-
+      Each round, agents receive the share of the population holding each opinion
+      and update their own opinion from it. Which PIMMUR principle does this break?
+    options:
+      - id: a
+        text: Interaction
+        correct: true
+      - id: b
+        text: Memory
+        why: Memory concerns keeping internal state across time, which this design does not touch.
+      - id: c
+        text: Unawareness
+        why: Nothing in the design tells the agents the hypothesis or how they are evaluated.
+    why: >-
+      Interaction asks that agents react to the specific actions of others, or to an
+      environment others shaped, instead of to aggregates the researcher provides.
+
+  - id: agai-u9fmps
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Simulation Validation]
+    section: "PIMMUR: making sure phenomena emerge"
+    prompt: The PIMMUR principle that agents must not know the hypothesis or evaluation criteria is ___.
+    options:
+      - id: a
+        text: minimal control
+        why: Minimal control limits context and action space to the essentials.
+      - id: b
+        text: unawareness
+        correct: true
+      - id: c
+        text: realism
+        why: Realism asks for empirical data from real societies as the reference.
+    why: >-
+      Agents that know the hypothesis adjust to perceived expectations: told "this
+      is a study of echo chambers", they may produce one.
+
+  - id: agai-wc8suf
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Simulation Validation]
+    section: "Useful, but for what?"
+    prompt: Which use of an agentic society needs the strongest validation?
+    options:
+      - id: a
+        text: Generating hypotheses for later studies
+        why: Hypothesis generation sits at the exploration end, where less validation is required.
+      - id: b
+        text: Prototyping the design of a platform
+        why: Design prototyping is closer to exploration than policy prediction.
+      - id: c
+        text: Predicting the effect of a new policy
+        correct: true
+    why: >-
+      The bar rises from exploration (world building, hypotheses, prototypes) to
+      decision-making (policy prediction, replacing human experiments).
