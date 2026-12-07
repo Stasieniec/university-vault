@@ -354,7 +354,7 @@ Full model answers are in the exam questions below.
 > [!exam]- A researcher builds a simulation to study echo chambers. All agents share one persona; each agent's prompt states "You are taking part in a study on echo chambers; you prefer to talk to like-minded people"; at each step agents receive the current share of agents holding each opinion, and their prompt is rebuilt from scratch without any record of earlier steps. Which PIMMUR principles are violated? Justify each.
 > **Key points:** profile heterogeneity (one persona); unawareness (told the hypothesis); minimal control (the prompt hands every agent the behaviour under study); interaction (researcher-provided aggregates); memory (stateless); realism only if claims about real human dynamics are made without empirical reference.
 >
-> **Profile heterogeneity** is violated: one shared persona gives no diversity of backgrounds, so results reflect a single model distribution. **Unawareness** is violated: the agents are told the hypothesis (a study on echo chambers) and may produce what they think is expected. **Minimal control** is violated: the prompt hands every agent the very behaviour under study, so any echo chamber was put in by the researcher. (A preference that varies across individual personas, as in the Schelling City example, would instead be part of profile design.) **Interaction** is violated: agents react to statistical aggregates provided by the researcher instead of to the specific actions of other agents. **Memory** is violated: prompts are rebuilt statelessly, so nothing is internalised and retained across time. **Realism** would also be violated if the researcher claims the result resembles real human echo chambers without comparing to empirical data from real societies.
+> **Profile heterogeneity** is violated: one shared persona gives no diversity of backgrounds, so results reflect a single model distribution. **Unawareness** is violated: the agents are told the hypothesis (a study on echo chambers) and may produce what they think is expected. **Minimal control** is violated: the prompt hands every agent the very behaviour under study, so any echo chamber was put in by the researcher. (An added distinction: a preference that varies across individual personas, as in the Schelling City example, would instead be part of profile design.) **Interaction** is violated: agents react to statistical aggregates provided by the researcher instead of to the specific actions of other agents. **Memory** is violated: prompts are rebuilt statelessly, so nothing is internalised and retained across time. **Realism** would also be violated if the researcher claims the result resembles real human echo chambers without comparing to empirical data from real societies.
 
 > [!exam]- Multiple choice (one answer). In the retrieval score of Generative Agents, which term is obtained by asking the language model to rate a memory on a scale from 1 to 10?
 > **Key points:** importance is the LLM rating; recency is exponential decay over the time steps; relevance is cosine similarity of embeddings; authenticity belongs to S³.
@@ -408,8 +408,8 @@ Full model answers are in the exam questions below.
 > [!card]- How does multi-agent orchestration differ from social simulation in its aim?
 > Orchestration tackles a specific task; simulation generates possible outcomes of agent behaviour.
 
-> [!card]- In Social Simulacra's believability study, which version was most often mistaken for real conversations?
-> The full system, more often than human-written conversations.
+> [!card]- What does Social Simulacra's believability study show, and what does it not show?
+> The conversations are plausible; not that the community would behave like a real one.
 
 > [!card]- What does Social Simulacra lack compared with later agentic societies?
 > Memory, interaction protocols and reflection.
@@ -459,8 +459,14 @@ Full model answers are in the exam questions below.
 > [!card]- In Concordia's quasi-simultaneous timeline, how is the order of actions within a time slot decided?
 > It is randomised.
 
-> [!card]- What must a modeller specify in an ABM, in RL, and in a generative simulation?
-> Rules; rewards or utilities; no rules or utilities, only text personas.
+> [!card]- What does the modeller specify in a classic agent-based model?
+> The behavioural rules.
+
+> [!card]- What does the modeller specify in reinforcement learning?
+> What counts as success: rewards or utilities.
+
+> [!card]- What does the modeller specify in a generative agentic simulation?
+> No rules, utilities or maths: the LLM's pre-training supplies behaviour.
 
 > [!card]- How does S³ score the authenticity of a post?
 > By source: a mutual follower outranks a one-way follow, which outranks a platform recommendation.
@@ -470,6 +476,9 @@ Full model answers are in the exam questions below.
 
 > [!card]- Why can survey answers make poor personas?
 > Every answer, even on things people barely care about, becomes a behavioural instruction.
+
+> [!card]- What is the advantage of interview-based personas over survey-based ones?
+> Richer individual grounding: people talk only about what they care about.
 
 > [!card]- Name the five factors that determine the outcome of an agentic society simulation.
 > Foundation LLM, agent design, interaction structure, environment, simulation mechanics.
@@ -516,10 +525,22 @@ Full model answers are in the exam questions below.
 > [!card]- What are the three parts of a minimal validation requirement?
 > Purpose alignment, external grounding, robustness.
 
-> [!card]- What does the Minimal-Control principle of PIMMUR demand?
+> [!card]- Which uses of an agentic society need the strongest validation?
+> Decision-making uses, such as policy prediction and replacing human experiments.
+
+> [!card]- What does the minimal control principle of PIMMUR demand?
 > Only essential context and action space, so behaviour is not induced by researcher cues.
 
-> [!card]- What does the Unawareness principle of PIMMUR demand?
+> [!card]- What does the profile heterogeneity principle of PIMMUR demand?
+> Agents with diverse backgrounds, avoiding a single model's distribution.
+
+> [!card]- What does the interaction principle of PIMMUR demand?
+> Agents react to others' specific actions instead of aggregates the researcher provides.
+
+> [!card]- What does the realism principle of PIMMUR demand?
+> Claims of human-like dynamics use empirical data from real societies as reference.
+
+> [!card]- What does the unawareness principle of PIMMUR demand?
 > Agents do not know the hypothesis, design or evaluation criteria.
 
 > [!card]- True or false: In Generative Agents, relevance is an LLM rating of each memory from 1 to 10.

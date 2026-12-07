@@ -71,7 +71,7 @@ questions:
     topics: [Agent-Based Modelling]
     section: "Before LLMs: simple rules, complex behaviour"
     statement: >-
-      In Schelling's model, segregation arises once agents want most of their
+      In Schelling's model, segregation needs agents that want most of their
       neighbours to be alike.
     answer: false
     why: >-
@@ -126,8 +126,8 @@ questions:
 
   - id: agai-nk9hck
     type: single
-    difficulty: hard
-    level: analyze
+    difficulty: medium
+    level: understand
     topics: [Simulation Validation]
     section: "Social Simulacra (2022): one model writes a community"
     prompt: >-
@@ -289,8 +289,8 @@ questions:
 
   - id: agai-nhbjp5
     type: single
-    difficulty: hard
-    level: analyze
+    difficulty: medium
+    level: apply
     topics: [Generative Agent-Based Modelling]
     section: "The GM is a generative agent"
     prompt: >-
@@ -299,14 +299,14 @@ questions:
       setting removes that advantage?
     options:
       - id: a
-        text: Quasi-simultaneous resolution, with a random order within each time slot
+        text: Quasi-simultaneous resolution
         correct: true
       - id: b
-        text: Sequential resolution, with each action resolved before the next agent acts
-        why: A fixed sequence keeps the same agent first, so the advantage stays.
+        text: Sequential resolution of actions
+        why: Agents act and are resolved one after another in a set sequence, so the same agent stays first.
       - id: c
-        text: A second Game Master, such as a PhoneGM, for part of the world
-        why: Several GMs split the world between them; the order of resolution is unchanged.
+        text: Adding a second Game Master
+        why: Several GMs split the world between them, for example a PhoneGM for meetings; that does not change who goes first.
     why: >-
       In quasi-simultaneous mode all agents act in a time slot and the GM resolves
       them in randomised order, so nobody systematically acts first.
@@ -370,17 +370,17 @@ questions:
     prompt: How does an S³ agent's memory differ from the memory of Generative Agents?
     options:
       - id: a
-        text: A full log scored by recency, importance and relevance
+        text: A full log of everything the agent observes
         why: That is the memory stream of Generative Agents.
       - id: b
         text: A set of components whose types the modeller decides
         why: Components are how Concordia structures working memory.
       - id: c
-        text: A curated pool scored by recency, relevance and authenticity
+        text: A curated pool of posts
         correct: true
     why: >-
-      S³ keeps a curated memory pool and replaces importance with authenticity:
-      who the source of a post is.
+      S³ curates which posts enter memory instead of logging every observation
+      and retrieving from the full stream.
 
   - id: agai-368329
     type: cloze
@@ -404,28 +404,28 @@ questions:
       one-way follow, then platform recommendation.
 
   - id: agai-97wku5
-    type: multi
+    type: single
     difficulty: medium
-    level: remember
+    level: apply
     topics: [Simulation Validation]
     section: "How validation is done today"
-    prompt: Which validation approaches did S³ use?
+    prompt: >-
+      A team turns thousands of real users into agents, then scores each agent's
+      predicted next repost against what that user actually did. Which validation
+      approach is this?
     options:
       - id: a
-        text: Comparison with real data
-        correct: true
+        text: Human judgment
+        why: Nobody judges whether the output looks real; predictions are scored against recorded behaviour.
       - id: b
-        text: Comparison with other models
+        text: Real data
         correct: true
       - id: c
-        text: Human judgment of plausibility
-        why: Human judgment was how Social Simulacra and Generative Agents were validated.
-      - id: d
-        text: Internal consistency across runs
-        why: Internal consistency, with known phenomena, was OASIS's approach.
+        text: Internal consistency
+        why: Internal consistency compares runs of the simulation with each other, such as seeds or parameter sweeps.
     why: >-
-      S³ starts from real users and scores individual and collective predictions
-      against them, and compares with other models.
+      Scoring predictions against what real users did is validation with real
+      data, as S³ did at the individual level.
 
   - id: agai-gjhzxd
     type: single
@@ -433,17 +433,19 @@ questions:
     level: understand
     topics: [Recommender System, Generative Agent-Based Modelling]
     section: "OASIS: a million agents and a feed"
-    prompt: What does OASIS's algorithmic feed add to a social network simulation?
+    prompt: >-
+      Two social network simulations differ only in whether agents see a ranked
+      feed or every post. What does the feed version model that the other cannot?
     options:
       - id: a
-        text: Authenticity, since each post is weighted by who its source is
-        why: Authenticity scoring belongs to S³'s memory pool.
+        text: How much each post's source can be trusted
+        why: Weighing a post by its source is S³'s memory scoring, which needs no feed.
       - id: b
-        text: Exposure, since what an agent can react to depends on what it is shown
+        text: Which posts each reader can react to
         correct: true
       - id: c
-        text: Consistency, since a Game Master checks every quantity agents change
-        why: That is Concordia's Game Master with its grounded variables.
+        text: Whether quantities such as money stay consistent
+        why: Keeping quantities consistent is the job of Concordia's grounded variables.
     why: >-
       With a feed the platform becomes part of the simulation: the recommender
       decides what each agent sees and so what it can react to.
@@ -509,6 +511,9 @@ questions:
       - id: d
         text: A generated friendship network has realistic density but too few cross-party links
         target: Homophily overestimation
+      - id: e
+        text: Simulated retirees' answers barely differ from each other
+        target: Flattening
     why: >-
       Flattening is too little variance within a group, essentialization makes an
       identity too causal, more context exaggerates, and generated networks
@@ -516,8 +521,8 @@ questions:
 
   - id: agai-43p9mb
     type: single
-    difficulty: hard
-    level: analyze
+    difficulty: medium
+    level: apply
     topics: [Simulation Validation]
     section: "A persona is not a person"
     prompt: >-
@@ -552,10 +557,10 @@ questions:
       - Validation
     pairs:
       - id: a
-        text: Confirming the code implements the conceptual model without errors
+        text: Testing that the retrieval score is coded as the design specifies
         target: Verification
       - id: b
-        text: Choosing the parameters that best fit observed data
+        text: Tuning the tolerance until simulated moves match observed relocation rates
         target: Calibration
       - id: c
         text: Rerunning with other seeds, prompts and LLMs to see if the result holds
@@ -563,9 +568,13 @@ questions:
       - id: d
         text: Checking the model is accurate enough to predict a policy's effect
         target: Validation
+      - id: e
+        text: Fixing a bug that lets agents skip their update step
+        target: Verification
     why: >-
-      Validation is accuracy for an intended application. The other three can all
-      hold while the simulation is still an invalid model of humans.
+      Verification checks the code against the conceptual model. Calibration fits
+      parameters to data, robustness reruns under changes, and validation asks
+      about accuracy for an intended application.
 
   - id: agai-vju8w5
     type: truefalse
@@ -650,7 +659,7 @@ questions:
         why: Looking believable supports only "outputs are plausible".
       - id: e
         text: Calibration
-        why: Fitting parameters to data is a separate step; a calibrated model can still be invalid.
+        why: Fitting parameters to data is useful, but it is not one of the requirement's three parts.
     why: >-
       What exactly is claimed, what real-world evidence tests it, and whether the
       conclusion survives reasonable changes.
@@ -699,7 +708,7 @@ questions:
         why: Memory concerns keeping internal state across time, which this design does not touch.
       - id: c
         text: Unawareness
-        why: Nothing in the design tells the agents the hypothesis or how they are evaluated.
+        why: The design says nothing about what the agents are told about the study.
     why: >-
       Interaction asks that agents react to the specific actions of others, or to an
       environment others shaped, instead of to aggregates the researcher provides.
