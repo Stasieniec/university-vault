@@ -15,8 +15,8 @@ questions:
 
   - id: eprm-ahudwe
     type: single
-    difficulty: hard
-    level: analyze
+    difficulty: medium
+    level: apply
     topics: [Kubernetes]
     section: "From containers to orchestration"
     prompt: >-
@@ -25,7 +25,7 @@ questions:
     options:
       - id: a
         text: The API now needs a database container running right next to it
-        why: Docker Compose already starts several containers together on one machine.
+        why: On one machine, Docker Compose is enough to run the API and its database together.
       - id: b
         text: The image must behave exactly the same on laptops and on servers
         why: That is what containers themselves give, with or without an orchestrator.
@@ -34,7 +34,7 @@ questions:
         correct: true
       - id: d
         text: The team wants integration tests that run against a real database
-        why: Compose handles that on one machine, as in the week 3 test setup.
+        why: A test database runs next to the app on one machine; that needs no cluster.
     why: >-
       Placing many copies across machines, restarting what crashes and moving
       work off a dead machine does not scale by hand. That is the orchestrator's
@@ -61,7 +61,7 @@ questions:
         why: Pods are disposable. A dead pod is not moved or repaired; a new one is created.
       - id: d
         text: Nothing changes until an engineer applies the desired state again by hand
-        why: Control loops act whenever actual and desired state differ, without anyone noticing the failure.
+        why: Control loops act on any gap between actual and desired state; no engineer has to step in.
     why: >-
       Actual state is two, desired is four, so a controller has replacement pods
       created and the scheduler assigns them to healthy nodes.
@@ -130,24 +130,24 @@ questions:
         why: The current state is the actual state, which Kubernetes changes to match.
       - id: c
         text: initial
-        why: The control loop keeps comparing with what you declared, at every moment, so there is no single initial target.
+        why: What you declare can change at any time; Kubernetes keeps matching it, not a starting snapshot.
     why: >-
       Controllers compare the desired state with the actual state and act on any
       difference, like a thermostat.
 
   - id: eprm-bkgrwr
     type: cloze
-    difficulty: medium
-    level: understand
+    difficulty: easy
+    level: remember
     topics: [Kubernetes, Desired state and the control loop]
     section: "Desired state and the control loop"
-    prompt: For automatic bin packing, you tell Kubernetes how much ___ each container needs.
+    prompt: For automatic bin packing, you tell Kubernetes each container's ___.
     options:
       - id: a
-        text: CPU and memory
+        text: CPU and memory needs
         correct: true
       - id: b
-        text: replicas
+        text: number of replicas
         why: The number of copies is part of the desired state, but it says nothing about fitting containers onto nodes.
       - id: c
         text: start-up time
@@ -189,11 +189,11 @@ questions:
     level: understand
     topics: [Kubernetes, The architecture]
     section: "The architecture"
-    statement: The kubelet assigns each unscheduled pod to a suitable node.
-    answer: false
+    statement: The scheduler assigns each unscheduled pod to a suitable node.
+    answer: true
     why: >-
-      The scheduler assigns pods to nodes. The kubelet then makes sure the pods
-      assigned to its own node are running.
+      The scheduler picks a node for each new pod. The kubelet on that node then
+      makes sure the pod is running.
 
   - id: eprm-hsdz7r
     type: truefalse
@@ -213,11 +213,11 @@ questions:
     level: remember
     topics: [Kubernetes, Pods]
     section: "Pods"
-    statement: In the one-container-per-pod model, a pod is a wrapper around a single container.
-    answer: true
+    statement: Containers in the same pod can be placed on different nodes.
+    answer: false
     why: >-
-      It is the most common case. Kubernetes manages the pod, not the container
-      directly.
+      A pod's containers always run on the same node. They share network and
+      storage and are scheduled as one unit.
 
   - id: eprm-4qu86d
     type: single
@@ -238,7 +238,7 @@ questions:
         correct: true
     why: >-
       Containers in a pod share network and storage and always land on the same
-      node, so Kubernetes starts, restarts and replaces them together.
+      node, so Kubernetes schedules, restarts and replaces them together.
 
   - id: eprm-mb8str
     type: multi
@@ -258,8 +258,8 @@ questions:
         text: A user
         correct: true
       - id: d
-        text: A container image
-        why: Images belong to what runs in the cluster, not to how kubectl reaches it.
+        text: A node
+        why: A context picks a cluster, not individual nodes; the scheduler decides which node runs a pod.
     why: >-
       A context is a named combination of cluster, namespace and user, so
       switching context switches all three.
@@ -304,8 +304,8 @@ questions:
         text: kubectl config use-context ml
         why: use-context switches to a context called ml. A namespace is not a context.
       - id: b
-        text: kubectl get namespace ml
-        why: get namespace shows namespaces; it selects nothing.
+        text: kubectl config use-context acc
+        why: This switches to context acc but leaves the namespace it points to unchanged.
       - id: c
         text: kubectl config set-context acc --namespace=ml
         correct: true
@@ -320,7 +320,7 @@ questions:
     level: apply
     topics: [Kubernetes, "Outside the course material: the objects you meet next"]
     section: "Outside the course material: the objects you meet next"
-    prompt: A new version of the Deployment api misbehaves. Which command returns it to the previous version?
+    prompt: The new version of Deployment api is bad. Which command restores the old one?
     options:
       - id: a
         text: kubectl rollout status deployment/api
