@@ -1,0 +1,362 @@
+# Week 6: why many containers on many machines need an orchestrator, desired
+# against actual state and the control loop (rollouts, bin packing,
+# self-healing), the control plane and worker node components, pods, kubectl
+# contexts and namespaces, and the navigation commands. Two items use the
+# note's labelled section on Deployments and Services (Kubernetes documentation).
+# Source: the lecture note named below. Deliberately avoided: the IAM to RBAC
+# access chain (the note gives it only in outline), rolling update percentages,
+# the containerd runtime remark, and the unrecorded live-coding part.
+course: EPRM
+lecture: EPRM-L06
+title: "W6 Kubernetes and orchestration"
+sort: 6
+note: "EPRM-L06 - Kubernetes and Orchestration"
+questions:
+
+  - id: eprm-ahudwe
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Kubernetes]
+    section: "From containers to orchestration"
+    prompt: >-
+      A team runs its fraud API with Docker Compose on one server. Which new
+      requirement makes an orchestrator such as Kubernetes worth adopting?
+    options:
+      - id: a
+        text: The API now needs a database container running right next to it
+        why: Docker Compose already starts several containers together on one machine.
+      - id: b
+        text: The image must behave exactly the same on laptops and on servers
+        why: That is what containers themselves give, with or without an orchestrator.
+      - id: c
+        text: The API must run as copies on several machines and survive one failing
+        correct: true
+      - id: d
+        text: The team wants integration tests that run against a real database
+        why: Compose handles that on one machine, as in the week 3 test setup.
+    why: >-
+      Placing many copies across machines, restarting what crashes and moving
+      work off a dead machine does not scale by hand. That is the orchestrator's
+      job.
+
+  - id: eprm-9nwbgy
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Kubernetes, Desired state and the control loop]
+    section: "Desired state and the control loop"
+    prompt: >-
+      You declared that four copies of an API should run. A node dies, and after
+      a timeout the two copies on it are marked gone. What happens next?
+    options:
+      - id: a
+        text: A controller sees two of four running, and two new pods are placed on healthy nodes
+        correct: true
+      - id: b
+        text: The kubelet on the dead node restarts both containers once the node returns
+        why: Self-healing does not wait for the node. Missing pods are replaced elsewhere.
+      - id: c
+        text: The scheduler moves the two existing pods, with their state, to another node
+        why: Pods are disposable. A dead pod is not moved or repaired; a new one is created.
+      - id: d
+        text: Nothing changes until an engineer applies the desired state again by hand
+        why: Control loops act whenever actual and desired state differ, without anyone noticing the failure.
+    why: >-
+      Actual state is two, desired is four, so a controller has replacement pods
+      created and the scheduler assigns them to healthy nodes.
+
+  - id: eprm-svaa72
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Kubernetes, Desired state and the control loop]
+    section: "Desired state and the control loop"
+    prompt: How does a Kubernetes rollout move an application from version 1.4 to 1.5?
+    options:
+      - id: a
+        text: It stops every 1.4 container first, then starts the 1.5 containers
+        why: That would take the service down. Users are served throughout a rollout.
+      - id: b
+        text: It creates 1.5 containers and removes 1.4 ones at a controlled rate
+        correct: true
+      - id: c
+        text: It copies the new code into the running 1.4 containers
+        why: Containers are replaced with ones from the new image, not patched in place.
+    why: >-
+      You change the desired state to 1.5 and Kubernetes moves the actual state
+      there gradually. A rollback is the same move back to 1.4.
+
+  - id: eprm-jnu46w
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Kubernetes, Desired state and the control loop]
+    section: "Desired state and the control loop"
+    prompt: Which of these are part of Kubernetes self-healing?
+    options:
+      - id: a
+        text: Restarting containers that fail
+        correct: true
+      - id: b
+        text: Replacing containers when their node dies
+        correct: true
+      - id: c
+        text: Sending no clients to a container until it is ready to serve
+        correct: true
+      - id: d
+        text: Rebuilding the image of a container that keeps crashing
+        why: Kubernetes runs the images it is given. Self-healing restarts and replaces containers; it builds nothing.
+      - id: e
+        text: Repairing a dead pod in place on its node
+        why: Pods are disposable. A controller creates a new pod instead of repairing the old one.
+    why: >-
+      Self-healing restarts failed containers, replaces them, kills those that
+      fail their health check and withholds traffic until they are ready.
+
+  - id: eprm-stsnmy
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Kubernetes, Desired state and the control loop]
+    section: "Desired state and the control loop"
+    prompt: You declare the ___ state of your applications, and Kubernetes keeps the actual state matching it.
+    options:
+      - id: a
+        text: desired
+        correct: true
+      - id: b
+        text: current
+        why: The current state is the actual state, which Kubernetes changes to match.
+      - id: c
+        text: initial
+        why: The control loop keeps comparing with what you declared, at every moment, so there is no single initial target.
+    why: >-
+      Controllers compare the desired state with the actual state and act on any
+      difference, like a thermostat.
+
+  - id: eprm-bkgrwr
+    type: cloze
+    difficulty: medium
+    level: understand
+    topics: [Kubernetes, Desired state and the control loop]
+    section: "Desired state and the control loop"
+    prompt: For automatic bin packing, you tell Kubernetes how much ___ each container needs.
+    options:
+      - id: a
+        text: CPU and memory
+        correct: true
+      - id: b
+        text: replicas
+        why: The number of copies is part of the desired state, but it says nothing about fitting containers onto nodes.
+      - id: c
+        text: start-up time
+        why: Start-up time plays no part in placing containers on nodes.
+    why: >-
+      With each container's CPU and memory needs, Kubernetes fits containers
+      onto the nodes to make the best use of the resources.
+
+  - id: eprm-43nnhj
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [Kubernetes, The architecture]
+    section: "The architecture"
+    prompt: Which of these are control plane components?
+    options:
+      - id: a
+        text: API server
+        correct: true
+      - id: b
+        text: etcd
+        correct: true
+      - id: c
+        text: kubelet
+        why: The kubelet is an agent on each worker node that keeps that node's pods running.
+      - id: d
+        text: kube-proxy
+        why: kube-proxy runs on each worker node and maintains its network rules.
+      - id: e
+        text: Container runtime
+        why: The container runtime runs the containers on each worker node.
+    why: >-
+      The control plane is the API server, scheduler, controller manager and
+      etcd. Worker nodes run pods, a container runtime, kubelet and kube-proxy.
+
+  - id: eprm-42jhcd
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Kubernetes, The architecture]
+    section: "The architecture"
+    statement: The kubelet assigns each unscheduled pod to a suitable node.
+    answer: false
+    why: >-
+      The scheduler assigns pods to nodes. The kubelet then makes sure the pods
+      assigned to its own node are running.
+
+  - id: eprm-hsdz7r
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Containerization, From containers to orchestration]
+    section: "From containers to orchestration"
+    statement: Containers run on the host's operating system, which makes them heavier than virtual machines.
+    answer: false
+    why: >-
+      Sharing the host's operating system makes containers lighter. Each virtual
+      machine carries a whole operating system of its own.
+
+  - id: eprm-jpw8b3
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Kubernetes, Pods]
+    section: "Pods"
+    statement: In the one-container-per-pod model, a pod is a wrapper around a single container.
+    answer: true
+    why: >-
+      It is the most common case. Kubernetes manages the pod, not the container
+      directly.
+
+  - id: eprm-4qu86d
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Kubernetes, Pods]
+    section: "Pods"
+    prompt: Why does Kubernetes manage pods instead of managing containers directly?
+    options:
+      - id: a
+        text: A pod gives each container its own operating system for isolation
+        why: That describes a virtual machine. Containers in a pod still share the host's operating system.
+      - id: b
+        text: A pod holds the identical copies of an app for load balancing
+        why: Copies of an app are separate, identical pods, not containers inside one pod.
+      - id: c
+        text: Containers that belong together are scheduled and replaced as one unit
+        correct: true
+    why: >-
+      Containers in a pod share network and storage and always land on the same
+      node, so Kubernetes starts, restarts and replaces them together.
+
+  - id: eprm-mb8str
+    type: multi
+    difficulty: easy
+    level: remember
+    topics: [Kubernetes, "kubectl, contexts and namespaces"]
+    section: "kubectl, contexts and namespaces"
+    prompt: Which of these does a kubectl context combine?
+    options:
+      - id: a
+        text: A cluster
+        correct: true
+      - id: b
+        text: A namespace
+        correct: true
+      - id: c
+        text: A user
+        correct: true
+      - id: d
+        text: A container image
+        why: Images belong to what runs in the cluster, not to how kubectl reaches it.
+    why: >-
+      A context is a named combination of cluster, namespace and user, so
+      switching context switches all three.
+
+  - id: eprm-4tvrya
+    type: single
+    code: bash
+    difficulty: easy
+    level: remember
+    topics: [Kubernetes, "kubectl, contexts and namespaces"]
+    section: "kubectl, contexts and namespaces"
+    prompt: Which command shows the context kubectl is using right now?
+    options:
+      - id: a
+        text: kubectl config get-contexts
+        why: This lists all available contexts.
+      - id: b
+        text: kubectl config current-context
+        correct: true
+      - id: c
+        text: kubectl config use-context
+        why: This switches to another context.
+      - id: d
+        text: kubectl get namespace
+        why: This lists the namespaces in the cluster.
+    why: >-
+      current-context answers "which context am I on?". get-contexts lists,
+      use-context switches.
+
+  - id: eprm-my8wms
+    type: single
+    code: bash
+    difficulty: hard
+    level: apply
+    topics: [Kubernetes, "kubectl, contexts and namespaces"]
+    section: "kubectl, contexts and namespaces"
+    prompt: >-
+      Later commands in context acc should go to namespace ml without naming
+      it each time. Which command does that?
+    options:
+      - id: a
+        text: kubectl config use-context ml
+        why: use-context switches to a context called ml. A namespace is not a context.
+      - id: b
+        text: kubectl get namespace ml
+        why: get namespace shows namespaces; it selects nothing.
+      - id: c
+        text: kubectl config set-context acc --namespace=ml
+        correct: true
+    why: >-
+      set-context with --namespace changes which namespace the context points
+      to, so commands in that context go there by default.
+
+  - id: eprm-ggcrk4
+    type: single
+    code: bash
+    difficulty: medium
+    level: apply
+    topics: [Kubernetes, "Outside the course material: the objects you meet next"]
+    section: "Outside the course material: the objects you meet next"
+    prompt: A new version of the Deployment api misbehaves. Which command returns it to the previous version?
+    options:
+      - id: a
+        text: kubectl rollout status deployment/api
+        why: This follows a rolling update; it changes nothing.
+      - id: b
+        text: kubectl rollout undo deployment/api
+        correct: true
+      - id: c
+        text: kubectl describe deployment/api
+        why: This shows details and recent events.
+    why: >-
+      rollout undo rolls a Deployment back to the previous version
+      (Kubernetes documentation).
+
+  - id: eprm-r6wwk8
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Kubernetes, "Outside the course material: the objects you meet next"]
+    section: "Outside the course material: the objects you meet next"
+    prompt: >-
+      The pods behind an API keep being replaced and come back with new
+      addresses. Which object gives clients one stable name and address?
+    options:
+      - id: a
+        text: A ReplicaSet
+        why: A ReplicaSet keeps the stated number of identical pods running; it gives them no stable address.
+      - id: b
+        text: A Service
+        correct: true
+      - id: c
+        text: A namespace
+        why: A namespace groups and isolates resources inside a cluster.
+      - id: d
+        text: A Deployment
+        why: A Deployment describes the desired pods and performs rolling updates.
+    why: >-
+      A Service sits in front of a changing set of pods chosen by their labels
+      and spreads traffic across them (Kubernetes documentation).
