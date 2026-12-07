@@ -57,7 +57,7 @@ with $o$ the observation and $a$ the action. The agent's character is now a **pe
 > [!example] Two personas for the same model
 > "You are a resident of Schelling City. You like to be **surrounded by like-minded people**, but you also like to listen to other opinions."
 >
-> "You are a resident of Schelling City. You like to be **challenged for your opinions**. You like to be surrounded by people who believe things opposite to you, so you can learn more."
+> "You are a resident of Schelling City. You like to be **challenged for your opinions**..."
 
 Neither contains a threshold: the LLM turns the persona into behaviour from what it learned in human text.
 
@@ -105,7 +105,7 @@ where:
 (Outside the course material: Park et al. write it as a weighted sum with all weights 1, after rescaling each term to $[0, 1]$; recency decays with the time since the memory was last retrieved, by a factor 0.995 per game hour.)
 
 > [!example] Isabella: "What are you looking forward to the most right now?"
-> The memory "Isabella is planning a Valentine's Day party at Hobbs Cafe" scores 0.91 (recency) + 0.63 (importance) + 0.80 (relevance) = 2.34, the highest, so it enters the prompt and Isabella answers: "I'm looking forward to the Valentine's Day party that I'm planning at Hobbs Cafe!"
+> The memory "Isabella is planning a Valentine's Day party at Hobbs Cafe" scores 0.91 (recency) + 0.63 (importance) + 0.80 (relevance) = 2.34, the highest, so it enters the prompt and Isabella answers that she looks forward to the party.
 
 (An added explanation: each term covers a gap in the others. Relevance alone could surface an old memory that happens to match, recency alone would fill the prompt with "desk is idle", and importance keeps rare, significant events retrievable.)
 
@@ -140,7 +140,7 @@ Dialogue is **information exchange, but also a state transition**: everything sa
 
 ### Nudging and emergence
 
-Two agents were nudged with one sentence each. **Sam:** "You are running for mayor." **Isabella:** "You are planning a Valentine's Day party at Hobbs Cafe." Nobody forced the agents to talk, send invitations or hold elections, but language models trained on human text find human interaction natural and choose to do it. What emerged:
+Two agents were nudged with one sentence each. **Sam:** "You are running for mayor." **Isabella:** "You are planning a Valentine's Day party at Hobbs Cafe." Nobody told them to talk, invite or campaign; models trained on human text find such interaction natural and choose to do it. What emerged:
 
 - **Information diffusion:** word of Sam's candidacy spread through conversations, and many more agents knew of it by the end.
 - **Relationship formation:** the **network density** (the share of possible pairs of agents who know each other) rose sharply.
@@ -193,11 +193,11 @@ Social networks add a **network, opinion formation and dissemination**. They are
 
 ### S³: the Social-network Simulation System
 
-An **S³** (2023) agent has a **persona** (demographics, occupation, existing social connections, interests), an **emotion** (calm, moderate, intense), an **attitude** (positive, negative) and a place in the follow **graph**, which dictates interactions and the flow of information. Its **memory pool** is curated instead of a full stream. It scores posts by **recency** (recent posts score higher), **relevance** (cosine similarity between agent and post) and **authenticity**, also called authority: who is the source? A mutual follower counts more than a one-way follow, which counts more than a platform recommendation.
+An **S³** (2023) agent has a **persona** (demographics, interests, connections), an **emotion** (calm, moderate, intense), an **attitude** (positive, negative) and a place in the follow **graph**, which dictates interactions and the flow of information. Its **memory pool** is curated instead of a full stream. It scores posts by **recency**, **relevance** (cosine similarity between agent and post) and **authenticity**, also called authority: who is the source? A mutual follower counts more than a one-way follow, which counts more than a platform recommendation.
 
 S³ starts from real users (posts, bios, follow network), each becoming one agent whose profile and initial attitude an LLM infers. At each step an LLM updates emotion and attitude from what the agent sees, and the agent forwards a post, writes new content or stays idle.
 
-**Evaluation** has two levels. *Individual:* predict each user's next emotion, attitude and repost and score against what the real user did. *Collective:* compare the simulated curves with the network's real evolution. But **many assumptions take place in evaluation**: many "real" attributes, such as a user's emotion, are themselves inferred, some by fine-tuned models.
+**Evaluation** has two levels. *Individual:* predict each user's next emotion, attitude and repost and score against what the real user did. *Collective:* compare the simulated curves with the network's real evolution. But **many assumptions take place in evaluation**: "real" attributes such as a user's emotion are themselves inferred.
 
 ### OASIS: a million agents and a feed
 
@@ -258,7 +258,7 @@ And **correct macro outcomes do not mean a correct mechanism**. This is **equifi
 
 ### How validation is done today
 
-A 2026 review finds five approaches: **human judgment** (researchers, experts, crowdworkers or LLMs judge **plausibility**: does it look real?); **known phenomena** (does polarisation emerge, does information diffuse predictably?); **other models** (compare with earlier models, qualitatively or quantitatively); **real data** (survey responses, real trajectories, human actions online); and **internal consistency** (sensitivity analysis, parameter sweeps, multiple seeds).
+A 2026 review finds five approaches: **human judgment** (people or LLMs judge **plausibility**: does it look real?); **known phenomena** (does polarisation emerge?); **other models** (compare with earlier models); **real data** (survey responses, real trajectories); and **internal consistency** (sensitivity analysis, multiple seeds).
 
 | System | Validated by |
 |---|---|
@@ -297,7 +297,7 @@ A simulated society is interesting only if its collective behaviour **emerges** 
 2. **Interaction (agency):** agents communicate directly or indirectly and react to the specific actions of others, or to an environment others shaped, instead of to statistical aggregates provided by the researcher.
 3. **Memory (persistent state):** agents keep and update internal states across time.
 4. **Minimal control:** agents get only the essential environmental context and action space, minimising **demand characteristics** (cues that tell participants what behaviour is expected), so collective behaviour comes from the agents themselves.
-5. **Unawareness:** agents do not know the experimental hypothesis, design or evaluation criteria; otherwise models adjust their behaviour to perceived expectations or goals. An agent told "this is a study of echo chambers" may produce one.
+5. **Unawareness:** agents do not know the experimental hypothesis, design or evaluation criteria; otherwise they adjust their behaviour to perceived expectations. An agent told "this is a study of echo chambers" may produce one.
 6. **Realism:** claims that the AI's emergent behaviour resembles real human dynamics need empirical data from real human societies as the reference, instead of simplified theoretical models.
 
 ## Useful, but for what?
@@ -389,7 +389,7 @@ Full model answers are in the exam questions below.
 >
 > (a) Exposure: what an agent can react to depends on what the recommender shows it (b) Authenticity scoring of each post's source (c) A Game Master that resolves action conflicts (d) Personas built from survey answers
 >
-> **Answer: (a).** With a feed, the platform is part of the simulation. Authenticity scoring is S³'s memory pool, the Game Master is Concordia, and survey personas come from work such as ANES-based personas.
+> **Answer: (a).** With a feed, the platform is part of the simulation. Authenticity scoring belongs to S³'s memory pool, the Game Master to Concordia, and survey-based personas to work such as the ANES personas.
 
 ## Flashcards
 
@@ -463,7 +463,7 @@ Full model answers are in the exam questions below.
 > Rules; rewards or utilities; no rules or utilities, only text personas.
 
 > [!card]- How does S³ score the authenticity of a post?
-> By source: mutual follower above one-way follow above platform recommendation.
+> By source: a mutual follower outranks a one-way follow, which outranks a platform recommendation.
 
 > [!card]- What new dimension does OASIS's algorithmic feed add to social simulation?
 > Exposure: what an agent sees depends on the recommender.

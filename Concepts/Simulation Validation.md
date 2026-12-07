@@ -18,21 +18,21 @@ The related terms: **evaluation** is the umbrella term (a well-defined set of te
 ## Intuition
 
 > [!intuition] Built right is not the same as the right model
-> Verification asks "did we build the model right?"; validation asks "is this the right model of the world for what we want to claim?". A perfectly coded simulation of a society can still be wrong about people.
+> In the standard phrasing (not from the course slides), verification asks "did we build the model right?" and validation "did we build the right model?". A perfectly coded simulation of a society can still be wrong about people.
 
 ## Key Properties / Variants
 
 - **Levels:** representation (personas), individual (decision mechanism), interactions (connections, information flow), macro-level outcomes (polarisation, information propagation). Accuracy at one level does not guarantee accuracy at another.
 - **Equifinality:** different mechanisms can produce the same aggregate outcome (a homophily parameter and a recommender system can both reproduce polarisation), so matching the aggregate does not validate the mechanism. For LLM agents this may be unaddressable, because their components cannot be mechanistically falsified.
 - **Approaches in use:** human judgment, known phenomena, comparison with other models, real data, internal consistency.
-- **Evidence must match the claim:** looks believable supports "plausible"; matching averages, distributions, individuals and dynamics support progressively more; predicting held-out data supports generalisation; only predicting an intervention may support counterfactual claims.
+- **Evidence must match the claim:** looks believable supports "outputs are plausible"; matching the average supports "aggregate statistic reproduced"; matching distributions, individuals or dynamics supports claims about the population, specific people or the process; predicting held-out data supports generalisation; only predicting an intervention may support counterfactual claims.
 - **Minimal requirement:** purpose alignment (what exactly is claimed?), external grounding (what real-world evidence tests it?), robustness (does it survive reasonable changes?).
 - **PIMMUR principles** for LLM societies, so phenomena emerge instead of being hard-coded: Profile heterogeneity, Interaction, Memory, Minimal control, Unawareness, Realism.
 - **Use decides the bar:** exploration (world building, hypothesis generation) needs less validation; decision-making (policy prediction, replacing human experiments) needs strong validation.
 
 ## Connections
 
-- Central problem of [[Generative Agent-Based Modelling]] and classic [[Agent-Based Modelling]]
+- The central open problem of agentic societies ([[Generative Agent-Based Modelling]]); classic [[Agent-Based Modelling]] needs validation too
 - Evaluating agents on tasks instead of as models of people: [[Agent Evaluation]]
 
 ## Appears In

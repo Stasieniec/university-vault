@@ -11,8 +11,11 @@ status: complete
 ## Definition
 
 > [!definition] Generative agents (Park et al., 2023)
-> LLM agents built to produce **believable human behaviour** in a simulated town (Smallville, 25 agents who sleep, work, talk, remember, plan, form relationships and pass on information).
-> $$\text{agent} = \text{model} + \text{memory} + \text{retrieval} + \text{planning} + \text{reflection} + \text{environment}$$
+> LLM agents built to produce **believable human behaviour** in a simulated town (25 agents who sleep, work, talk, remember, plan, form relationships and pass on information; the paper calls the town Smallville).
+
+The architecture, as summarised in the Agentic AI course:
+
+$$\text{agent} = \text{model} + \text{memory} + \text{retrieval} + \text{planning} + \text{reflection} + \text{environment}$$
 
 ## Intuition
 
@@ -23,12 +26,13 @@ status: complete
 
 Each memory $m$ is scored for the current query $q$, and the top memories go into the prompt:
 
-$$\text{score}(m \mid q) = \alpha_{\text{rec}}\,\text{recency}(m) + \alpha_{\text{imp}}\,\text{importance}(m) + \alpha_{\text{rel}}\,\text{relevance}(m, q)$$
+$$\text{score}(m \mid q) = \text{recency}(m) + \text{importance}(m) + \text{relevance}(m, q)$$
 
-- $\text{recency}(m) = \gamma^{\Delta t}$, $0 < \gamma < 1$: exponential decay over the time since the memory was last used;
+- $\text{recency}(m)$: exponential decay over the time steps;
 - $\text{importance}(m)$: an LLM rates the memory from 1 (mundane) to 10 (poignant);
-- $\text{relevance}(m, q)$: cosine similarity of the query and memory embeddings;
-- $\alpha$: weights. (Outside the course material: in the paper each term is rescaled to $[0, 1]$ and all weights are 1.)
+- $\text{relevance}(m, q)$: cosine similarity of the query and memory embeddings.
+
+(Outside the course material: Park et al. write it as a weighted sum with all weights 1, after rescaling each term to $[0, 1]$; recency decays with the time since the memory was last retrieved, by a factor 0.995 per game hour.)
 
 ## Key Properties / Variants
 

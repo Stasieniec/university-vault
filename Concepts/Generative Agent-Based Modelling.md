@@ -32,7 +32,7 @@ $$a = f(o; \tau) \quad\longrightarrow\quad a \sim \pi_{\text{LLM}}(\cdot \mid \t
 
 - Generalises: [[Agent-Based Modelling]]
 - Agents: [[LLM Agent]], [[Generative Agents]]; many agents: [[Multi-Agent System]]
-- Social network versions involve [[Recommender System|recommenders]] and [[Filter Bubble|echo chambers]]
+- Social network versions involve [[Recommender System|recommenders]] and echo chambers
 
 ## Appears In
 
