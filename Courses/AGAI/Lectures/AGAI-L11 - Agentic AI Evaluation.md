@@ -321,7 +321,7 @@ Full model answers are in the exam questions below.
 >
 > (a) Outcome evaluation is easy to automate when success can be checked: tests pass, the environment is in the right state, a short answer matches. A research report has no single correct answer to compare against; its quality (relevance, completeness, reasoning, evidence grounding) is a judgement, which is harder to automate.
 >
-> (b) In Chatbot Arena a user submits a prompt, two anonymous models respond, the user votes for the better response, identities are revealed and the votes feed a leaderboard. Human judgement is the reference for what people actually prefer, and the prompts are real ones. But it is slow and expensive, hard to scale to long outputs or trajectories, noisy and dependent on who votes, and a public leaderboard can be gamed, for instance by testing many private variants and reporting the best. With LLM-as-a-judge, one model evaluates another's output or execution against predefined criteria (correctness and relevance, completeness and instruction following, reasoning quality, evidence grounding, process quality). It is cheap, fast and scales to thousands of reports, and it can grade free-form text that exact matching cannot. But it is itself a stochastic LLM: it can be wrong, inconsistent or biased, for example towards long or confident answers.
+> (b) In Chatbot Arena a user submits a prompt, two anonymous models respond, the user votes for the better response, identities are revealed and the votes feed a leaderboard. Human judgement is the reference for what people actually prefer, and the prompts are real ones. But it is slow, expensive and noisy, and a public leaderboard can be gamed, for instance by testing many private variants and reporting the best. With LLM-as-a-judge, one model evaluates another's output or execution against predefined criteria (correctness and relevance, completeness and instruction following, reasoning quality, evidence grounding, process quality). It is cheap, fast and scales to thousands of reports, and it can grade free-form text that exact matching cannot. But it is itself a stochastic LLM: it can be wrong or biased, so its labels need checking against human ones.
 >
 > (c) Validate the judge against human labels before trusting it. In MAST (Cemri et al.), humans first analysed execution traces to identify failure modes, then independent human annotations validated the taxonomy. Only then was an LLM judge (o1) used to label traces, after its labels were shown to agree with the humans' with high accuracy; it then annotated far more traces than the humans could. The team should do the same: have humans grade a sample of reports against a rubric, check the judge's agreement with them, and only then use the judge at scale.
 
@@ -365,7 +365,7 @@ Full model answers are in the exam questions below.
 >
 > (a) SWE-bench (b) Humanity's Last Exam (c) WebArena (d) LongMemEval (e) GAIA (f) BFCL
 >
-> **Answer: (b), (d), (f).** HLE uses a judge to grade free-form answers, LongMemEval to judge whether an answer is semantically correct, and BFCL for complex, semantic function calls in some variants. SWE-bench checks whether the patch resolves the issue, WebArena checks the environment's final state, and GAIA's short answers are matched automatically.
+> **Answer: (b), (d), (f).** HLE uses a judge to grade free-form answers, LongMemEval to judge whether an answer is semantically correct, and BFCL for semantic function calls in some variants. SWE-bench checks whether the patch resolves the issue, WebArena checks the environment's final state, and GAIA's short answers are matched automatically.
 
 ## Flashcards
 
@@ -402,7 +402,7 @@ Full model answers are in the exam questions below.
 > [!card]- What does LoCoMo evaluate?
 > Long-term memory in multi-session dialogues: recall, temporal and causal reasoning, summarisation.
 
-> [!card]- What attack is AgentDojo built around?
+> [!card]- What attack does AgentDojo's example illustrate?
 > Prompt injection: instructions hidden in data a tool returns.
 
 > [!card]- Why can prompt injection work on an LLM agent?
