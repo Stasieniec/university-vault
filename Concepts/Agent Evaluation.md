@@ -33,7 +33,7 @@ so with $p = 0.8$ and $k = 3$, pass@3 $= 0.992$ but pass^3 $= 0.512$.
 
 ## Key Properties / Variants
 
-- **Outcome evaluation:** did the agent get the right output? The most common kind, and the easiest to automate: issue resolution rate ([[SWE-bench]]), function-calling accuracy (BFCL), task success rate (WebArena, OSWorld), answer accuracy (GAIA, HLE).
+- **Outcome evaluation:** did the agent get the right output? The most common kind, and usually the easiest to automate: issue resolution rate ([[SWE-bench]]), function-calling accuracy (BFCL), task success rate (WebArena, OSWorld), answer accuracy (GAIA; HLE too, with an LLM judge for its free-form answers).
 - **Process (trajectory) evaluation:** did the agent take appropriate, effective and reliable steps? Judged on the trajectory of thoughts, tool calls and observations. AgentProcessBench labels each step correct (+1), neutral (0) or incorrect (−1).
 - **Reliability:** pass@k suits settings where several attempts can be made and a success recognised; pass^k suits settings where every attempt must succeed, such as customer service (τ-bench, which introduced pass^k; outside the course material).
 - **Who evaluates:** outcomes are checked automatically; preferences, reasoning quality and processes need humans (Chatbot Arena) or an [[LLM-as-a-Judge|LLM as a judge]].

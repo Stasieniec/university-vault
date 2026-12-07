@@ -26,7 +26,7 @@ status: complete
 - **Multimodal:** issues that come with screenshots.
 - **Sweep** (November 2026): discovery of problems as well as repair.
 - **Alternative:** Terminal-Bench.
-- Frontier model system cards report several variants side by side, usually as pass@1 ([[Agent Evaluation]]).
+- Frontier model system cards report several variants side by side ([[Agent Evaluation]]).
 
 ## Connections
 

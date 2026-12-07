@@ -1,0 +1,424 @@
+# Lab 5: mini-swe-agent, a minimal coding agent. Conceptual questions on the
+# agent loop and its exits, text-based against native tool calling, the
+# reasoning modes as chain-of-thought and plan-and-solve, full history,
+# trimming and notes written by code, the MCP requests a test server needs,
+# a developer and tester pair, and outcome, process and reliability in
+# evaluation. Scenario items reuse behaviour seen in the lab's runs; nothing
+# is keyed on run numbers or on the toy repository's specific bugs.
+# Source: the lab note named below.
+course: AGAI
+lecture: AGAI-Lab05
+title: "Lab 5 Coding agents and exam revision"
+sort: 22
+note: "AGAI-Lab05 - Coding Agents and Exam Revision"
+questions:
+
+  - id: agai-cy4uxz
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Coding Agent]
+    section: "mini-swe-agent: model, environment, agent"
+    prompt: Why can a coding agent such as mini-swe-agent work with bash as its only tool?
+    options:
+      - id: a
+        text: Bash commands need no parsing or checking by the harness
+        why: In text-based mode a regular expression must find exactly one command block in each reply.
+      - id: b
+        text: A shell's return code proves each command did what was meant
+        why: Return code 0 only says the command ran. An edit can return 0 and change nothing.
+      - id: c
+        text: A shell can already list, read, edit and run files and tests
+        correct: true
+    why: >-
+      Bash covers what a developer does at a terminal. Extra tools for reading,
+      editing or testing would add nothing a shell cannot already do.
+
+  - id: agai-bg862u
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Coding Agent, Agent Harness]
+    section: "The DefaultAgent loop"
+    prompt: In mini-swe-agent, what makes a run end with the status Submitted?
+    options:
+      - id: a
+        text: The harness runs the tests after each step and they pass
+        why: Nothing in the loop runs the tests. Passing tests are just an observation the model may read.
+      - id: b
+        text: The model runs a command whose output starts with a fixed sentinel
+        correct: true
+      - id: c
+        text: The step limit is reached with no format errors in the run
+        why: Reaching the step limit ends the run as LimitsExceeded, whatever happened before.
+    why: >-
+      The model decides it is done by running the submit command. The
+      environment spots the sentinel in the output and stops the run, so a
+      submission can be unverified.
+
+  - id: agai-8673j3
+    type: multi
+    difficulty: easy
+    level: remember
+    topics: [Coding Agent]
+    section: "The DefaultAgent loop"
+    prompt: With the settings used in Lab 5, which events end a mini-swe-agent run?
+    options:
+      - id: a
+        text: The model running the submit sentinel command
+        correct: true
+      - id: b
+        text: The number of LLM calls reaching the step limit
+        correct: true
+      - id: c
+        text: Three replies in a row without a valid command
+        correct: true
+      - id: d
+        text: An observation showing a failing test
+        why: A failing test is an ordinary observation. The model reads it and chooses the next command.
+    why: >-
+      The exits are Submitted, LimitsExceeded (step or cost limit) and
+      RepeatedFormatError. Each is raised inside a step and turned into an exit
+      message that stops the loop.
+
+  - id: agai-huj34z
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Coding Agent, ReAct]
+    section: "The original agent on the toy task"
+    prompt: >-
+      A coding agent edits a file with a search-and-replace command, which
+      returns code 0 and prints nothing. It then reruns the failing test and
+      repeats the same edit several times, never displaying the file. What is
+      the most direct cause of the loop?
+    options:
+      - id: a
+        text: Its context overflowed, so it forgot that it had already edited the file
+        why: The full history was still sent; the agent remembered its edit and believed it had worked.
+      - id: b
+        text: It took the exit status as proof of the edit and did not look at the file
+        correct: true
+      - id: c
+        text: The harness rejected its edit commands as format errors
+        why: The commands ran and returned observations. A format error runs nothing.
+    why: >-
+      Return code 0 only says the command ran. A pattern that matches nothing
+      also returns 0, and only reading the file again would have shown the edit
+      never happened.
+
+  - id: agai-wfunjq
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Tool Calling]
+    section: "The original agent on the toy task"
+    statement: >-
+      With native tool calling, a model can still answer with its command
+      written as plain text, and the harness then rejects the reply as a
+      format error.
+    answer: true
+    why: >-
+      Native calling fixes the format of a tool call but cannot force the model
+      to make one. A reply with no tool call has no action, so it is rejected.
+
+  - id: agai-hehjyv
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Tool Calling]
+    section: "The original agent on the toy task"
+    prompt: >-
+      In native mode, the bash command arrives in a structured field of the
+      assistant message, ___, with its arguments as JSON.
+    options:
+      - id: a
+        text: tool_calls
+        correct: true
+      - id: b
+        text: content
+        why: The content field holds free text. Text-based mode looks for the command there.
+      - id: c
+        text: observation
+        why: The observation is the result the harness sends back after running the command.
+    why: >-
+      The call carries an id, the function name bash and a JSON string with the
+      command. The result returns as a tool message with the matching id.
+
+  - id: agai-ckrkhv
+    type: single
+    difficulty: easy
+    level: apply
+    topics: [Chain-of-Thought Prompting]
+    section: "Results"
+    prompt: >-
+      A coding agent is told to write a numbered plan in its first reply, then
+      say which plan step each later command is for. Which prompting technique
+      is this?
+    options:
+      - id: a
+        text: Self-consistency
+        why: Self-consistency samples several reasoning chains and takes the majority answer.
+      - id: b
+        text: Zero-shot chain-of-thought
+        why: Zero-shot CoT asks for reasoning before each answer, with no plan written up front.
+      - id: c
+        text: Plan-and-solve
+        correct: true
+    why: >-
+      Plan-and-solve first splits the task into subtasks, then carries them
+      out, so fewer steps are skipped. Inside an agent loop the plan is still
+      followed one observation at a time.
+
+  - id: agai-jnmkr9
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Chain-of-Thought Prompting, Agent Evaluation]
+    section: "Results"
+    prompt: >-
+      Told to reply with commands only, a coding agent rewrites a file from
+      memory without reading it and submits without running the tests. The
+      tests happen to pass, in fewer calls than with reasoning. What does this
+      show?
+    options:
+      - id: a
+        text: Reasoning prompts add tokens but do not change what an agent does
+        why: The behaviour changed. Without reasoning the agent skipped reading the code and running the tests.
+      - id: b
+        text: A good outcome reached by a process that skipped the checks
+        correct: true
+      - id: c
+        text: The command-only mode is more reliable because it needs fewer calls
+        why: Fewer calls bought no evidence. One lucky pass says nothing about reliability.
+    why: >-
+      Outcome evaluation scores this run as a success. Its trajectory shows the
+      success was unverified, which only process evaluation of the steps
+      reveals.
+
+  - id: agai-w4m5ex
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Agent Memory]
+    section: "Extending the agent by subclassing"
+    prompt: >-
+      At each call a harness sends the system prompt, the task, a line saying
+      older messages were removed, and only the most recent step. Which context
+      policy is this?
+    options:
+      - id: a
+        text: Truncation
+        why: Truncation keeps the newest tokens within a budget, so the system prompt can be dropped.
+      - id: b
+        text: Note-taking
+        why: Note-taking replaces old messages with extracted facts, which this harness does not keep.
+      - id: c
+        text: Summarisation
+        why: Summarisation asks the LLM to compress the old steps. Here they are simply dropped.
+      - id: d
+        text: Trimming
+        correct: true
+    why: >-
+      Trimming keeps the instructions and the task and cuts older steps by age.
+      Anything the agent needs from an older observation must be fetched again.
+
+  - id: agai-dyrxst
+    type: cloze
+    difficulty: easy
+    level: understand
+    topics: [Agent Memory]
+    section: "Results"
+    prompt: >-
+      Unlike truncation, trimming always keeps ___ in the context.
+    options:
+      - id: a
+        text: the most recent tokens up to a budget
+        why: That describes truncation, which drops the oldest messages first, the system prompt included.
+      - id: b
+        text: a summary written by the LLM
+        why: A summary belongs to summarisation; trimming only cuts old steps.
+      - id: c
+        text: the system prompt and the task
+        correct: true
+    why: >-
+      Truncation cuts by position, so the instructions, the oldest messages, go
+      first. Trimming cuts only old steps and never the instructions.
+
+  - id: agai-qzwmse
+    type: truefalse
+    difficulty: medium
+    level: apply
+    topics: [Agent Memory]
+    section: "Results"
+    statement: >-
+      Notes written by code that record the output of every `cat <file>`
+      command stay current when the agent rewrites that file with a heredoc.
+    answer: false
+    why: >-
+      A heredoc rewrite is not a cat command, so the parser never updates its
+      note. The notes keep showing the old content as the last one seen.
+
+  - id: agai-2uvuyq
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [Agent Memory]
+    section: "Results"
+    prompt: >-
+      Compared with an LLM-written summary of old steps, which statements are
+      true of notes written by code?
+    options:
+      - id: a
+        text: They cannot invent a fact
+        correct: true
+      - id: b
+        text: They need no extra LLM call
+        correct: true
+      - id: c
+        text: They record what a finding meant, such as a diagnosis
+        why: A parser copies what was seen. The meaning of an observation is what a summary can keep.
+      - id: d
+        text: They handle any new kind of observation unchanged
+        why: They capture only what the parser was written for, so someone must maintain them.
+    why: >-
+      Code notes are exact and cheap but rigid. A summary is flexible and keeps
+      meaning, at the cost of a call and possible dropped or invented details.
+
+  - id: agai-9h29zr
+    type: order
+    difficulty: medium
+    level: understand
+    topics: [Model Context Protocol (MCP)]
+    section: "MCP, multi-agent systems and evaluation"
+    prompt: >-
+      A coding agent can run tests only through an MCP server offering
+      run_tests(path). Put the steps in order.
+    items:
+      - id: a
+        text: The client sends initialize to the server
+      - id: b
+        text: The client sends tools/list and learns that run_tests exists
+      - id: c
+        text: The host parses the model's call to run_tests
+      - id: d
+        text: The client sends tools/call with the tool's name and arguments
+      - id: e
+        text: The test output becomes the next observation
+    why: >-
+      Discovery comes before use: the model can only call a tool the host has
+      described to it. The LLM never speaks MCP; the host relays through its
+      client.
+
+  - id: agai-de3uvd
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Multi-Agent System]
+    section: "MCP, multi-agent systems and evaluation"
+    prompt: >-
+      A developer agent edits code; a tester agent can only run the tests and
+      reports failures. Python code relays their messages. Who should decide
+      that the task is done?
+    options:
+      - id: a
+        text: A passing test run, checked by the orchestrating code itself
+        correct: true
+      - id: b
+        text: The developer, by submitting once it believes the fix works
+        why: It judges its own work, and a single agent can submit untested or after a failed edit.
+      - id: c
+        text: Whichever of the two agents sends the last message
+        why: Who speaks last says nothing about whether the tests pass.
+    why: >-
+      A check in code depends on no model's judgement. The tester's report of a
+      passing run is the next best basis; the author of the fix is the worst.
+
+  - id: agai-ackfb9
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "MCP, multi-agent systems and evaluation"
+    prompt: >-
+      Code orchestrates a developer agent and a tester agent centrally. Which
+      are disadvantages of centralised orchestration?
+    options:
+      - id: a
+        text: The orchestrator can become a bottleneck
+        correct: true
+      - id: b
+        text: The orchestrator is a single point of failure
+        correct: true
+      - id: c
+        text: Coordination and monitoring become harder
+        why: Easy coordination and monitoring are what centralised orchestration buys.
+      - id: d
+        text: There is less control over who acts when
+        why: Control over who acts when is an advantage of a central orchestrator.
+    why: >-
+      Centralised orchestration trades easy coordination, monitoring and
+      control for a bottleneck and a single point of failure.
+
+  - id: agai-uv25bc
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [SWE-bench, Agent Evaluation]
+    section: "MCP, multi-agent systems and evaluation"
+    prompt: >-
+      A leaderboard runs every model inside the same minimal bash-only agent.
+      Which question does it **NOT** answer?
+    options:
+      - id: a
+        text: Which model resolves more issues with the prompt and tool held fixed
+        why: Holding the harness fixed is exactly what lets the leaderboard compare models.
+      - id: b
+        text: How well each model would score in a harness tuned to it
+        correct: true
+      - id: c
+        text: Whether a score difference comes from the model or from its scaffolding
+        why: With one harness for all, differences in score come from the model alone.
+    why: >-
+      A fixed harness makes the comparison fair but says nothing about the best
+      harness for each model, nor about cost or reliability across runs.
+
+  - id: agai-xcntqp
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Agent Evaluation]
+    section: "MCP, multi-agent systems and evaluation"
+    statement: >-
+      As the number of attempts k grows, pass^k rises while pass@k falls.
+    answer: false
+    why: >-
+      More attempts make at least one success likelier, so pass@k rises, while
+      all k succeeding gets less likely, so pass^k falls.
+
+  - id: agai-v3mbpw
+    type: multi
+    difficulty: medium
+    level: apply
+    topics: [Agent Evaluation]
+    section: "MCP, multi-agent systems and evaluation"
+    prompt: >-
+      Two coding agents both pass the tests on one task. A read the code and
+      ran the tests before submitting; B rewrote the file blind and submitted
+      untested. Which statements are correct?
+    options:
+      - id: a
+        text: Outcome evaluation scores A and B the same
+        correct: true
+      - id: b
+        text: Outcome evaluation ranks A higher because it tested
+        why: Outcome looks only at the result. Testing is part of the process.
+      - id: c
+        text: One successful run each establishes their pass^k
+        why: pass^k needs repeated attempts; one run per agent shows nothing about reliability.
+      - id: d
+        text: B is the more reliable agent because it needed fewer calls
+        why: Fewer calls is about cost. Skipping the checks makes B's success less trustworthy.
+    why: >-
+      Only process evaluation of the trajectories separates the two, and
+      reliability needs several runs per agent.

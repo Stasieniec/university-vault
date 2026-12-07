@@ -15,7 +15,7 @@ concepts:
   - "[[Multi-Agent System]]"
   - "[[SWE-bench]]"
   - "[[Agent Evaluation]]"
-status: draft
+status: complete
 ---
 
 # AGAI-Lab05: Coding Agents and Exam Revision
@@ -23,7 +23,7 @@ status: draft
 > [!abstract] In short
 > What does a real coding agent look like with everything around the model stripped away? mini-swe-agent is a [[Coding Agent|coding agent]] of about 100 lines of Python: bash is its only tool, its memory is a list of messages, and its loop is [[ReAct]] (thought, one command, observation) until the model runs a "submit" command or a limit is hit. The lab runs it on a toy repository with two bugs, subclasses it to switch how reasoning is prompted (chain-of-thought, none, a plan) and how memory is built (full history, trimming, notes written by code), and tries a stronger model. The last questions revise tool calling, memory policies, MCP, orchestration and the evaluation of coding agents on [[SWE-bench]].
 >
-> Revises [[AGAI-L07b - Reasoning in LLMs|Lecture 7b]] (CoT, plan-and-solve), [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]] (tools, memory, MCP flow), [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] (MCP, orchestration, the harness) and [[AGAI-L11 - Agentic AI Evaluation|Lecture 11]] (SWE-bench, pass@k). Labs are not graded, but the lecturer treats them as the best exam practice.
+> Revises [[AGAI-L07b - Reasoning in LLMs|Lecture 7b]] (CoT, plan-and-solve), [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]] (tools, memory, MCP flow), [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] (MCP, orchestration, the harness) and [[AGAI-L11 - Agentic AI Evaluation|Lecture 11]] (SWE-bench, pass@k).
 
 > [!warning] About the numbers
 > The results are from one run of the notebook on 2026-12-07 through the UvA API, with `gpt-4o-mini` and then `gpt-5.4-mini`, at temperature 0. Runs vary even at temperature 0: another run can need more or fewer calls, or fail where this one succeeded.
@@ -33,7 +33,7 @@ status: draft
 Three components, combined by the user:
 
 - a **model**, which sends the messages to the LLM and turns the reply into **actions** (bash commands);
-- an **environment**, which executes them. `LocalEnvironment` runs each command in a new shell on this computer, in the repository's folder, with a 30-second timeout. Nothing stops a command from touching files elsewhere, so real use runs in a container (a [[Docker]] environment);
+- an **environment**, which executes them. `LocalEnvironment` runs each command in a new shell on the local machine, in the repository's folder. Nothing stops a command from touching files elsewhere, so real use runs in a container (a [[Docker]] environment);
 - an **agent**, `DefaultAgent`, which runs the loop and keeps the messages.
 
 What keeps it small:
@@ -42,7 +42,7 @@ What keeps it small:
 - **Memory is a plain list of messages** (system prompt, task, then replies and observations), all resent at every call: the "growing prompt" of [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]].
 - **Two ways to call the tool**, set by configuration files. In `mini_textbased.yaml` the model writes its command as text in a fenced block marked `mswea_bash_command`, found by a regular expression: **prompt-based tool calling**, as in Lab 3. In `mini.yaml` the command comes back as a **native tool call** to a function `bash(command)` with a JSON schema. See [[Tool Calling]].
 
-With strong models it resolves more than 74% of SWE-bench Verified (the project's figure).
+With strong models it resolves more than 74% of SWE-bench Verified (the project's figure). [[SWE-bench]] is a benchmark of real GitHub issues: the agent gets a repository and an issue and must produce a patch that resolves it; Verified is a subset checked by humans to be solvable (Q6).
 
 ## The tiny buggy repository
 
@@ -93,13 +93,15 @@ execute_actions(message):
   append one observation message per output
 ```
 
-**The observation template** turns each result into the next user message: `<returncode>0</returncode>` and `<output>...</output>`. An output of 10,000 characters or more is replaced by a warning to use a narrower command, plus its first and last 5,000 characters.
+**The observation template** turns each result into the next user message: `<returncode>0</returncode>` and `<output>...</output>`. Very long outputs are cut to their beginning and end, with a warning to use a narrower command.
 
-**A run ends** in one of three ways:
+**A run ends** in one of three ways (with this lab's settings; a wall-time limit also exists, unset here):
 
 - **Submitted:** the model runs `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`. The environment sees that the first output line is the sentinel (with return code 0) and stops the run. The model alone decides the task is done; nothing in the loop runs the tests.
 - **LimitsExceeded:** the step limit (here 15 LLM calls) or the cost limit. A rejected reply also counts as a call.
 - **RepeatedFormatError:** three replies in a row without a valid action.
+
+`FormatError`, `Submitted` and `LimitsExceeded` are Python exceptions raised inside a step; `run` catches them and appends a message with role "exit", which ends the loop.
 
 This is the [[ReAct]] loop: THOUGHT, command, observation. Everything except the model call is the [[Agent Harness|harness]].
 
@@ -107,15 +109,23 @@ This is the [[ReAct]] loop: THOUGHT, command, observation. Everything except the
 
 The original prompt asks for a THOUGHT and exactly one command, recommends a workflow (read, reproduce, edit, verify, test edge cases, submit) and shows example commands, including edits with `sed -i 's/old/new/'`.
 
-With `gpt-4o-mini` this run **failed**: 15 calls, `LimitsExceeded`, tests failing, 30,120 prompt tokens in total. It read `stats.py` and diagnosed both bugs correctly, then edited with `sed`. The `mean` fix applied. The `median` fix did not, but sed returned 0 and printed nothing. For the remaining calls it alternated between running the tests (median assertion fails) and running "the fix" again, six times. (Outside the course material: in sed, `[...]` is a character class, so the pattern `xs[mid]` matches "xsm", "xsi" or "xsd" and never the literal text.) It never read the file again, so it never saw that the edit had not happened. A return code of 0 only says that the command ran. Each of the 15 calls also resent the whole history with the long instructions.
+With `gpt-4o-mini` this run **failed**: 15 calls, `LimitsExceeded`, tests failing, 30,120 prompt tokens in total. It read `stats.py`, diagnosed both bugs correctly, and edited with `sed`, a command-line tool that replaces text matching a pattern (`s/pattern/replacement/`).
+
+- The first edit failed visibly: the pattern contains `/` (the division), which clashes with sed's `/` delimiter, so sed stopped with an error and return code 1. The model read the error and switched the delimiter to `|` at once.
+- The second edit returned 0 and printed nothing, but changed only `mean`: the `median` pattern matched nothing. (Outside the course material: in sed, `[...]` is a character class, so the pattern `xs[mid]` matches "xsm", "xsi" or "xsd" and never the literal text.)
+- For the remaining calls it alternated between running the tests (the median assertion fails) and running "the fix" again, six times. In three of the six repeats the pattern was the already-corrected line, `xs[mid - 1] + xs[mid]`: it searched for text it believed it had written.
+
+It never read the file again, so it never saw that the edit had not happened. A return code of 0 only says that the command ran. Each of the 15 calls also resent the whole history, long instructions included.
 
 > [!question] Q1 Tools. (a) In the text-based mode, how does the harness find the command in the model's reply? What happens if a reply contains no command, or two? (b) With native tool calling, where is the command in the model's reply? Give one advantage of native tool calling.
 
 **(a)** A regular expression finds the fenced block marked `mswea_bash_command`; exactly one is required. With zero or two, nothing runs: parsing raises a `FormatError`, and the model gets a message saying how many actions were found, with an example of the right format. The rejected reply still counts towards the step limit, and three format errors in a row end the run.
 
-**(b)** In the `tool_calls` field of the assistant message, separate from the text: an id, the function name `bash` and the arguments as a JSON string, `{"command": "..."}`. The result goes back as a `tool` message with the matching `tool_call_id`. Advantage: nothing has to be dug out of free text; name and arguments come in a fixed structure that code can check, and models are trained to produce it. It does not force the model to call the tool: in this run `gpt-4o-mini` with native tools answered three times in plain text with a ` ```bash ` block and no tool call, and the run ended after 3 calls with `RepeatedFormatError`. (The native prompt shows its example commands as ` ```bash ` text blocks, which the model may have copied.)
+**(b)** In the `tool_calls` field of the assistant message, separate from the text: an id, the function name `bash` and the arguments as a JSON string, `{"command": "..."}`. The result goes back as a `tool` message with the matching `tool_call_id`. Advantage: nothing has to be dug out of free text; name and arguments come in a fixed structure that code can check, and models are trained to produce it.
 
-## Part II: extending the DefaultAgent
+Native calling does not force the model to call the tool. In this run `gpt-4o-mini` with native tools answered three times in plain text with a ` ```bash ` block and no tool call, and the run ended after 3 calls with `RepeatedFormatError`. Replies 2 and 3 repeat the native prompt's example response word for word, then add the ` ```bash ` block. On a format error only the error message is appended to the history; the rejected reply is dropped, so the model never sees what it wrote.
+
+## Extending the agent by subclassing
 
 mini-swe-agent is changed by **subclassing**. `RevisionAgent(DefaultAgent)` adds two switches and keeps the loop, parsing, environment and limits. Its system prompt is short: one bash command per reply, **edit a file by rewriting it completely with `cat <<'EOF' > file.py ... EOF`**, submit with the sentinel when done.
 
@@ -125,7 +135,7 @@ mini-swe-agent is changed by **subclassing**. `RevisionAgent(DefaultAgent)` adds
 - `none`: the command block only;
 - `plan`: a numbered PLAN of 3 to 5 steps in the first reply, then which step each command is for.
 
-**Memory switch** (overrides `query`): the model receives `build_context(history)`, while `self.messages` keeps the full history; the last context sent is kept in `self.last_context`. A step is a reply plus its observation; all runs keep 1 step.
+**Memory switch** (overrides `query`): the model receives `build_context(history)`, while `self.messages` keeps the full history; the last context sent is kept in `self.last_context` (the model's reply is appended to that same list, so its last message is the reply to the context). A step is a reply plus its observation; all runs keep 1 step.
 
 - `full`: the whole history;
 - `trim`: system prompt, task, "(k earlier messages were removed from your context.)" and the last step;
@@ -133,17 +143,19 @@ mini-swe-agent is changed by **subclassing**. `RevisionAgent(DefaultAgent)` adds
 
 ### Results
 
-| run (gpt-4o-mini) | exit | tests | calls | prompt tok | largest ctx | output tok |
-|---|---|---|---|---|---|---|
-| original | LimitsExceeded | fail | 15 | 30,120 | 3,251 | 1,695 |
-| original, native tools | RepeatedFormatError | fail | 3 | 2,622 | 991 | 180 |
-| cot / full | Submitted | pass | 4 | 1,879 | 700 | 394 |
-| none / full | Submitted | pass | 2 | 572 | 386 | 195 |
-| plan / full | Submitted | pass | 5 | 2,798 | 811 | 324 |
-| cot / trim | Submitted | pass | 4 | 1,305 | 439 | 378 |
-| cot / notes | Submitted | pass | 4 | 1,570 | 568 | 391 |
+Columns: the exit status; whether the tests pass (checked by the notebook afterwards); LLM calls; **prompt tokens** summed over all calls (the history is resent every time, so this grows much faster than the conversation); **output tokens**, what the model wrote.
 
-The model that failed with the original prompt succeeded in every `RevisionAgent` configuration. The visible difference is the editing instruction: rewriting the whole file cannot silently match nothing.
+| run (gpt-4o-mini) | exit | tests | calls | prompt tok | output tok |
+|---|---|---|---|---|---|
+| original | LimitsExceeded | fail | 15 | 30,120 | 1,695 |
+| original, native tools | RepeatedFormatError | fail | 3 | 2,622 | 180 |
+| cot / full | Submitted | pass | 4 | 1,879 | 394 |
+| none / full | Submitted | pass | 2 | 572 | 195 |
+| plan / full | Submitted | pass | 5 | 2,798 | 324 |
+| cot / trim | Submitted | pass | 4 | 1,305 | 378 |
+| cot / notes | Submitted | pass | 4 | 1,570 | 391 |
+
+The model that failed with the original prompt succeeded in every `RevisionAgent` configuration. The most visible difference is the editing instruction: rewriting the whole file cannot silently match nothing. (The prompts also differ in length and workflow, so one run does not isolate the cause.)
 
 - **cot:** read the file, rewrite it, run the tests, submit. Its THOUGHT said "the mean function seems correct", and the rewrite fixed `mean` anyway: reasoning and action did not match.
 - **none:** it **never read the file**. It wrote a new `stats.py` from memory (renamed arguments, no docstrings, an unrequested `mode` function, `mean([])` returning the integer 0) and **submitted without running the tests**. They passed, because the model knows what a mean and a median are and `0 == 0.0` in Python. Correct this time, unverified.
@@ -155,9 +167,10 @@ The model that failed with the original prompt succeeded in every `RevisionAgent
 
 **(b)** No: 4 calls against 2. `none` saved calls by skipping the reading and the testing, so it submitted without evidence. A THOUGHT is useful because it makes the trajectory **inspectable**: a person can see why each command was chosen and where it went wrong (the original run's thoughts show it believed its `sed` edit had worked). It also ties each observation to the next action ("the tests pass, so submit"), and it can expose a mismatch between reasoning and action, as in the cot run. The price is output tokens: 394 against 195.
 
-**What `trim` and `notes` sent at the last call:** both had the system prompt, the task, the test run with ALL TESTS PASSED and the submit reply. `trim` added "(4 earlier messages were removed from your context.)"; `notes` added:
+**What `trim` and `notes` sent at the last call:** both sent the system prompt, the task, a note in place of the removed messages, and the last step (the test run with ALL TESTS PASSED); the model answered with the submit command. `trim`'s note was "(4 earlier messages were removed from your context.)". The note of `notes` (file content abridged):
 
 ```text
+NOTES kept by the harness (older messages were removed).
 Commands already run:
 - cat stats.py   (returncode 0)
 - cat <<'EOF' > stats.py   (returncode 0)
@@ -170,24 +183,24 @@ That "last content seen" is the **old, buggy file**: the notes only parse `cat <
 
 > [!question] Q3 Memory. (a) Which context policy of the course does each of `full`, `trim` and `notes` implement? (b) In your run with `trim`, what did the agent lose, and what did it do as a consequence? (c) Name one benefit and one drawback of notes written by code, compared with an LLM-generated summary.
 
-**(a)** In [[Agent Memory|Lecture 8]]'s terms: `full` is the unmanaged growing prompt; `trim` is **trimming** (system prompt plus the last N turns, the rest cut by age); `notes` is **note-taking** by code, on top of trimming.
+**(a)** In [[Agent Memory|Lecture 8]]'s terms: `full` is the unmanaged growing prompt, which on a long task outgrows the context window and suffers from context rot (recall gets worse as the context grows), besides costing more every call. `trim` is **trimming**, which differs from truncation: the system prompt and the task always stay, and only older steps are cut by age. `notes` is **note-taking** by code, on top of trimming.
 
 **(b)** From the third call it lost the original file content, then its own rewrite; at the last call it saw only the test run. Here that changed nothing: the file was already fixed and tested, and "ALL TESTS PASSED" was enough to submit, in 4 calls like `full` but with fewer prompt tokens (1,305 against 1,879). On a longer task, an agent that needs an older observation must run the command again, or acts without it.
 
-**(c)** Benefit: **exact and cheap**. A parser copies commands, return codes and file contents verbatim, cannot invent a fact and needs no LLM call. Drawback: it captures **only what it was written for**. Here it kept the stale buggy file as fact, and it records what was seen without what it meant (no "median is off by one"). An LLM summary handles open-ended content and keeps the meaning, but costs a call and can drop or invent details.
+**(c)** Benefit: **exact and cheap**. A parser copies commands, return codes and file contents verbatim, cannot invent a fact and needs no LLM call. Drawback: it captures **only what it was written for**, so it needs maintenance and someone has to decide which facts count, as with the Coin House notes of Lecture 8. Here it kept the stale buggy file as fact, and it records what was seen without what it meant (no "median is off by one"). An LLM summary handles open-ended content and keeps the meaning, but costs a call and can drop or invent details.
 
 ## A stronger model, and your own agent
 
 The same experiments with `gpt-5.4-mini`, one of the models the mini-swe-agent developers recommend:
 
-| run (gpt-5.4-mini) | exit | tests | calls | prompt tok | largest ctx | output tok |
-|---|---|---|---|---|---|---|
-| original | Submitted | pass | 4 | 4,404 | 1,539 | 467 |
-| cot / full | Submitted | pass | 3 | 1,546 | 788 | 356 |
-| none / full | Submitted | pass | 3 | 1,038 | 514 | 217 |
-| plan / full | Submitted | pass | 4 | 2,043 | 833 | 387 |
-| cot / trim | Submitted | pass | 4 | 1,465 | 563 | 427 |
-| cot / notes | Submitted | pass | 4 | 1,527 | 563 | 410 |
+| run (gpt-5.4-mini) | exit | tests | calls | prompt tok | output tok |
+|---|---|---|---|---|---|
+| original | Submitted | pass | 4 | 4,404 | 467 |
+| cot / full | Submitted | pass | 3 | 1,546 | 356 |
+| none / full | Submitted | pass | 3 | 1,038 | 217 |
+| plan / full | Submitted | pass | 4 | 2,043 | 387 |
+| cot / trim | Submitted | pass | 4 | 1,465 | 427 |
+| cot / notes | Submitted | pass | 4 | 1,527 | 410 |
 
 Neither model made a format error in the text-based runs. `gpt-5.4-mini` usually read **the tests as well as the code**, often **chained the rewrite and the test run in one command**, and ran the tests before submitting in every configuration, `none` included. With the original prompt it rewrote the file through a short Python script and passed in 4 calls. The switches hardly mattered for it (3 or 4 calls each): the task is too short for trimming to remove anything still needed.
 
@@ -198,7 +211,7 @@ Neither model made a format error in the text-based runs. `gpt-5.4-mini` usually
 - end of `run` plus `get_template_vars`: write a lesson after a task and read it before the next, as in [[Reflexion]];
 - a second agent that reviews the fix (Q5).
 
-## Part III: connecting to the rest of the course
+## MCP, multi-agent systems and evaluation
 
 > [!question] Q4 MCP. The tests of a large project can only be run through an MCP server offering a tool `run_tests(path)`, and we add MCP support to mini-swe-agent. (a) What are the MCP host, client and server? (b) Which requests does the client send to learn that `run_tests` exists, and to run it?
 
@@ -215,17 +228,33 @@ The response carries the same id and a `result` with the test output as text con
 
 > [!question] Q5 Multi-agent systems. A developer `RevisionAgent` edits `stats.py`; a tester may only run the tests and reports failures to the developer. Our Python code passes the messages between them. (a) Is this orchestration centralised or decentralised? Who should decide that the task is done? (b) One advantage over the single agent, and one way it can fail.
 
-**(a)** **Centralised**: our code is the orchestrator, deciding who acts when and carrying every message; in [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]]'s terms it is also sequential and static. The developer should not decide on its own work: the single-agent runs show a model submitting untested (`none`) and one convinced a failed edit worked (`sed`). "Done" should rest on the tester's report of a passing run, or better on the orchestrating code running the tests itself, a check that depends on no model.
+**(a)** **Centralised**: our code is the orchestrator, deciding who acts when and carrying every message. In [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]]'s terms that buys easy coordination, monitoring and control, at the price of a bottleneck and a single point of failure. It is also sequential, and static (roles and order are fixed; only the number of rounds depends on results). The developer should not decide on its own work: the single-agent runs show a model submitting untested (`none`) and one convinced a failed edit worked (`sed`). "Done" should rest on the tester's report of a passing run, or better on the orchestrating code running the tests itself, a check that depends on no model.
 
-**(b)** Advantage: **separated roles**. The verifier is independent of the author, so "done" is backed by a test run, and a tester that cannot edit cannot pass the task by changing the tests. Failures (any one): the report loses the key detail ("tests fail" without the traceback), an inter-agent misalignment; endless back and forth with no termination condition; both accept a partial fix too early (premature termination, a task verification failure); about twice the calls. These are MAST categories ([[AGAI-Lab04 - Agent Loops and Multi-Agent Systems|Lab 4]]).
+**(b)** Advantage: **separated roles**. The verifier is independent of the author, so "done" is backed by a test run. "Fix stats.py (not the tests)" is a rule in the prompt that nothing enforces. The tester has the restriction built into its tools (it can only run the tests), and a gate could block the developer's commands that touch the test file: Lecture 10's rule in the prompt against rule in the gate.
+
+Failures, in the categories of MAST (the Multi-Agent System Failure Taxonomy of Cemri et al., [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems|Lab 4]]: system design, inter-agent misalignment, task verification):
+
+- the report loses the key detail ("tests fail" without the traceback): inter-agent misalignment;
+- endless back and forth because nobody knows when to stop: system design (unclear termination conditions);
+- both accept a partial fix too early: task verification (premature termination).
+
+Outside MAST, it also costs about twice the calls.
 
 > [!question] Q6 Evaluation and leaderboards. (a) What does SWE-bench measure, and when is a task counted as solved? (b) Why does running every model in the same minimal harness make the bash-only leaderboard a fairer comparison of models? One thing it does not tell you. (c) The same configuration can need 6 calls in one run and 10 in another, or fail. Besides a single success rate, what would you report? (d) Compare the two models' rows: two differences, and why the table is not enough to call one the better coding agent.
 
 **(a)** [[SWE-bench]] (Jimenez et al., ICLR 2024) gives a model a codebase and a real GitHub issue and asks for a patch that resolves it; the score is the issue resolution rate. A task is solved when the patch, applied to the repository, makes the tests that check the issue pass. (From the SWE-bench paper: the tests the real fix made pass must now pass, and those that passed before must still pass.) Verified is a human-verified subset of solvable tasks.
 
-**(b)** With the harness (prompt, tool, memory, limits) held fixed, score differences come from the model alone; no model gets tools or prompts tuned to it, and a minimal harness is easy to reproduce. It does not tell how well a model does in the best harness for it, the cost and time per task, reliability across runs, or performance on other kinds of tasks. Lecture 11's Holistic Agent Leaderboard treats model, harness and benchmark as three separate dimensions for this reason.
+**(b)** With the harness (prompt, tool, memory, limits) held fixed, score differences come from the model alone; no model gets tools or prompts tuned to it, and a minimal harness is easy to reproduce. It does not tell how well a model does in the best harness for it, the cost and time per task, reliability across runs, or performance on other kinds of tasks. Lecture 11's Holistic Agent Leaderboard evaluates agents along three separate dimensions (model, harness and benchmark).
 
-**(c)** Several runs per configuration, with the success rate and the spread of calls, tokens and cost, and reliability metrics ([[Agent Evaluation]]): **pass@k**, the probability that at least one of $k$ attempts succeeds, and **pass^k**, that all $k$ succeed. With independent attempts that each succeed with probability $p$:
+**(c)** Lecture 11 separates three things to evaluate ([[Agent Evaluation]]), and a fair comparison reports all three over several runs per configuration:
+
+- **Outcome:** the success rate over the runs. On outcome alone, `none` (tests pass) scores as well as `cot`.
+- **Process:** whether the steps were sensible, read from the trajectories. `none` fails here: it never read the file and never ran the tests, so its success was unverified luck. Outcome-only scoring hides exactly that.
+- **Reliability:** **pass@k**, the probability that at least one of $k$ attempts succeeds, and **pass^k**, that all $k$ succeed. Frontier models mostly report pass@1. As $k$ grows, pass@k rises and pass^k falls; at $k = 1$ both equal the single-attempt success rate $p$.
+
+Also **cost**: the spread of calls and tokens. "AI Agents That Matter" (Lecture 11) criticises benchmarks that do not report costs, because a slightly more accurate agent at many times the cost then looks strictly better.
+
+(Outside the course material, assuming independent attempts that each succeed with probability $p$:)
 
 $$\text{pass@}k = 1 - (1-p)^k \qquad \text{pass}^k = p^k$$
 
@@ -243,7 +272,7 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 - full, trim, notes as the growing prompt, trimming and note-taking; code notes against an LLM summary.
 - MCP host, client, server; `tools/list` and `tools/call`.
 - Developer and tester: centralised orchestration, who decides done, failure modes.
-- SWE-bench, the bash-only leaderboard, pass@k and pass^k.
+- SWE-bench, the bash-only leaderboard; outcome, process and reliability; pass@k and pass^k; cost.
 
 ## Exam questions
 
@@ -258,7 +287,7 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 >
 > **(d)** The command comes back as a structured tool call (function name, JSON arguments, an id) separate from the text, so no command has to be found in free text and code can validate it. (It does not force the model to call the tool.)
 
-> [!exam]- Open question: A coding agent resends its whole message history at every call. Three alternatives are tested: trim (system prompt, task and the last step), notes (trim plus notes written by code: the commands already run with their return codes, and the last output of every `cat <file>` command), and an LLM-written summary of the old steps. (a) Name the context policy each implements. (2 points) (b) What does trim lose, and when does that change the agent's behaviour? (3 points) (c) The agent edits stats.py by rewriting it with a heredoc. What do the code notes now show about stats.py, and what does this illustrate? (3 points) (d) When would you prefer the LLM summary? (2 points)
+> [!exam]- Open question: A coding agent resends its whole message history at every call. Three alternatives are tested: trim (system prompt, task and the last step), notes (trim plus notes written by code: the commands already run with their return codes, and the last output of every `cat <file>` command), and an LLM-written summary of the old steps. (a) Name the context policy each implements. (2 points) (b) What does trim lose, and when does that change the agent's behaviour? (3 points) (c) The agent first reads the file with `cat stats.py`, then rewrites it with a heredoc (`cat <<'EOF' > stats.py`). What do the code notes now show about stats.py, and what does this illustrate? (3 points) (d) When would you prefer the LLM summary? (2 points)
 > **Key points:** full: unmanaged growing prompt; trim: trimming; notes: note-taking by code; summary: summarisation; trim loses older observations such as file contents and error messages, harmless when the last step suffices, otherwise re-running commands or acting blind; notes show the old buggy file because only `cat <file>` is parsed: code notes are exact but capture only what the parser was written for, and can be stale; summary when observations are open-ended and no parser can be written, at the cost of an LLM call and possible errors.
 >
 > **(a)** Resending everything: the unmanaged growing prompt. Trim: trimming. Notes: note-taking with notes written by code (on top of trimming). The LLM summary: summarisation.
@@ -270,7 +299,7 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 > **(d)** When observations are open-ended and no fixed parser can capture what matters (long logs, free-text discussion), or when the meaning matters ("median is off by one"). The summary costs an extra LLM call and can drop or invent details.
 
 > [!exam]- Open question: A coding agent is extended with MCP: the project's tests can only be run through an MCP server offering a tool run_tests(path). (a) Name the MCP host, client and server in this setup. Does the LLM talk to the server? (3 points) (b) Which JSON-RPC requests does the client send to discover the tool and to run it? Write the second one. (3 points) (c) Two agents now work together: a developer edits the code and a tester only runs the tests, with Python code passing their messages. Is the orchestration centralised or decentralised, and who should decide that the task is done? (4 points)
-> **Key points:** host: the coding agent application running the loop, containing the model and the client; client: one connection inside it to that server; server: the program exposing run_tests; the LLM never speaks MCP, the host relays; tools/list, then tools/call with name and arguments; centralised (the code is the orchestrator); done decided by a verified test result, ideally checked by the orchestrating code, not by the developer alone.
+> **Key points:** host: the coding agent application running the loop, containing the model and the client; client: one connection inside it to that server; server: the program exposing run_tests; the LLM never speaks MCP, the host relays; tools/list, then tools/call with name and arguments; centralised (the code is the orchestrator); done decided by a verified test result, by the orchestrating code, never by the developer alone.
 >
 > **(a)** Host: the coding agent (the application that runs the loop, contains the model and decides what to call). Client: a connection inside the host to that one server. Server: the separate program that exposes `run_tests(path)` and runs the tests. The LLM does not talk to the server: the host describes the tool in its prompt, parses the model's call, and the client sends the request.
 >
@@ -283,7 +312,7 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 > [!exam]- Open question: (a) What does SWE-bench measure, and what is its score? (2 points) (b) A leaderboard runs every model inside the same minimal bash-only agent. Why is this a fairer comparison of models, and name one thing it does not tell you. (3 points) (c) An agent configuration succeeds on a task with probability 0.6 per attempt, independently. Compute pass@3 and pass^3 and explain what each measures. (3 points) (d) Which of the two matters more for a coding assistant a developer relies on every day? (2 points)
 > **Key points:** real GitHub issues: given a codebase and an issue, generate a patch that resolves it; issue resolution rate; same harness, so score differences come from the model, nothing tuned per model, reproducible; does not tell best harness performance, cost and tokens, reliability, other task types; pass@3 = 1 - 0.4^3 = 0.936 (at least one success), pass^3 = 0.6^3 = 0.216 (all succeed); pass^k for daily reliance.
 >
-> **(a)** Whether a model (agent) can resolve real software issues: given a codebase and a GitHub issue, it must generate a patch that resolves the described problem, checked by running the repository's tests. Score: the issue resolution rate (%).
+> **(a)** Whether a model (agent) can resolve real software issues: given a codebase and a GitHub issue, it must generate a patch that resolves the described problem, checked by running the repository's tests (from the SWE-bench paper). Score: the issue resolution rate (%).
 >
 > **(b)** The harness (prompt, tool, memory, limits) is the same for all, so differences in score come from the models alone, and no model gets a harness tuned to it. It does not tell how well a model does in the best harness for it, what a solved task costs in tokens and time, or how reliable the model is across repeated runs.
 >
@@ -294,8 +323,8 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 > [!exam]- Multiple choice: A text-based coding agent requires exactly one command block per reply. The model replies with an explanation and two command blocks. What happens? (a) Both commands run, in order (b) Only the first command runs (c) No command runs; the model gets a format error message and the call counts towards the step limit (d) The run ends immediately with an error
 > **Answer: (c).** The parser requires exactly one action; the reply is rejected and the model is told the right format. Only three format errors in a row end the run.
 
-> [!exam]- Multiple choice (select all that apply): Which statements about pass@k and pass^k are correct? (a) pass@k is the probability that at least one of k attempts succeeds (b) pass^k is the probability that all k attempts succeed (c) For k > 1 and a success probability strictly between 0 and 1, pass^k is lower than pass@k (d) pass@k decreases as k grows
-> **Answer: (a), (b) and (c).** More attempts make at least one success more likely, so pass@k grows with k, while pass^k shrinks.
+> [!exam]- Multiple choice (select all that apply): Which statements about pass@k and pass^k are correct? (a) pass@k is the probability that at least one of k attempts succeeds (b) pass^k is the probability that all k attempts succeed (c) For independent attempts, k > 1 and a per-attempt success probability strictly between 0 and 1, pass^k is lower than pass@k (d) pass@k decreases as k grows
+> **Answer: (a), (b) and (c).** More attempts make at least one success more likely, so pass@k grows with k, while pass^k shrinks; under those conditions they differ.
 
 ## Flashcards
 
@@ -315,7 +344,7 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 > Nothing runs; a format error message goes back to the model.
 
 > [!card]- How many consecutive format errors end a mini-swe-agent run?
-> Three (exit status RepeatedFormatError).
+> Three, by default (RepeatedFormatError).
 
 > [!card]- With native tool calling, where is the command in the model's reply?
 > In the tool_calls field: function bash with JSON arguments {"command": ...} and an id.
@@ -332,12 +361,6 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 > [!card]- Why does a return code of 0 not prove that a sed edit worked?
 > It only says the command ran; a pattern that matches nothing also returns 0.
 
-> [!card]- Why does mean([]) fail in the toy repository?
-> It divides by len([]) = 0, a ZeroDivisionError; it should return 0.0.
-
-> [!card]- What is the median bug in the toy repository?
-> For even lengths it averages xs[mid] and xs[mid + 1]; it should use xs[mid - 1] and xs[mid].
-
 > [!card]- Which course technique does a THOUGHT before each command implement?
 > Zero-shot chain-of-thought, which is the Thought of ReAct.
 
@@ -347,8 +370,8 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 > [!card]- Why can a written THOUGHT help even when it does not save calls?
 > It makes the trajectory inspectable and links each observation to the next action.
 
-> [!card]- In Lab 5's run with gpt-4o-mini, what did the no-reasoning agent skip?
-> Reading the file and running the tests: it rewrote stats.py blind and submitted unverified.
+> [!card]- What can a coding agent skip when told not to reason?
+> Reading the code and running the tests, so it can submit unverified.
 
 > [!card]- Which context policies do full, trim and notes implement?
 > The growing prompt, trimming, and note-taking by code.
@@ -373,6 +396,9 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 
 > [!card]- Why does a bash-only leaderboard compare models more fairly?
 > Every model runs in the same harness, so score differences come from the model.
+
+> [!card]- Why does outcome-only scoring miss an agent that submitted without running the tests?
+> It scores only the result; process evaluation of the trajectory shows the work was unverified.
 
 > [!card]- What is the difference between pass@k and pass^k?
 > pass@k: at least one of k attempts succeeds; pass^k: all k succeed.
