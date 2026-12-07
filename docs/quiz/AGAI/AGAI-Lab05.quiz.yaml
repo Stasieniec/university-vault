@@ -49,8 +49,8 @@ questions:
         text: The model runs a command whose output starts with a fixed sentinel
         correct: true
       - id: c
-        text: The step limit is reached with no format errors in the run
-        why: Reaching the step limit ends the run as LimitsExceeded, whatever happened before.
+        text: The model states in its reply that the task is done
+        why: Without the sentinel command that is just text; with no command block it is a format error.
     why: >-
       The model decides it is done by running the submit command. The
       environment spots the sentinel in the output and stops the run, so a
@@ -78,8 +78,9 @@ questions:
         why: A failing test is an ordinary observation. The model reads it and chooses the next command.
     why: >-
       The exits are Submitted, LimitsExceeded (step or cost limit) and
-      RepeatedFormatError. Each is raised inside a step and turned into an exit
-      message that stops the loop.
+      RepeatedFormatError. Each starts as an exception inside a step (three
+      FormatErrors in a row for the last), and `run` turns it into an exit
+      message.
 
   - id: agai-huj34z
     type: single
@@ -89,7 +90,7 @@ questions:
     section: "The original agent on the toy task"
     prompt: >-
       A coding agent edits a file with a search-and-replace command, which
-      returns code 0 and prints nothing. It then reruns the failing test and
+      reports success (code 0) and prints nothing. It then reruns the failing test and
       repeats the same edit several times, never displaying the file. What is
       the most direct cause of the loop?
     options:
@@ -97,7 +98,7 @@ questions:
         text: Its context overflowed, so it forgot that it had already edited the file
         why: The full history was still sent; the agent remembered its edit and believed it had worked.
       - id: b
-        text: It took the exit status as proof of the edit and did not look at the file
+        text: It took the return code as proof of the edit and did not look at the file
         correct: true
       - id: c
         text: The harness rejected its edit commands as format errors
@@ -137,7 +138,7 @@ questions:
         correct: true
       - id: b
         text: content
-        why: The content field holds free text. Text-based mode looks for the command there.
+        why: The text of the reply is free text; text-based mode looks for the command there.
       - id: c
         text: observation
         why: The observation is the result the harness sends back after running the command.
@@ -152,13 +153,13 @@ questions:
     topics: [Chain-of-Thought Prompting]
     section: "Results"
     prompt: >-
-      A coding agent is told to write a numbered plan in its first reply, then
-      say which plan step each later command is for. Which prompting technique
-      is this?
+      A coding agent is told to list 3 to 5 numbered steps for the whole task
+      in its first reply, then name which step each later command carries out.
+      Which prompting technique is this?
     options:
       - id: a
-        text: Self-consistency
-        why: Self-consistency samples several reasoning chains and takes the majority answer.
+        text: Reflexion
+        why: Reflexion writes a lesson after a task and reads it before the next.
       - id: b
         text: Zero-shot chain-of-thought
         why: Zero-shot CoT asks for reasoning before each answer, with no plan written up front.
@@ -186,7 +187,7 @@ questions:
         text: Reasoning prompts add tokens but do not change what an agent does
         why: The behaviour changed. Without reasoning the agent skipped reading the code and running the tests.
       - id: b
-        text: A good outcome reached by a process that skipped the checks
+        text: The outcome hides a process that skipped the checks
         correct: true
       - id: c
         text: The command-only mode is more reliable because it needs fewer calls
@@ -230,20 +231,20 @@ questions:
     topics: [Agent Memory]
     section: "Results"
     prompt: >-
-      Unlike truncation, trimming always keeps ___ in the context.
+      In an agent's context, trimming cuts ___.
     options:
       - id: a
-        text: the most recent tokens up to a budget
-        why: That describes truncation, which drops the oldest messages first, the system prompt included.
+        text: the oldest tokens, system prompt included
+        why: That is truncation, which cuts by position, so the instructions go first.
       - id: b
-        text: a summary written by the LLM
-        why: A summary belongs to summarisation; trimming only cuts old steps.
+        text: old steps, replacing them with an LLM summary
+        why: Replacing old steps with a summary is summarisation.
       - id: c
-        text: the system prompt and the task
+        text: older steps, by age
         correct: true
     why: >-
-      Truncation cuts by position, so the instructions, the oldest messages, go
-      first. Trimming cuts only old steps and never the instructions.
+      Trimming removes older steps by age while the system prompt and the task
+      stay. Truncation cuts by position, so the instructions can be lost.
 
   - id: agai-qzwmse
     type: truefalse
@@ -261,8 +262,8 @@ questions:
 
   - id: agai-2uvuyq
     type: multi
-    difficulty: hard
-    level: analyze
+    difficulty: medium
+    level: understand
     topics: [Agent Memory]
     section: "Results"
     prompt: >-
@@ -318,7 +319,7 @@ questions:
     section: "MCP, multi-agent systems and evaluation"
     prompt: >-
       A developer agent edits code; a tester agent can only run the tests and
-      reports failures. Python code relays their messages. Who should decide
+      reports failures. Python code relays their messages. What should decide
       that the task is done?
     options:
       - id: a
@@ -362,8 +363,8 @@ questions:
 
   - id: agai-uv25bc
     type: single
-    difficulty: hard
-    level: analyze
+    difficulty: medium
+    level: understand
     topics: [SWE-bench, Agent Evaluation]
     section: "MCP, multi-agent systems and evaluation"
     prompt: >-
@@ -377,8 +378,8 @@ questions:
         text: How well each model would score in a harness tuned to it
         correct: true
       - id: c
-        text: Whether a score difference comes from the model or from its scaffolding
-        why: With one harness for all, differences in score come from the model alone.
+        text: How often each model resolves real GitHub issues with bash alone
+        why: That is the leaderboard's score, with every model in the same bash-only agent.
     why: >-
       A fixed harness makes the comparison fair but says nothing about the best
       harness for each model, nor about cost or reliability across runs.

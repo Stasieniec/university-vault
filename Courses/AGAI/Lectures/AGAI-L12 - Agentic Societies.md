@@ -13,23 +13,23 @@ topics:
   - "[[Agent Memory]]"
   - "[[Multi-Agent System]]"
   - "[[LLM Agent]]"
-status: draft
+status: complete
 ---
 
 # AGAI-L12: Agentic Societies
 
 > [!abstract] In short
-> A guest lecture by Dimitris Michailidis (UvA): what happens when the agents of an agent-based model are LLMs, and when should we believe what such a simulated society does? A classic agent-based model gives each agent a simple rule; a generative one replaces the rule with an LLM acting from a persona written in text. Generative Agents added memory, retrieval, reflection and planning; Concordia made the environment itself a generative agent, the Game Master; S³ and OASIS moved the idea onto social networks, up to a million agents.
+> A guest lecture by Dimitris Michailidis (UvA): what happens when the agents of an agent-based model are LLMs, and when should we believe what such a simulated society does? A classic agent-based model gives each agent a simple rule; a generative one replaces the rule with an LLM acting from a persona written in text. Generative Agents added memory, retrieval, reflection and planning; Concordia made the environment partly generative with a Game Master; S³ and OASIS moved the idea onto social networks, up to a million agents.
 >
-> The second half asks whether any of this is useful. A persona is not a person: LLM agents come out too uniform, too stereotyped and too extreme. A simulation can be built correctly and reproduce the right aggregate while resting on the wrong mechanism (equifinality), so the evidence has to match the claim, and the PIMMUR principles help make sure phenomena emerge instead of being hard-coded.
+> The second half asks whether any of this is useful. A persona is not a person: LLM agents come out too uniform, too stereotyped and too extreme. A simulation can reproduce the right aggregate with the wrong mechanism (equifinality), so the evidence has to match the claim, and the PIMMUR principles help make sure phenomena emerge instead of being hard-coded.
 >
 > It feeds the final exam (multiple choice and short open questions); there is no mock exam for it yet.
 
 ## A young field with many names
 
-The field started officially in 2023 and has no established name: **agentic societies**, **generative agent-based modelling (GABM)** or just *generative agents*, **generative social simulation (GSS)**, LLM-based agent-based modelling (LLM-ABM), and fancier, *in silico social science* or *homo silicus*. All mean [[Generative Agent-Based Modelling|simulating a society whose members are LLM agents]].
+The field started officially in 2023 and has no established name: **agentic societies**, **generative agent-based modelling (GABM)** or **generative social simulation (GSS)**, and fancier, *in silico social science* or *homo silicus*. All mean [[Generative Agent-Based Modelling|simulating a society whose members are LLM agents]].
 
-Why simulate artificial societies? **For fun** (life-simulation games); **to design better models**, agents that negotiate, cooperate, coordinate and compete (the strategic interactions of [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]]); **for policy-making** (what would a different social media feed, or a universal basic income, do to people?); and **for research** on network phenomena such as the friendship paradox (your friends have, on average, more friends than you), scale-free networks (a few hubs with very many links) and information propagation.
+Why simulate artificial societies? **For fun** (life-simulation games), **to design better models** (agents that negotiate, cooperate and compete, as in [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]]), **for policy-making** (what would a different social media feed, or a universal basic income, do to people?) and **for research** on network phenomena such as information propagation.
 
 ## Before LLMs: simple rules, complex behaviour
 
@@ -42,7 +42,7 @@ Agent (group: blue, location: (12,23), tolerance τ = 0.3)
   → Action, which changes what the other agents observe
 ```
 
-This agent sees 3 red neighbours out of 5, a share of 0.6 ≥ 0.3, so it moves. Run with many agents, a mixed grid separates into single-colour regions, and the regions grow as the demand for similar neighbours ($1-\tau$) grows. The striking result: a mild preference, wanting about a third of one's neighbours to be alike, is already enough for segregation to arise. Nobody wants a segregated city; it emerges.
+This agent sees 3 red neighbours out of 5, a share of 0.6 ≥ 0.3, so it moves. With $\tau = 0.3$ it is a demanding agent: it wants about 70% of its neighbours alike. Run with many agents, a mixed grid separates into single-colour regions, which grow as the demand for similar neighbours, $1-\tau$, grows. The striking result: wanting only about a third of one's neighbours to be alike ($1-\tau \approx 1/3$, i.e. $\tau \approx 2/3$) is already enough for segregation to arise. Nobody wants a segregated city; it emerges.
 
 ABMs like this are **interpretable and controllable** (one-line rule; change $\tau$ and watch), **but simple**: real people do not choose where to live by one threshold.
 
@@ -61,26 +61,23 @@ with $o$ the observation and $a$ the action. The agent's character is now a **pe
 
 Neither contains a threshold: the LLM turns the persona into behaviour from what it learned in human text.
 
-Both this and Lecture 10's systems are [[Multi-Agent System|multi-agent systems]], with different ends. **Multi-agent orchestration** (as in Claude or ChatGPT) coordinates agents (an orchestrator, a GitHub agent, a search agent) **to tackle a specific task**. **Social simulation** gives agents roles (resident, worker, visitor, grocer) that interact through a shared **environment**, **to generate different possible outcomes**.
+Both this and Lecture 10's systems are [[Multi-Agent System|multi-agent systems]], with different ends. **Multi-agent orchestration** (as in Claude or ChatGPT) coordinates agents (an orchestrator, a search agent) **to tackle a specific task**. **Social simulation** gives agents roles (resident, grocer) that interact through a shared **environment**, **to generate different possible outcomes**.
 
 ## Social Simulacra (2022): one model writes a community
 
-**Social Simulacra** prototypes online communities: what conversations would a forum's rules produce? **A single model (GPT-3) generates the whole simulation**:
+**Social Simulacra** prototypes online communities: what conversations would a forum's rules produce? **A single model (GPT-3) generates the whole simulation.**
 
-1. Generate **personas** from seed personas provided by the designer ("Michael Ross, works as a foreign diplomat"): 10 samples become 1,000.
-2. Generate original posts, then replies, that reflect the community's goal, rules and moderator interventions.
-3. Observe the community, adapt the rules or features, and re-generate it.
-4. Run **what-if scenarios**: what if a troll appears?
+From a few seed personas the designer writes, it generates many more **personas**, then posts and replies that reflect the community's goal, rules and moderator interventions. The designer observes the community, adapts the rules and re-generates it, and can run **what-if scenarios** (what if a troll appears?).
 
-**Are the conversations believable?** People saw a generated and a real Reddit conversation and picked which was real. The full system was mistaken for the real one most often (41% of the time), more than versions without personas (34%), human-written conversations (32%) and a version without the community description (21%). So the full generated system was the most deceiving, and the community description mattered most.
+**Are the conversations believable?** People saw a generated and a real Reddit conversation and picked which was real. The full system was mistaken for the real one most often, ahead of a version without personas, then human-written conversations, then a version without the community description: removing the community description hurt believability most. This shows the conversations are plausible; it does not show that the simulated community behaves like a real one.
 
-It already has **the building blocks of agentic societies**: **persona creation and conditioning** ("Leon Santos is a college student"), **heterogeneous populations** (students, financial investors, loan advisors), and **social interaction via text generation**, where the model's learned world becomes part of the simulation (the generated investor talks interest rates, the student warns about predatory lenders). What it lacks: **memory, interaction protocols, reflection**. Each generation is one shot, like the open-loop planner of the Coin House in [[AGAI-Lab03 - Reasoning, Memory and Tools|Lab 3]].
+It already has **the building blocks of agentic societies**: **persona creation and conditioning**, **heterogeneous populations**, and **social interaction via text generation**, where the model's learned world becomes part of the simulation. What it lacks: **memory, interaction protocols, reflection**. Each generation is one shot, like the open-loop planner of the Coin House in [[AGAI-Lab03 - Reasoning, Memory and Tools|Lab 3]] (a plan written once and never revised).
 
 ## Generative Agents (2023): interactive simulacra
 
-[[Generative Agents]] (Park et al., 2023) goes from a simulacrum to **interactive simulacra**: 25 agents in a sandbox town (Smallville) who **sleep, work, talk, remember, make plans, form relationships and transmit information**. The goal is **believable behaviour**.
+[[Generative Agents]] (Park et al., 2023) goes from a simulacrum to **interactive simulacra**: 25 agents in a sandbox town (called Smallville in the paper) who **sleep, work, talk, remember, make plans, form relationships and transmit information**. The goal is **believable behaviour**.
 
-> [!definition] Generative agent (Park et al.)
+> [!definition] Generative agent (the architecture of Park et al., as summarised in the course)
 > $$\text{agent} = \text{model} + \text{memory} + \text{retrieval} + \text{planning} + \text{reflection} + \text{environment}$$
 
 ```mermaid
@@ -95,27 +92,22 @@ Planning and reflection read retrieved memories and write their outputs back int
 
 ### Memory: a stream with retrieval on top
 
-The **memory stream** is a timestamped log of everything the agent observes ("2023-02-13 22:48:20: desk is idle", "22:33:10: Isabella Rodriguez is writing in her journal"). Why not summarise it into the prompt, one of the short-term memory strategies of [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]] ([[Agent Memory]])? **There is too much memory to summarise**, and the context is **diverse**: relationships with other agents, input streams, actions, plans. So the agent needs **information retrieval on top of the memory stream**, the idea behind [[Retrieval-Augmented Generation|retrieval-augmented generation]] ([[AGAI-L09 - Agentic Retrieval|Lecture 9]]). Each memory $m$ is scored for the current query $q$, and the top memories go into the prompt.
+The **memory stream** is a timestamped log of everything the agent observes ("22:48:20: desk is idle"). Why not summarise it into the prompt, one of the short-term memory strategies of [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]] ([[Agent Memory]])? **There is too much memory to summarise**, and the context is **diverse**: relationships with other agents, input streams, actions, plans. So the agent needs **information retrieval on top of the memory stream**, the idea behind [[Retrieval-Augmented Generation|retrieval-augmented generation]] ([[AGAI-L09 - Agentic Retrieval|Lecture 9]]). Each memory $m$ is scored for the current query $q$, and the top memories go into the prompt.
 
 > [!formula] Retrieval score in Generative Agents
-> $$\text{score}(m \mid q) = \alpha_{\text{rec}}\,\text{recency}(m) + \alpha_{\text{imp}}\,\text{importance}(m) + \alpha_{\text{rel}}\,\text{relevance}(m, q)$$
+> $$\text{score}(m \mid q) = \text{recency}(m) + \text{importance}(m) + \text{relevance}(m, q)$$
 
 where:
-- $\text{recency}(m)$: **exponential decay over the time steps** since the memory was last used, $\gamma^{\Delta t}$ with $0 < \gamma < 1$;
+- $\text{recency}(m)$: **exponential decay over the time steps**, so recent memories score high;
 - $\text{importance}(m)$: an **LLM call rates the memory from 1 (mundane) to 10 (poignant)**;
-- $\text{relevance}(m, q)$: the **cosine similarity** of the query's and the memory's embeddings (vectors representing meaning, see [[Dense Retrieval]]), $\frac{e_q \cdot e_m}{\lVert e_q \rVert\,\lVert e_m \rVert}$;
-- $\alpha$: weights on the three terms. (Outside the course material, from Park et al.: each score is rescaled to $[0, 1]$, all weights are 1, and $\gamma = 0.995$ per game hour.)
+- $\text{relevance}(m, q)$: the **cosine similarity** of the query's and the memory's embeddings (vectors representing meaning, see [[Dense Retrieval]]), $\frac{e_q \cdot e_m}{\lVert e_q \rVert\,\lVert e_m \rVert}$.
+
+(Outside the course material: Park et al. write it as a weighted sum with all weights 1, after rescaling each term to $[0, 1]$; recency decays with the time since the memory was last retrieved, by a factor 0.995 per game hour.)
 
 > [!example] Isabella: "What are you looking forward to the most right now?"
-> | Memory | Recency | Importance | Relevance | Score |
-> |---|---|---|---|---|
-> | Isabella is excited to be planning a Valentine's Day party at Hobbs Cafe on February 14th | 0.91 | 0.63 | 0.80 | 2.34 |
-> | ordering decorations for the party | 0.87 | 0.63 | 0.71 | 2.21 |
-> | researching ideas for the party | 0.85 | 0.73 | 0.62 | 2.20 |
->
-> With equal weights the score is the sum. Given the top memories, Isabella answers: "I'm looking forward to the Valentine's Day party that I'm planning at Hobbs Cafe!"
+> The memory "Isabella is planning a Valentine's Day party at Hobbs Cafe" scores 0.91 (recency) + 0.63 (importance) + 0.80 (relevance) = 2.34, the highest, so it enters the prompt and Isabella answers: "I'm looking forward to the Valentine's Day party that I'm planning at Hobbs Cafe!"
 
-Each term covers a gap: relevance alone could surface an old memory that happens to match, recency alone would fill the prompt with "desk is idle", and importance keeps rare, significant events retrievable.
+(An added explanation: each term covers a gap in the others. Relevance alone could surface an old memory that happens to match, recency alone would fill the prompt with "desk is idle", and importance keeps rare, significant events retrievable.)
 
 ### Reflection: higher-level memories
 
@@ -137,16 +129,12 @@ Because reflections go back into the stream, they can be retrieved and **reflect
 
 ### Planning, reacting and dialogue
 
-If Klaus throws a party at 19:00 he must get drinks, clean and decorate first; without a plan he could well do research all day. **With planning, the agent creates a future sequence of actions**: an LLM call writes a **rough sketch of the day** ("Eddy will work on his music composition from 13:00 to 17:00"), and further calls **recursively decompose** it ("13:00: start by brainstorming some ideas", ..., "16:00: take a quick break to recharge creative batteries").
+Without a plan, Klaus could do research all day and never prepare his party. **With planning, the agent creates a future sequence of actions**: an LLM call writes a **rough sketch of the day** ("Eddy will work on his music composition from 13:00 to 17:00"), and further calls **recursively decompose** it into shorter steps ("13:00: start by brainstorming some ideas").
 
-Plans are **constantly adapted to observations**, much like [[ReAct]]. Each step the agent perceives, retrieves relevant memories and decides whether to **react**: if not, it continues the plan; if so, it **replans**. Then it acts, possibly by starting a dialogue. John comes home early and sees his son Eddy taking a walk; he updates his plan and starts a conversation.
-
-Each utterance is an LLM call whose prompt holds the speaker's status, the observation, a **summary of relevant context from memory** and the dialogue so far:
+Plans are **constantly adapted to observations**, much like [[ReAct]]. Each step the agent perceives, retrieves relevant memories and decides whether to **react**: if not, it continues the plan; if so, it **replans**. Then it acts, possibly by starting a dialogue.
 
 > [!example] John and Eddy
-> **John's prompt:** John is back home early. He saw Eddy taking a short walk. Relevant context: Eddy is John's son and is working on a music composition for his class. What would John say to Eddy?
-> **John:** "Hey Eddy, how's the music composition project for your class coming along?"
-> **Eddy** (his prompt holds his own memories plus the dialogue so far): "Hey Dad, it's going well. I've been taking walks around the garden to clear my head and get some inspiration."
+> John comes home early, sees his son Eddy taking a walk and starts a conversation. Retrieved memories (Eddy is working on a music composition for class) let him ask: "Hey Eddy, how's the music composition project for your class coming along?" Eddy answers from his own memories plus the dialogue so far.
 
 Dialogue is **information exchange, but also a state transition**: everything said is saved into the memory stream and can be acted on later. Dialogue **emerges through reactions**; nobody scripts it.
 
@@ -154,35 +142,37 @@ Dialogue is **information exchange, but also a state transition**: everything sa
 
 Two agents were nudged with one sentence each. **Sam:** "You are running for mayor." **Isabella:** "You are planning a Valentine's Day party at Hobbs Cafe." Nobody forced the agents to talk, send invitations or hold elections, but language models trained on human text find human interaction natural and choose to do it. What emerged:
 
-- **Information diffusion:** word of Sam's candidacy spread through conversations (from 4% to 32% of agents knowing).
-- **Relationship formation:** the **network density** (the share of possible pairs of agents who know each other) rose sharply (from 0.167 to 0.74).
-- **Coordination:** invitations to the party were passed on, and some invited agents actually turned up at the right place and time (5 of 12), while others had conflicting plans.
+- **Information diffusion:** word of Sam's candidacy spread through conversations, and many more agents knew of it by the end.
+- **Relationship formation:** the **network density** (the share of possible pairs of agents who know each other) rose sharply.
+- **Coordination:** invitations to the party were passed on, and 5 of the 12 invited came at the right place and time.
 
 ## Concordia (2023): the Game Master
 
-In Generative Agents the world is ordinary game code with hard-coded, predefined rules. Can we generalise from a toy environment to any environment? **Concordia** makes the environment partly generative too: the **Game Master (GM)**, a Dungeon Master for agents, **becomes an agent instead of software**.
+In Generative Agents (Smallville, the "interactive simulacra") the world is game code with hard-coded rules, which does not generalise beyond a toy environment. **Concordia** makes the environment partly generative too: the **Game Master (GM)**, a Dungeon Master for agents (the referee of a tabletop role-playing game who decides what happens), **becomes an agent instead of software**.
 
 > [!definition] The Game Master (Concordia)
 > The GM **maintains a consistent state of the world**, **communicates the observable state to the agents**, **decides the effects of agents' actions on the state of the world**, and **resolves action conflicts**.
 
-Agents send **action attempts** and the GM decides what happens. Charlie "sets up a stand to talk to people about Alice's bad deeds"; the GM turns this into an event ("Charlie is kicked out of the grocery store for disturbing other customers"), updates the grounded variables, and sends each agent its observation. The events form the "facts of the world", a log of what happened.
+Agents send **action attempts**; the GM decides which events actually happen and sends each agent its observation.
 
 ### Memory as a set of components
 
-A Concordia agent's **working memory $z$** is **a set of components relevant for the current action**. Components are **predefined objects of memory whose types the modeller decides**: economics (possessions, income), psychology (anxiety, mood, identity), physical (hunger, thirst, health). Their states are **natural-language statements**, updated by asking an LLM to summarise the memory; they can also have internal logic, and reflection or planning can be components too. Alice, a mayoral candidate, has an *identity* ("politically engaged... Alice is excited"), a *plan* for the day, the current *observation*, and a *call for action* ("What would Alice do for the next hour to best achieve their goal? Consider their plan, but deviate from it if necessary.").
+A Concordia agent keeps a **memory** $m$ (the full log of its observations), from which its **working memory $z$** is summarised: **a set of components relevant for the current action**. Components are **predefined objects of memory whose types the modeller decides**: economic (possessions), psychological (mood, identity), physical (hunger, health). Their states are **natural-language statements** an LLM summarises from the memory; reflection or planning can be components too. Alice, a mayoral candidate, has components for her identity, her plan, the current observation and a call for action.
 
-$$a_t \sim P\big(\cdot \mid f^a(z_t)\big), \qquad m_{t+1} = m_t + o_t, \qquad z_{t+1} \sim P\big(\cdot \mid f^z(m_{t+1})\big)$$
+$$a_t \sim P\big(\cdot \mid f^a(z_t)\big), \qquad m_{t+1} = m_t + o_t, \qquad z_{t+1} \sim P\big(\cdot \mid f^z(m_t)\big)$$
 
 where:
 - $f^a$ turns the components into a prompt asking "what does a person such as I do in a situation such as this?"; the answer is the action $a_t$, sent to the GM;
-- $o_t$ is the observation the GM returns, added to the memory $m$;
+- $o_t$ is the observation the GM returns, added to the memory;
 - $f^z$ turns the memory into prompts asking "what kind of person am I? what kind of situation is this?", whose answers are the new component states.
 
-**Only components matter for action taking**: observations and memories are assumed to be integrated into them. And **unlike RL** ([[Reinforcement Learning|reinforcement learning]]), an agent need not answer every observation with an action: it can gather several observations before acting.
+(Outside the course material: the Concordia paper writes each component's update as $z^i_{t+1} \sim p(\cdot \mid f^i(z_t, m_t))$, so it also conditions on the current components.)
+
+**Only components matter for action taking**: observations and memories are assumed to be integrated into them. An agent acts, then updates its components from the outcome. And **unlike RL** ([[Reinforcement Learning|reinforcement learning]]), an agent need not answer every observation with an action: it can gather several observations before acting.
 
 ### The GM is a generative agent
 
-The GM has its own memory and components, describing the world. For each agent action it answers: what is the state of the world? Given that state, what event results from the players' activity? What observation do players make of the event? What effect does the event have on **grounded variables**, the exact quantities (money, possessions) it keeps and checks?
+The GM has its own memory and components, describing the world. For each action it works out the state of the world, the event that results, what each player observes, and the effect on **grounded variables**, the exact quantities (money, possessions) it keeps and checks.
 
 > [!example] Alice has €20
 > **Alice:** "I spend €50." GM checks: money = €20. **Event:** "Transaction fails."
@@ -191,48 +181,39 @@ The GM has its own memory and components, describing the world. For each agent a
 
 Without the check, an LLM narrating the world could let Alice spend money she does not have. A simulation can have **several GMs**, for example a ConversationGM, or a PhoneGM to schedule meetings.
 
-**Resolving the timeline.** **Sequential:** Alice acts at 8:00 and the GM resolves it, then Bob acts at 8:05 and the GM resolves it. **Quasi-simultaneous:** at game clock 8:00 Alice and Bob both act and the GM resolves each action, then the clock moves to 8:05; **the order of resolution within a time slot is randomised**, so nobody systematically acts first.
+**Resolving the timeline.** **Sequential:** one agent acts and the GM resolves it before the next (Alice at 8:00, then Bob at 8:05). **Quasi-simultaneous:** at 8:00 Alice and Bob both act and the GM resolves each, then the clock moves to 8:05; **the order of resolution within a time slot is randomised**, so nobody systematically acts first.
 
 ## A paradigm shift
 
-What the modeller specifies changes. **ABMs:** the **behavioural rules** (if surrounded by dissimilar agents, move). **Reinforcement learning:** **what counts as a success** (reward functions, utilities; [[Reward Signal]]). **Generative agentic simulations:** LLMs are pre-trained on massive text, so **we no longer need utilities, rules, or any mathematical expression**. That is **extraordinarily powerful, yet also very dangerous**: the behaviour now comes from whatever the LLM absorbed in training, which nobody specified or checked.
+What the modeller specifies changes. **ABMs:** the **behavioural rules** (if surrounded by dissimilar agents, move). **Reinforcement learning:** **what counts as a success** (reward functions, utilities; [[Reward Signal]]). **Generative agentic simulations:** LLMs are pre-trained on massive text, so **we no longer need utilities, rules, or any mathematical expression**. That is **extraordinarily powerful, yet also very dangerous**.
 
 ## Social networks: S³ and OASIS
 
-Social networks add a **network, opinion formation and dissemination** to interaction, planning, memory and reflection. Many are text-based, so adding LLMs is easy, and there is plenty of real data to compare to. The aim: simulate real network dynamics (polarisation, echo chambers ([[Filter Bubble]]), information diffusion) and **interventions**.
+Social networks add a **network, opinion formation and dissemination**. They are mostly text, so adding LLMs is easy, and there is plenty of real data to compare to. The aim: simulate real network dynamics (polarisation, echo chambers, information diffusion) and **interventions**.
 
 ### S³: the Social-network Simulation System
 
-An **S³** (2023) agent has a **persona** (demographics, occupation, existing social connections, interests), an **emotion** (calm, moderate, intense), an **attitude** (positive, negative), a place in the follow **graph** (which dictates interactions and the flow of information), and a **memory pool** that is curated instead of a full stream, scoring posts by **recency** (recent posts score higher), **relevance** (cosine similarity between agent and post) and **authenticity**, also called authority: who is the source? A mutual follower counts more than a one-way follow, which counts more than a platform recommendation. Authenticity takes the place of Generative Agents' importance: on a social network, who said something matters.
+An **S³** (2023) agent has a **persona** (demographics, occupation, existing social connections, interests), an **emotion** (calm, moderate, intense), an **attitude** (positive, negative) and a place in the follow **graph**, which dictates interactions and the flow of information. Its **memory pool** is curated instead of a full stream. It scores posts by **recency** (recent posts score higher), **relevance** (cosine similarity between agent and post) and **authenticity**, also called authority: who is the source? A mutual follower counts more than a one-way follow, which counts more than a platform recommendation.
 
-S³ starts from real data:
+S³ starts from real users (posts, bios, follow network), each becoming one agent whose profile and initial attitude an LLM infers. At each step an LLM updates emotion and attitude from what the agent sees, and the agent forwards a post, writes new content or stays idle.
 
-1. **Collect real data:** thousands of real users, their posts, bios and follow network; each user becomes one agent, linked as in reality.
-2. **Build profiles:** an LLM infers each user's age, gender and occupation from posts and bios.
-3. **Initial state:** emotion starts at calm; an LLM predicts the initial attitude from profile and post history.
-4. **State update:** each step, an LLM takes the agent's state, profile, history and the messages it sees, and updates emotion and attitude.
-5. **Action:** forward a post, write new content, or stay idle.
-6. **Spread and repeat:** new posts reach followers through the links, and the next step starts.
-
-**Evaluation.** *Individual level:* predict each user's next emotion, attitude and repost and score against what the real user did (accuracy, AUC, F1); compare generated and real posts by cosine similarity. *Collective level:* compare the simulated curves with the real evolution of the network (mean squared error, correlation). But **many assumptions take place in evaluation**: many "real" attributes, such as a user's emotion, are themselves inferred, some by fine-tuned models.
+**Evaluation** has two levels. *Individual:* predict each user's next emotion, attitude and repost and score against what the real user did. *Collective:* compare the simulated curves with the network's real evolution. But **many assumptions take place in evaluation**: many "real" attributes, such as a user's emotion, are themselves inferred, some by fine-tuned models.
 
 ### OASIS: a million agents and a feed
 
-**OASIS** (2024) scales from 25 agents to **1 million**, asking whether simulation outcomes hold up at large scale. The **platform becomes part of the simulation**: a social media platform with an **algorithmic feed**, which adds a new dimension, **exposure**: what an agent can react to depends on what the [[Recommender System|recommender]] shows it. OASIS reproduces, among other things, information propagation on X and the herd effect on Reddit (piling onto posts that already have upvotes).
+**OASIS** (2024) scales from 25 agents to **1 million**, asking whether simulation outcomes hold up at large scale. The **platform becomes part of the simulation**: a social media platform with an **algorithmic feed**, which adds a new dimension, **exposure**: what an agent can react to depends on what the [[Recommender System|recommender]] shows it. OASIS reproduces, among other things, information propagation on X and the herd effect on Reddit (piling onto posts that already have upvotes). Separate modules (a time engine activating agents, an environment server holding the platform state, parallel LLM inference, a recommender picking each agent's feed) make the scale possible.
 
-Agents, environment and inference are separate modules: a **time engine** activates agents probabilistically from their activity profiles; an **agent module** keeps each agent's profile, memory and feed; an asynchronous **communication layer** routes requests; an **environment server** stores the shared platform state (users, posts, follows, action traces); an **inference service** runs LLM requests in parallel across GPUs; and a **recommendation system** picks a small ranked feed (top-$k$ posts) per agent. (Not presented in class: how active agents' parallel LLM calls are mapped back onto the simulation's timeline.)
+**Does scale matter?** The same 196 agents were simulated alone (196 users) and inside networks of 10,196 and 100,196 users: with more agents around, their opinions were more diverse and judged more helpful. **Does more scale mean more truth?** That stays open.
 
-**Does scale matter?** The same 196 agents were placed among about 200, 10,000 and 100,000 users. With more agents around them, their opinions became more diverse and were judged more helpful. **Does more scale mean more truth?** That stays open.
-
-(Not presented in class: AgentSociety and "Homo Silicus", LLMs as simulated economic agents, take such simulations into cities, economics and other domains.)
+(Not presented in class: AgentSociety and "Homo Silicus" take such simulations into cities and economics.)
 
 ## From human to agent: where personas come from
 
 So far personas were invented or inferred from posts. Better inputs:
 
-**Surveys.** The American National Election Studies (ANES) give each respondent's demographics and "feeling thermometers" towards figures such as Joe Biden, which become a persona statement: "You are female... You are a strong Democrat. You love Democrats, Joe Biden, scientists, and journalists. You hate Donald Trump, NRA, and Christian Fundamentalists..." Surveys are **representative (mostly), large-scale, consistent and heterogeneous**. But a persona is still a **compressed description** of the person, and since respondents must answer every question, even ones they barely care about, **every answer can become a behavioural instruction**.
+**Surveys.** The American National Election Studies (ANES) give each respondent's demographics and "feeling thermometers" (0 to 100 warmth ratings) towards figures such as Joe Biden, which become a persona statement ("You are a strong Democrat..."). Surveys are **representative (mostly), large-scale, consistent and heterogeneous**. But a persona is still a **compressed description** of the person, and since respondents must answer every question, even ones they barely care about, **every answer can become a behavioural instruction**.
 
-**Interviews.** *Generative Agent Simulations of 1,000 People* (2024) used two-hour interviews whose **transcript serves as the agent's memory**, and compared agents' answers on standard instruments (General Social Survey, Big Five personality inventory, economic games, behavioural experiments) with the participants' own, adjusting for how consistently people reproduce their own answers. Interviews give **richer individual grounding**, because people only talk about what they care about ("I didn't like him in the 90s, but I now think he was a good President"). But they are **smaller in scale, can be unrepresentative, and are still thematic**: you cannot ask about everything.
+**Interviews.** *Generative Agent Simulations of 1,000 People* (2024) used two-hour interviews whose **transcript serves as the agent's memory**, and compared the agents' answers on surveys and experiments with the participants' own. Interviews give **richer individual grounding**, because people only talk about what they care about ("I didn't like him in the 90s, but I now think he was a good President"). But they are **smaller in scale, can be unrepresentative, and are still thematic**: you cannot ask about everything.
 
 ## What determines the outcome
 
@@ -246,17 +227,17 @@ All of them together, and more, shape the result.
 
 ## A persona is not a person
 
-Could these toys model human behaviour well enough to test social media algorithms, a universal basic income or a tax system? The first obstacle: **conditioning an LLM on demographics does not guarantee human-like variety.**
+Could these toys model human behaviour well enough to test a social media algorithm or a tax system? The first obstacle: **conditioning an LLM on demographics does not guarantee human-like variety.**
 
-**Flattening.** LLM-generated members of a group become too similar to one another: $\text{Var}(\text{LLM group}) < \text{Var}(\text{human group})$.
+**Flattening.** LLM-generated members of a group can become too similar to one another: $\text{Var}(\text{LLM group}) < \text{Var}(\text{human group})$.
 
 **Essentialization.** Identities become too causally important: "You are a conservative" drives everything. In reality, person = identity + experience + personality + context + idiosyncrasy; in an LLM, person ≈ stereotype(identity).
 
-**Matching means hides properties.** A simulated population can match a survey's averages while its responses have too little variation, its **regression relationships** (how answers depend on age, income and so on) differ from the real survey, small prompt changes alter the distribution, and rerunning the same prompt months later changes the results.
+**Matching means hides properties.** A simulated population can match a survey's averages while its responses have too little variation, its **regression relationships** (how answers depend on age, income and so on) differ from the real survey, small prompt changes alter the distribution, and rerunning the same prompt months later can change the results.
 
-**Generative exaggeration.** Build political agents **zero-shot**, from a small ideological cue (a leaning between $-1$, left, and $+1$, right), or **few-shot**, from rich personal data (Twitter username, biography, recent tweets). More context makes agents more ideologically consistent, but also **more polarised and more toxic than the real people**. The agents reconstruct a person from sparse information; they do not really simulate them.
+**Generative exaggeration.** Build political agents from a small ideological cue (a left-right leaning) or from rich personal data (username, biography, recent tweets). More context makes agents more ideologically consistent, but also **more polarised and more toxic than the real people**. The agents reconstruct a person from sparse information; they do not really simulate them.
 
-**Homophily overestimation.** Homophily is the tendency to connect with similar others. LLM-generated social networks look realistic on aggregate structure (density, clustering, shortest paths, modularity), but they **overestimate homophily**: similarity matters too much in who connects to whom, with fewer cross-group links than in real networks, most of all for political affiliation. **Matching metrics is not enough.**
+**Homophily overestimation.** Homophily is the tendency to connect with similar others. LLM-generated social networks look realistic on aggregate structure (density, clustering), but they **overestimate homophily**: similarity matters too much in who connects to whom, most of all for political affiliation. **Matching metrics is not enough.**
 
 ## Evaluation, verification, validation
 
@@ -267,13 +248,13 @@ Could these toys model human behaviour well enough to test social media algorith
 > - **Robustness:** does the result survive different runs, models, prompts, settings?
 > - **Validation:** ensuring that the model has sufficient accuracy **for its intended application**.
 
-**A simulation can be correctly implemented, satisfy all of the first four, and still be an invalid model of humans.** Verification asks whether we built the model right; validation asks whether it is the right model of the world for this purpose. There is no "valid simulation", only a **valid simulation for a specific purpose, under specific conditions** ([[Simulation Validation]]).
+**A simulation can be correctly implemented, satisfy all of the first four, and still be an invalid model of humans.** (In the standard phrasing, verification asks "did we build the model right?" and validation "did we build the right model?".) There is no "valid simulation", only a **valid simulation for a specific purpose, under specific conditions** ([[Simulation Validation]]).
 
 ### What are we validating?
 
-A simulation can be right or wrong at four levels: **representation** (persona construction), **individual** (the mechanism for decisions, attitudes, actions), **interactions** (the mechanisms for connections, information flow) and **macro-level outcomes** (polarisation, information propagation). **Accuracy at one level does not guarantee accuracy at another.** Valid representations can give invalid macro outcomes: an agent may reproduce its person's survey answers very well, but what does it do among 1,000 others?
+A simulation can be right or wrong at four levels: **representation** (persona construction), **individual** (the mechanism for decisions, attitudes, actions), **interactions** (the mechanisms for connections, information flow) and **macro-level outcomes** (polarisation, information propagation). **Accuracy at one level does not guarantee accuracy at another.** An agent may reproduce its person's survey answers very well, but what does it do among 1,000 others?
 
-And **correct macro outcomes do not mean a correct mechanism**. This is **equifinality**: different mechanisms reaching the same end state. A simulation with a **homophily parameter** and one with a **recommender system** can replicate polarisation equally well; aggregate agreement cannot say which mechanism explains the real world. In a classic ABM you can test the mechanism by changing or removing the rule; for LLM agents equifinality may be **unaddressable**, because we **cannot mechanistically falsify their components**: the behaviour lives in the weights. **Validation is an open question in agentic societies.**
+And **correct macro outcomes do not mean a correct mechanism**. This is **equifinality**: different mechanisms reaching the same end state. A simulation with a **homophily parameter** and one with a **recommender system** can replicate polarisation equally well; aggregate agreement cannot say which mechanism explains the real world. For LLM agents equifinality could be **unaddressable**, because we **cannot mechanistically falsify their components**. (An added explanation: in a classic ABM the mechanism is an explicit rule you can change or remove to test it; in an LLM agent the behaviour sits in the model's weights.) **Validation is an open question in agentic societies.**
 
 ### How validation is done today
 
@@ -298,7 +279,7 @@ A 2026 review finds five approaches: **human judgment** (researchers, experts, c
 | Predicts held-out data | "generalises beyond fitted data" |
 | Predicts an intervention | "may support counterfactual claims" |
 
-**The evidence has to match the claim.** Social Simulacra's believability study supports "outputs are plausible" and says nothing about real communities; only predicting the effect of an intervention starts to support claims about what a policy would do, and even then only "may".
+**The evidence has to match the claim.** Only predicting the effect of an intervention starts to support claims about what a policy would do, and even then only "may".
 
 ### A minimal validation requirement
 
@@ -312,52 +293,39 @@ Validation is judged relative to what the simulation claims to be for:
 
 A simulated society is interesting only if its collective behaviour **emerges** from the agents instead of being **hard-coded** by the researcher. The **PIMMUR principles** (2026):
 
-1. **Profile heterogeneity:** agents with diverse backgrounds (socio-demographics, cognitive styles, value systems), avoiding the artifacts of a single model's distribution.
-2. **Interaction (agency):** agents communicate directly or indirectly and react to the specific actions of others, or to an environment others shaped, instead of to statistical aggregates provided by the researcher ("60% of agents now support X").
-3. **Memory (persistent state):** agents keep and update internal states across time, so information is internalised, retained and re-expressed instead of rephrased statelessly at each step.
+1. **Profile heterogeneity:** agents with diverse backgrounds, avoiding the artifacts of a single model's distribution.
+2. **Interaction (agency):** agents communicate directly or indirectly and react to the specific actions of others, or to an environment others shaped, instead of to statistical aggregates provided by the researcher.
+3. **Memory (persistent state):** agents keep and update internal states across time.
 4. **Minimal control:** agents get only the essential environmental context and action space, minimising **demand characteristics** (cues that tell participants what behaviour is expected), so collective behaviour comes from the agents themselves.
-5. **Unawareness:** agents do not know the experimental hypothesis, design or evaluation criteria; otherwise models adjust their behaviour to perceived expectations or goals. An agent told "this is a study of echo chambers" will help produce one.
+5. **Unawareness:** agents do not know the experimental hypothesis, design or evaluation criteria; otherwise models adjust their behaviour to perceived expectations or goals. An agent told "this is a study of echo chambers" may produce one.
 6. **Realism:** claims that the AI's emergent behaviour resembles real human dynamics need empirical data from real human societies as the reference, instead of simplified theoretical models.
 
 ## Useful, but for what?
 
-How much validation a simulation needs depends on its use, along a line from **exploration** (less validation required) to **decision-making** (strong validation required): world building, hypothesis generation, design prototyping, platform stress tests, exploratory counterfactuals, scientific explanation, policy prediction, replacing human experiments.
-
-The systems side by side:
-
-| | Social Simulacra (2022) | Generative Agents (2023) | Concordia (2023) | S³ (2023) | OASIS (2024) |
-|---|---|---|---|---|---|
-| Agents | generated personas | 25 | set by the modeller | real users | up to 1 million |
-| Memory | none | stream, retrieval, reflection | components | curated pool | profile, memory, feed |
-| World | one model writes it all | game code | Game Master | follow graph | platform with feed |
-
-In sum: agentic societies can generate believable societies and reproduce some human behaviour, but cannot (yet) fully predict real societies and interventions. Simulating them is easy; knowing when to believe them is an open question.
+How much validation a simulation needs depends on its use, along a line from **exploration** (less validation required) to **decision-making** (strong validation required): world building, hypothesis generation, design prototyping, platform stress tests, exploratory counterfactuals, scientific explanation, policy prediction, replacing human experiments. Agentic societies can generate believable societies and reproduce some human behaviour, but cannot (yet) fully predict real societies and interventions.
 
 ## What to be able to answer
 
-- Schelling's model (agent, rule, $\tau$, emergent segregation); ABM against generative ABM; orchestration against simulation.
-- Social Simulacra: pipeline, believability ranking, building blocks, what it lacks.
-- Generative Agents: architecture, memory stream, the retrieval score and its terms, reflection, planning and replanning, dialogue, emergence.
-- Concordia: the Game Master's roles, components, grounded variables (€50 and €10), the two timelines.
-- Rules, rewards, neither; S³ (components, memory scoring, pipeline, evaluation levels); OASIS (modules, exposure, scale).
-- Survey against interview personas; the five outcome factors; the persona failure modes.
-- Evaluation, verification, calibration, robustness, validation; the four levels and equifinality; the five validation approaches and who used which; the evidence table; the minimal requirement; each PIMMUR principle; exploration against decision-making.
+- Schelling's model and $\tau$; ABM against generative ABM; orchestration against simulation; what the modeller specifies in ABMs, RL and generative simulations.
+- Generative Agents' retrieval, reflection and planning; Concordia's Game Master, grounded variables and timelines; what Social Simulacra, S³ and OASIS add.
+- Survey against interview personas, and the persona failure modes.
+- Verification against validation, equifinality, which evidence supports which claim, the PIMMUR principles, exploration against decision-making.
 
 Full model answers are in the exam questions below.
 
 ## Exam questions
 
-> [!exam]- (a) Give the formula for a generative agent in Park et al. and explain the role of the memory stream. (b) Explain the three terms of the retrieval score and why each is needed. (c) Describe the reflection procedure and explain why reflections are stored back in the memory stream.
-> **Key points:** agent = model + memory + retrieval + planning + reflection + environment; memory stream logs every observation with a timestamp, too large and diverse to summarise, so retrieval on top; recency (exponential decay), importance (LLM rates 1 to 10), relevance (cosine similarity of query and memory embeddings), weighted sum; reflection: 100 recent memories, 3 questions, retrieve per question, insights, stored so they can be reflected upon (a tree).
+> [!exam]- (a) Give the generative-agent architecture of Generative Agents and explain the role of the memory stream. (b) Explain the three terms of the retrieval score and why each is needed. (c) Describe the reflection procedure and explain why reflections are stored back in the memory stream.
+> **Key points:** agent = model + memory + retrieval + planning + reflection + environment; the memory stream logs every observation with a timestamp, too large and diverse to summarise, so retrieval on top; score = recency (exponential decay over the time steps) + importance (LLM rates 1 to 10) + relevance (cosine similarity of query and memory embeddings); reflection: 100 recent memories, 3 questions, retrieve per question, insights, stored so they can be reflected upon (a tree).
 >
-> (a) A generative agent is model + memory + retrieval + planning + reflection + environment. The memory stream is a timestamped log of everything the agent perceives, including object states ("desk is idle") and its own actions, plans and conversations. It is too large to summarise into the prompt and its contents are diverse (relationships, plans, observations), so at each decision the agent retrieves the most useful memories and acts on those.
+> (a) The generative-agent architecture is model + memory + retrieval + planning + reflection + environment. The memory stream is a timestamped log of everything the agent perceives, including object states ("desk is idle") and its own actions, plans and conversations. It is too large to summarise into the prompt and its contents are diverse (relationships, plans, observations), so at each decision the agent retrieves the most useful memories and acts on those.
 >
-> (b) Each memory gets score = α_rec·recency + α_imp·importance + α_rel·relevance. **Recency** decays exponentially with the time since the memory was last used, so the agent stays anchored in the present. **Importance** is an LLM rating from 1 (mundane) to 10 (poignant), so rare significant events (a party invitation) are not drowned by routine ones. **Relevance** is the cosine similarity between the embeddings of the query and the memory, so the memories fit the current situation. With only relevance, a matching but outdated memory could win; with only recency, the prompt would fill with trivia; importance keeps significant events retrievable.
+> (b) Each memory gets score = recency + importance + relevance. **Recency** is an exponential decay over the time steps, so the agent stays anchored in the present. **Importance** is an LLM rating from 1 (mundane) to 10 (poignant), so rare significant events (a party invitation) are not drowned by routine ones. **Relevance** is the cosine similarity between the embeddings of the query and the memory, so the memories fit the current situation. With only relevance, a matching but outdated memory could win; with only recency, the prompt would fill with trivia; importance keeps significant events retrievable.
 >
 > (c) Reflection retrieves the 100 most recent memories, asks the LLM for three questions about their subjects ("What topic is Klaus Mueller passionate about?"), embeds each question and retrieves relevant memories, then asks the LLM for high-level insights ("Klaus Mueller is dedicated to research"). The insights are stored in the memory stream, so they can be retrieved for decisions and can themselves be reflected upon, building a tree of increasingly abstract memories above the raw observations.
 
 > [!exam]- In Concordia, (a) what is the Game Master and what is it responsible for? (b) Alice, who has €20, says "I spend €50" and later "I spend €10". Explain what the Game Master does in each case and why grounded variables are needed. (c) Contrast sequential and quasi-simultaneous timeline handling.
-> **Key points:** GM is itself a generative agent, like a Dungeon Master; maintains consistent world state, communicates observable state, decides effects of actions, resolves conflicts; checks the grounded variable money: €50 fails, €10 succeeds and money becomes €10, written to the event stream, observation returned; an LLM narrator alone could break consistency; sequential: one agent acts and is resolved at a time on the clock; quasi-simultaneous: all act in a time slot, resolved in random order, then the clock advances.
+> **Key points:** the GM is itself a generative agent, like a Dungeon Master; maintains a consistent world state, communicates observable state, decides effects of actions, resolves conflicts; checks the grounded variable money: €50 fails, €10 succeeds and money becomes €10, written to the event stream, observation returned; an LLM narrator alone could break consistency; sequential: one agent acts and is resolved at a time; quasi-simultaneous: all act in a time slot, resolved in random order, then the clock advances.
 >
 > (a) The Game Master is the environment turned into a generative agent, like a Dungeon Master for agents. Agents send it action attempts; it maintains a consistent state of the world, communicates the observable state to the agents, decides the effects of their actions on the world, and resolves conflicts between actions. For each action it determines the state of the world, the event that results, the observation players make of it and the effect on grounded variables. In Generative Agents, by contrast, the world was hard-coded game code.
 >
@@ -370,30 +338,30 @@ Full model answers are in the exam questions below.
 >
 > (a) No. Reproducing polarisation is agreement at the macro level, and correct macro outcomes do not mean a correct mechanism. By equifinality, different mechanisms can produce the same end state: a simulation with a homophily parameter and one with a recommender system can both replicate polarisation equally well, so the match cannot say which mechanism explains the real platform. Validation happens at four levels (representation, individual, interactions, macro outcomes), and accuracy at one level does not guarantee accuracy at another.
 >
-> (b) In a classic ABM the mechanism is an explicit rule that can be changed or removed to test it. In an LLM agent the behaviour comes from the model's weights, so its components cannot be mechanistically falsified, and the problem of equifinality could be unaddressable.
+> (b) We cannot mechanistically falsify the components of LLM agents, so equifinality could be unaddressable. In a classic ABM the mechanism is an explicit rule that can be changed or removed to test it; in an LLM agent the behaviour comes from the model's weights.
 >
-> (c) Purpose alignment: their claim is causal (the recommender causes polarisation), so evidence of a matching level is the wrong kind; matching an aggregate supports only "aggregate statistic reproduced", while counterfactual claims need the simulation to predict an intervention. External grounding: real-world evidence that tests the claim, such as data on what happens when the feed changes. Robustness: the conclusion should survive different seeds, temperatures, prompt wording, LLMs, networks and population sizes.
+> (c) Purpose alignment: their claim is causal (the recommender causes polarisation), so matching the polarisation level is the wrong kind of evidence: matching an aggregate supports only "aggregate statistic reproduced", while counterfactual claims need the simulation to predict an intervention. External grounding: real-world evidence that tests the claim, such as data on what happens when the feed changes. Robustness: the conclusion should survive different seeds, temperatures, prompt wording, LLMs, networks and population sizes.
 
 > [!exam]- (a) Explain three ways in which "a persona is not a person". (b) Why can a simulated population that matches a survey's average answers still be a poor model of the population? (c) Compare survey-based and interview-based personas, with one advantage and one disadvantage of each.
 > **Key points:** flattening (Var LLM group < Var human group), essentialization (person ≈ stereotype(identity)), generative exaggeration (more context, more polarised and toxic than real people), homophily overestimation; matching means hides too little variation, wrong regression relationships, prompt sensitivity, drift over time; surveys representative, large-scale, consistent, but every answer becomes an instruction; interviews richer, only what people care about, but small, possibly unrepresentative, thematic.
 >
-> (a) Any three of: **Flattening**: LLM-generated members of a group are too similar to one another, so the group's variance is smaller than a human group's. **Essentialization**: an identity ("you are a conservative") becomes too causally important; a real person is identity plus experience, personality, context and idiosyncrasy, while the LLM plays a stereotype of the identity. **Generative exaggeration**: giving agents more personal data (username, biography, recent tweets) makes them more ideologically consistent but more polarised and toxic than the real people, because they reconstruct a person from sparse information. **Homophily overestimation**: LLM-generated networks match aggregate structure but make similarity matter too much in who connects to whom.
+> (a) Any three of: **Flattening**: LLM-generated members of a group can become too similar to one another, so the group's variance is smaller than a human group's. **Essentialization**: an identity ("you are a conservative") becomes too causally important; a real person is identity plus experience, personality, context and idiosyncrasy, while the LLM plays a stereotype of the identity. **Generative exaggeration**: giving agents more personal data (username, biography, recent tweets) makes them more ideologically consistent but more polarised and toxic than the real people, because they reconstruct a person from sparse information. **Homophily overestimation**: LLM-generated networks match aggregate structure but make similarity matter too much in who connects to whom.
 >
-> (b) A matching mean can hide that the responses have too little variation, that the relationships between answers and characteristics (regression relationships) differ from the real survey, that small prompt changes alter the distribution, and that rerunning the same prompt months later changes the results.
+> (b) A matching mean can hide that the responses have too little variation, that the relationships between answers and characteristics (regression relationships) differ from the real survey, that small prompt changes alter the distribution, and that rerunning the same prompt months later can change the results.
 >
 > (c) Surveys (such as ANES) are mostly representative, large-scale, consistent and heterogeneous, but a persona is still a compressed description, and since respondents answer every question, every answer, even one they hardly care about, can become a behavioural instruction. Interviews (two-hour interviews whose transcript is the agent's memory) give richer individual grounding and contain only what people care about, but they are smaller in scale, can be unrepresentative and are still thematic: you cannot ask about everything.
 
 > [!exam]- A researcher builds a simulation to study echo chambers. All agents share one persona; each agent's prompt states "You are taking part in a study on echo chambers; you prefer to talk to like-minded people"; at each step agents receive the current share of agents holding each opinion, and their prompt is rebuilt from scratch without any record of earlier steps. Which PIMMUR principles are violated? Justify each.
-> **Key points:** profile heterogeneity (one persona); unawareness (told the hypothesis); minimal control (behavioural cue imposed); interaction (researcher-provided aggregates); memory (stateless); realism only if claims about real human dynamics are made without empirical reference.
+> **Key points:** profile heterogeneity (one persona); unawareness (told the hypothesis); minimal control (the prompt hands every agent the behaviour under study); interaction (researcher-provided aggregates); memory (stateless); realism only if claims about real human dynamics are made without empirical reference.
 >
-> **Profile heterogeneity** is violated: one shared persona gives no diversity of backgrounds, so results reflect a single model distribution. **Unawareness** is violated: the agents are told the hypothesis (a study on echo chambers) and may produce what they think is expected. **Minimal control** is violated: "you prefer like-minded people" is a researcher-imposed behavioural cue, so any echo chamber is put in, not emerged. **Interaction** is violated: agents react to statistical aggregates provided by the researcher instead of to the specific actions of other agents. **Memory** is violated: prompts are rebuilt statelessly, so nothing is internalised and retained across time. **Realism** would also be violated if the researcher claims the result resembles real human echo chambers without comparing to empirical data from real societies.
+> **Profile heterogeneity** is violated: one shared persona gives no diversity of backgrounds, so results reflect a single model distribution. **Unawareness** is violated: the agents are told the hypothesis (a study on echo chambers) and may produce what they think is expected. **Minimal control** is violated: the prompt hands every agent the very behaviour under study, so any echo chamber was put in by the researcher. (A preference that varies across individual personas, as in the Schelling City example, would instead be part of profile design.) **Interaction** is violated: agents react to statistical aggregates provided by the researcher instead of to the specific actions of other agents. **Memory** is violated: prompts are rebuilt statelessly, so nothing is internalised and retained across time. **Realism** would also be violated if the researcher claims the result resembles real human echo chambers without comparing to empirical data from real societies.
 
 > [!exam]- Multiple choice (one answer). In the retrieval score of Generative Agents, which term is obtained by asking the language model to rate a memory on a scale from 1 to 10?
-> **Key points:** importance is the LLM rating; recency is exponential decay over time; relevance is cosine similarity of embeddings; authenticity belongs to S³.
+> **Key points:** importance is the LLM rating; recency is exponential decay over the time steps; relevance is cosine similarity of embeddings; authenticity belongs to S³.
 >
 > (a) Recency (b) Importance (c) Relevance (d) Authenticity
 >
-> **Answer: (b).** Importance runs from 1 (mundane) to 10 (poignant) and is an LLM call. Recency decays exponentially with time, relevance is the cosine similarity between query and memory embeddings, and authenticity (who the source is) is part of S³'s memory scoring.
+> **Answer: (b).** Importance runs from 1 (mundane) to 10 (poignant) and is an LLM call. Recency is an exponential decay over the time steps, relevance is the cosine similarity between query and memory embeddings, and authenticity (who the source is) is part of S³'s memory scoring.
 
 > [!exam]- Multiple selection (select all that apply). A simulation is correctly implemented, its parameters were fitted to observed data, and its result is the same over ten random seeds and three LLMs. Which statements are correct?
 > **Key points:** verification, calibration and robustness are satisfied; this does not establish validity; validation is always relative to an intended application.
@@ -402,13 +370,37 @@ Full model answers are in the exam questions below.
 >
 > **Answer: (a), (b), (d).** Correct implementation is verification, fitting parameters to data is calibration, and stable results across seeds and models show robustness. A simulation can satisfy all of these and still be an invalid model of humans: validation asks whether it is accurate enough for a specific purpose, under specific conditions.
 
+> [!exam]- Multiple selection (select all that apply). Which statements about S³ are correct?
+> **Key points:** S³ was validated with real data and other models; its memory pool is curated and scores recency, relevance and authenticity; a full stream scored by importance is Generative Agents; human judgment alone was Social Simulacra.
+>
+> (a) It was validated against real data and by comparison with other models. (b) Its memory pool is curated and scores posts by recency, relevance and authenticity. (c) Its memory is a full timestamped stream scored by an LLM importance rating. (d) Its main validation was people judging whether conversations look real.
+>
+> **Answer: (a), (b).** (c) describes Generative Agents' memory stream, and (d) describes Social Simulacra's believability study.
+
+> [!exam]- Multiple choice (one answer). A city wants to use a simulated society to choose between two tax policies. Which evidence would at least begin to support that use?
+> **Key points:** choosing a policy is a decision-making use and needs strong validation; only predicting an intervention may support counterfactual claims; believability, averages and distributions support weaker claims.
+>
+> (a) Generated residents' posts look human to crowdworkers (b) The simulation matches the average income of the real city (c) The simulated population's opinions match the real distribution (d) The simulation correctly predicted the effect of an earlier real policy change
+>
+> **Answer: (d).** Choosing a policy sits at the decision-making end and needs strong validation. Looking believable supports only "outputs are plausible", matching an average or a distribution supports claims about the population, and only predicting an intervention may support counterfactual claims.
+
+> [!exam]- Multiple choice (one answer). What does OASIS's algorithmic feed add to a social network simulation?
+> **Key points:** the platform becomes part of the simulation; exposure: what an agent can react to depends on the recommender; not memory scoring, personas or the timeline.
+>
+> (a) Exposure: what an agent can react to depends on what the recommender shows it (b) Authenticity scoring of each post's source (c) A Game Master that resolves action conflicts (d) Personas built from survey answers
+>
+> **Answer: (a).** With a feed, the platform is part of the simulation. Authenticity scoring is S³'s memory pool, the Game Master is Concordia, and survey personas come from work such as ANES-based personas.
+
 ## Flashcards
 
 > [!card]- In Schelling's segregation model, when does an agent move?
 > When the share of other-group neighbours is at least its tolerance τ.
 
+> [!card]- In Schelling's model, what does 1 − τ measure?
+> The share of same-group neighbours an agent wants.
+
 > [!card]- What is the main finding of Schelling's segregation model?
-> A mild preference for similar neighbours is enough to produce strong segregation.
+> Wanting only about a third of neighbours alike already produces segregation.
 
 > [!card]- What replaces the behavioural rule f in a generative agent-based model?
 > An LLM policy π conditioned on a text persona.
@@ -422,7 +414,7 @@ Full model answers are in the exam questions below.
 > [!card]- What does Social Simulacra lack compared with later agentic societies?
 > Memory, interaction protocols and reflection.
 
-> [!card]- What is a generative agent, as a formula (Park et al.)?
+> [!card]- What is the generative-agent architecture of Generative Agents?
 > Model + memory + retrieval + planning + reflection + environment.
 
 > [!card]- Why is summarising the memory stream not enough in Generative Agents?
@@ -432,7 +424,7 @@ Full model answers are in the exam questions below.
 > Recency, importance, relevance.
 
 > [!card]- How is recency computed in the Generative Agents retrieval score?
-> Exponential decay over the time steps since the memory was last used.
+> Exponential decay over the time steps.
 
 > [!card]- How is relevance computed in the Generative Agents retrieval score?
 > Cosine similarity between the query and memory embeddings.
@@ -468,7 +460,7 @@ Full model answers are in the exam questions below.
 > It is randomised.
 
 > [!card]- What must a modeller specify in an ABM, in RL, and in a generative simulation?
-> Behavioural rules; rewards or utilities; neither.
+> Rules; rewards or utilities; no rules or utilities, only text personas.
 
 > [!card]- How does S³ score the authenticity of a post?
 > By source: mutual follower above one-way follow above platform recommendation.
@@ -483,7 +475,10 @@ Full model answers are in the exam questions below.
 > Foundation LLM, agent design, interaction structure, environment, simulation mechanics.
 
 > [!card]- What is flattening in LLM personas?
-> Simulated group members are too similar: less variance than real people.
+> Simulated group members can become too similar: less variance than real people.
+
+> [!card]- Simulated members of a group are more alike than real members. What is this persona failure called?
+> Flattening.
 
 > [!card]- What is essentialization in LLM personas?
 > An identity becomes too causally important: person ≈ stereotype(identity).
@@ -506,6 +501,9 @@ Full model answers are in the exam questions below.
 > [!card]- What is equifinality?
 > Different mechanisms producing the same aggregate outcome, so the match cannot identify the mechanism.
 
+> [!card]- A homophily rule and a recommender both reproduce the same polarisation. What is this problem called?
+> Equifinality.
+
 > [!card]- Why may equifinality be unaddressable for LLM agents?
 > Their components cannot be mechanistically falsified.
 
@@ -524,6 +522,18 @@ Full model answers are in the exam questions below.
 > [!card]- What does the Unawareness principle of PIMMUR demand?
 > Agents do not know the hypothesis, design or evaluation criteria.
 
+> [!card]- True or false: In Generative Agents, relevance is an LLM rating of each memory from 1 to 10.
+> **False.** That is importance; relevance is cosine similarity of embeddings.
+
+> [!card]- True or false: In Concordia's quasi-simultaneous timeline, the order of actions within a time slot is fixed.
+> **False.** The order is randomised.
+
+> [!card]- True or false: In Concordia, if Alice has €20 and says "I spend €50", the Game Master records the transaction as successful.
+> **False.** The grounded variable shows €20, so the transaction fails.
+
+> [!card]- True or false: S³'s memory pool scores posts by recency, relevance and importance.
+> **False.** The third score is authenticity: who the source is.
+
 > [!card]- True or false: A simulation that reproduces real polarisation levels has a validated mechanism.
 > **False.** Equifinality: other mechanisms can reproduce the same outcome.
 
@@ -535,6 +545,6 @@ Full model answers are in the exam questions below.
 - **Course:** [[AGAI - Overview|Course overview]]
 - **Related lectures:** [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]] (social simulation as a reason for multi-agent systems; Reflexion), [[AGAI-L09 - Agentic Retrieval]] (retrieval), [[AGAI-L08 - Tools, Memory and Planning]] (memory, planning), [[AGAI-L06b - What Would Make a Chatbot an Agent]] (agent-based modelling)
 - **Labs:** [[AGAI-Lab03 - Reasoning, Memory and Tools]] (open-loop planning in the Coin House)
-- **Concepts:** [[Generative Agent-Based Modelling]], [[Generative Agents]], [[Simulation Validation]], [[Agent-Based Modelling]], [[Agent Memory]], [[Multi-Agent System]], [[LLM Agent]], [[Retrieval-Augmented Generation]], [[Dense Retrieval]], [[Word Embeddings]], [[Reflexion]], [[ReAct]], [[Reinforcement Learning]], [[Reward Signal]], [[Recommender System]], [[Filter Bubble]]
+- **Concepts:** [[Generative Agent-Based Modelling]], [[Generative Agents]], [[Simulation Validation]], [[Agent-Based Modelling]], [[Agent Memory]], [[Multi-Agent System]], [[LLM Agent]], [[Retrieval-Augmented Generation]], [[Dense Retrieval]], [[Reflexion]], [[ReAct]], [[Reinforcement Learning]], [[Reward Signal]], [[Recommender System]]
 - **Source:** Agentic Artificial Intelligence, Lecture 12, "Agentic Societies", guest lecture by Dimitris Michailidis (prosocial dynamics lab), UvA, 3 December 2026.
 - **Works cited:** "Social Simulacra: Creating Populated Prototypes for Social Computing Systems" (2022). J. S. Park et al., "Generative Agents: Interactive Simulacra of Human Behavior", UIST 2023. "Generative agent-based modeling with actions grounded in physical, social, or digital space using Concordia" (2023). "S³: Social-network Simulation System with Large Language Model-Empowered Agents" (2023). "OASIS: Open Agent Social Interaction Simulations With One Million Agents" (2024). "AgentSociety: Large-Scale Simulation of LLM-Driven Generative Agents Advances Understanding of Human Behaviors and Society" (2025). "Large Language Models as Simulated Economic Agents: What Can We Learn from Homo Silicus?" (2026). "Generative Agent Simulations of 1,000 People" (2024). "Synthetic Replacements for Human Survey Data? The Perils of Large Language Models" (2024). "Large language models that replace human participants can harmfully misportray and flatten identity groups" (2025). "Generative exaggeration in LLM social agents: Consistency, bias, and toxicity" (2026). "LLMs generate structurally realistic social networks but overestimate political homophily" (2024). "Verification and validation of simulation models" (2013). "Validation is the central challenge for generative social simulation: a critical review of LLMs in agent-based modeling" (2026). "The PIMMUR Principles: Ensuring Validity in Collective Behavior of LLM Societies" (2026). M. Grootendorst and J. Alammar, *An Illustrated Guide to AI Agents* (O'Reilly, 2026).

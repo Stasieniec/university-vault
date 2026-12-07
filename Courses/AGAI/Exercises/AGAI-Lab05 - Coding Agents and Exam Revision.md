@@ -296,12 +296,12 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 >
 > **(c)** The content seen by the first `cat stats.py`, the buggy version, labelled as the last content seen. The heredoc rewrite is not a `cat <file>` command, so the parser never updated the note. Code notes are exact for what they parse but only capture what the parser was written for; they can show stale information as fact.
 >
-> **(d)** When observations are open-ended and no fixed parser can capture what matters (long logs, free-text discussion), or when the meaning matters ("median is off by one"). The summary costs an extra LLM call and can drop or invent details.
+> **(d)** When observations are open-ended and no fixed parser can capture what matters (for example long logs or free-text discussion), or when the meaning matters ("median is off by one"). The summary costs an extra LLM call and can drop or invent details.
 
 > [!exam]- Open question: A coding agent is extended with MCP: the project's tests can only be run through an MCP server offering a tool run_tests(path). (a) Name the MCP host, client and server in this setup. Does the LLM talk to the server? (3 points) (b) Which JSON-RPC requests does the client send to discover the tool and to run it? Write the second one. (3 points) (c) Two agents now work together: a developer edits the code and a tester only runs the tests, with Python code passing their messages. Is the orchestration centralised or decentralised, and who should decide that the task is done? (4 points)
 > **Key points:** host: the coding agent application running the loop, containing the model and the client; client: one connection inside it to that server; server: the program exposing run_tests; the LLM never speaks MCP, the host relays; tools/list, then tools/call with name and arguments; centralised (the code is the orchestrator); done decided by a verified test result, by the orchestrating code, never by the developer alone.
 >
-> **(a)** Host: the coding agent (the application that runs the loop, contains the model and decides what to call). Client: a connection inside the host to that one server. Server: the separate program that exposes `run_tests(path)` and runs the tests. The LLM does not talk to the server: the host describes the tool in its prompt, parses the model's call, and the client sends the request.
+> **(a)** Host: the coding agent (the application that runs the loop, contains the model and decides what to call). Client: a connection inside the host to that one server. Server: the separate program that exposes `run_tests(path)` and runs the tests. The LLM does not talk to the server: the host describes the tool to the model, parses the model's call, and the client sends the request.
 >
 > **(b)** `tools/list` to discover the tools (after `initialize`), then `tools/call`:
 > `{"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "run_tests", "arguments": {"path": "tests/"}}}`
@@ -344,7 +344,7 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 > Nothing runs; a format error message goes back to the model.
 
 > [!card]- How many consecutive format errors end a mini-swe-agent run?
-> Three, by default (RepeatedFormatError).
+> Three, with Lab 5's settings (RepeatedFormatError).
 
 > [!card]- With native tool calling, where is the command in the model's reply?
 > In the tool_calls field: function bash with JSON arguments {"command": ...} and an id.
@@ -352,7 +352,7 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 > [!card]- Does native tool calling guarantee that the model calls the tool?
 > No: a model can still answer in plain text, which the harness rejects.
 
-> [!card]- How does a mini-swe-agent run end successfully?
+> [!card]- How does a mini-swe-agent run end with Submitted?
 > The model runs echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT; the environment detects it and stops.
 
 > [!card]- Who decides that a mini-swe-agent task is done?
@@ -373,11 +373,11 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 > [!card]- What can a coding agent skip when told not to reason?
 > Reading the code and running the tests, so it can submit unverified.
 
-> [!card]- Which context policies do full, trim and notes implement?
+> [!card]- Which context policies do RevisionAgent's full, trim and notes modes implement?
 > The growing prompt, trimming, and note-taking by code.
 
 > [!card]- Why did Lab 5's code notes show the old, buggy stats.py?
-> They record only cat <file> outputs; the heredoc rewrite was not parsed.
+> Their file contents come only from cat <file> outputs; the heredoc rewrite is not one.
 
 > [!card]- In mini-swe-agent with an MCP test server, what are host, client and server?
 > Host: the agent application; client: its connection to the server; server: the program offering run_tests.
