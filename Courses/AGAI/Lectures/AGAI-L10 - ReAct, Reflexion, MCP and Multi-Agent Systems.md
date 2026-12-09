@@ -52,7 +52,7 @@ Only the third version checks its reasoning against real information before acti
 
 **Reason only** ([[Chain-of-Thought Prompting|chain-of-thought]], "Let's think step by step") generates useful information by reasoning over its current context. It correctly recalls the author, Carlo Rovelli, then gives a wrong year: the fact was not in its context, so it made one up.
 
-**Act only** calls Wikipedia search tools. It finds the author, then looks him up inside the book's page instead of opening his own page, and answers wrongly. Without thoughts it had no plan for what to fetch next.
+**Act only** calls two Wikipedia tools: **Search[entity]** returns the opening of that entity's page, and **Lookup[keyword]** returns the next sentence containing the keyword in the page already open. It finds the author, then looks him up inside the book's page instead of opening his own page, and answers wrongly. Without thoughts it had no plan for what to fetch next.
 
 > [!example] ReAct on the multi-hop question, which it gets right
 > **Thought 1:** Search the book, find its author, then find since when he has worked in France.
@@ -61,6 +61,7 @@ Only the third version checks its reasoning against real information before acti
 > **Thought 2:** The author is Carlo Rovelli. Search him next.
 > **Act 2:** Search[Carlo Rovelli]
 > **Obs 2:** ... has worked in Italy, the United States and, since 2000, in France ...
+> **Thought 3:** He has worked in France since 2000. So the answer is 2000.
 > **Act 3:** Finish[2000]
 
 So the two halves do different jobs. The **thoughts** decompose the question and track what is still missing, which tells the agent what to fetch next. The **observations** replace guessed facts with retrieved ones.
@@ -70,13 +71,27 @@ So the two halves do different jobs. The **thoughts** decompose the question and
 The original paper used **few-shot prompting** ([[In-Context Learning|in-context learning]] from worked examples): an instruction to interleave Thought, Action and Observation steps, a description of the actions (Search, Lookup and **Finish[answer]**), and example traces. Two lessons:
 
 - The prompt **needs clarity about the description and inputs of each tool**, since the model knows a tool only from that text.
-- The surrounding code does the plumbing by hand. Each step: the model writes a Thought and an Action as text; code **parses the output and checks for the Action keyword**; code runs the tool (a **Python wrapper around the Wikipedia API**); the result is appended to the context as the next Observation.
+- The surrounding code does the plumbing by hand: it **parses the model's output, checks for the Action keyword**, runs the tool (a **Python wrapper around the Wikipedia API**) and pastes the result back as the next Observation. The loop ends when the model writes Finish.
+
+```pseudo
+ReAct loop with text actions (original version)
+───────────────────────────────────────────────
+Input: question q, few-shot prompt P,
+       tools {Search, Lookup}
+context ← P + q
+Loop:
+  text ← LLM(context)   // "Thought ... Action: Search[x]"
+  action, arg ← parse(text)  // find the Action keyword
+  If action = Finish: return arg
+  obs ← run_tool(action, arg)  // Wikipedia wrapper
+  context ← context + text + "Observation: " + obs
+```
 
 ReAct is now the fundamental pattern in how frontier models use tools, with implementations beyond prompting:
 
 - **[[Toolformer]]**: training models directly on multi-step tool interactions;
 - **native [[Tool Calling|tool calling]]** (Lab 3): the model API takes tool descriptions and returns structured tool calls, so no hand parsing;
-- **SFT and RL** ([[Supervised Fine-Tuning (SFT)|supervised fine-tuning]] and reinforcement learning) to improve reasoning and ReAct, as in [[DeepSeek-R1]] and [[GRPO]];
+- **SFT and RL** ([[Supervised Fine-Tuning (SFT)|supervised fine-tuning]] and reinforcement learning) to improve reasoning and ReAct, as in [[DeepSeek-R1]] (a reasoning model trained with RL) and [[GRPO]] (the RL algorithm used for it);
 - **surrounding software**: the harness (see below).
 
 ## Reflexion: learning from failed attempts
@@ -90,21 +105,57 @@ ReAct has a limitation: it **cannot learn from its errors**. If the agent exhaus
 > - **Evaluator:** evaluates the outcome (exact match, heuristics or a human, or an LLM).
 > - **Self-reflection:** converts the feedback into natural-language lessons, and stores those lessons in episodic memory.
 
-There are two memories. The current **trajectory** (the actions and observations of this attempt) is **short-term memory**. The stored reflections are the **experience**, the **long-term memory**, which the actor reads at the start of each new trial. Feedback is **internal** when the evaluator produces it, **external** when it comes straight from the environment (a reward).
+There are two memories. The current **trajectory** (the actions and observations of this attempt) is **short-term memory**. The stored reflections are the **experience**, the **long-term memory**, which the actor reads at the start of each new trial. Feedback is **internal** when the evaluator produces it, **external** when it comes from the environment (an observation or a reward).
 
-The loop: the actor makes an attempt, the evaluator judges it, the self-reflection module writes a lesson into memory, and the actor tries again with that memory. It stops when the evaluator passes the attempt or a maximum number of trials is reached.
+```mermaid
+flowchart LR
+  AC[Actor] -->|action| ENV[Environment]
+  ENV -->|obs / reward| TR[Trajectory: short-term]
+  TR --> EV[Evaluator]
+  EV -->|internal feedback| SR[Self-reflection]
+  ENV -.->|external feedback| SR
+  SR -->|lesson in words| EXP[Experience: long-term]
+  EXP --> AC
+  TR --> AC
+```
 
-The policy's "parameters" are $\theta = \{M_a, \text{mem}\}$:
+### How the loop runs and when it stops
+
+1. **Trial 0.** The actor produces a trajectory. The evaluator judges it. The self-reflection module writes a lesson, which becomes the first entry in memory.
+2. **Every next trial.** The actor tries again with the lessons in its context. The evaluator judges the new trajectory, and the self-reflection module appends a new lesson to memory.
+3. **Stop** when the evaluator passes the trajectory, or when the maximum number of trials is reached.
+
+In the notation of Shinn et al.'s algorithm ($M_e$ is the evaluator, $M_{sr}$ the self-reflection model, $\tau_t$ the trajectory and $sr_t$ the reflection of trial $t$):
+
+```pseudo
+Reflexion: reinforcement via self-reflection
+────────────────────────────────────────────
+Init actor M_a, evaluator M_e, self-reflection M_sr
+Init policy π_θ with θ = {M_a, mem}
+τ_0 ← trajectory from π_θ;  evaluate τ_0 with M_e
+sr_0 ← reflection from M_sr;  mem ← [sr_0]
+t ← 1
+While M_e fails the last τ and t < max trials:
+  τ_t ← [a_0, o_0, ..., a_i, o_i] from π_θ
+  evaluate τ_t with M_e
+  sr_t ← reflection from M_sr
+  append sr_t to mem        // the lesson is kept
+  t ← t + 1
+```
+
+The policy (the actor's way of choosing actions, $\pi_\theta$) has "parameters" $\theta = \{M_a, \text{mem}\}$:
 
 - $M_a$: the actor language model, whose weights never change;
 - $\text{mem}$: the list of reflections, which grows after every trial.
 
 So learning happens by rewriting the text the actor reads. This is why it is called **verbal reinforcement learning**: like RL, the agent improves from feedback over repeated trials, but the update is a sentence added to memory instead of a gradient step on weights.
 
+Reflexion was tested on decision-making, programming and reasoning tasks, each with a different evaluator:
+
 > [!example] One failure, three kinds of evaluator
-> - **Household task:** `take pan1 from stoveburner1` returns "Nothing happens." A heuristic flags it (internal). Reflection: *the pan was not in stoveburner 1.* The next trial looks in stoveburner 2 and succeeds.
-> - **Code** (can two strings of parentheses be joined into a balanced string?): the agent's **own unit tests** fail (internal). Reflection: *it only checks that the counts of "(" and ")" are equal*, but order matters too.
-> - **Reasoning question:** the environment gives a **binary reward** of 0 (external). Reflection: *I incorrectly assumed that they both had the same multiple professions.*
+> - **Decision-making** (a text household: "clean some pan and put it in countertop"): `take pan1 from stoveburner1` returns "Nothing happens." A heuristic flags it (internal). Reflection: *the pan was not in stoveburner 1.* The next trial looks in stoveburner 2 and succeeds.
+> - **Programming** (can two strings of parentheses be joined into a balanced string?): the agent's **own unit tests** fail (internal). Reflection: *it only checks that the counts of "(" and ")" are equal*, but order matters too.
+> - **Reasoning** (what profession do two given writers have in common?): the agent answers "novelist, screenwriter" and the environment gives a **binary reward** of 0 (external). Reflection: *I incorrectly assumed that they both had the same multiple professions.* Next answer: "novelist".
 
 In each case the self-reflection turns a bare failure signal into a specific lesson the actor can use.
 

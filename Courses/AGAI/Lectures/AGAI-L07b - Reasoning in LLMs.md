@@ -38,19 +38,28 @@ A **direct answer** gives only the result ("The ball costs €0.05"). An **answe
 
 ## Scaling laws hit diminishing returns
 
-**[[Scaling Laws]]** (Kaplan et al.) study how increasing **model size**, **training data** and **computational resources** affects model performance. Test loss $L$ falls as a **power law** in each of the three, $L \propto X^{-\alpha}$ with a small exponent $\alpha$: a straight line on log-log axes.
+**[[Scaling Laws]]** (Kaplan et al.) study how increasing **model size**, **training data** and **computational resources** affects model performance. Test loss falls as a **power law** in each of the three, a straight line on log-log axes:
+
+$$L(X) = \left(\frac{X}{X_c}\right)^{-\alpha_X}, \qquad X \in \{C, D, N\}$$
+
+where:
+- $L$ is the test loss (lower is better)
+- $C$ is training compute, $D$ the dataset size in tokens, $N$ the number of parameters
+- $X_c$ is a fitted constant and $\alpha_X$ a small fitted exponent
+
+Intuition: multiplying $X$ by a fixed factor always multiplies the loss by the same fixed factor, however big the model already is.
 
 Two consequences:
 
 - **Predictable improvement.** More size, data and compute reliably lower the loss, so you can forecast what the next, larger model will do.
-- **Diminishing marginal returns.** Because the exponent is small, each fixed improvement costs a multiple of the previous one. Worked here: with $\alpha = 0.05$, ten times more compute cuts the loss by about 11%; the next 11% cut needs ten times more again.
+- **Diminishing marginal returns.** Because the exponent is small, each fixed improvement costs a multiple of the previous one. Worked here: with $\alpha = 0.05$, ten times more compute multiplies the loss by $10^{-0.05} \approx 0.89$, an 11% cut; the next 11% cut needs ten times more again.
 
 Ever larger models become very expensive. Hence the question: **could we get more performance by allocating some compute to inference?**
 
 ### Signs that inference-time compute helps
 
 - **[[In-Context Learning|In-context learning]]** (shown with GPT-3): a sufficiently large LLM learns a new task just from instructions or a **few** examples in its input, with no change to its weights. What goes into the prompt already improves performance.
-- **Scaling laws hold at inference time too** ([[Test-Time Compute Scaling]], Snell et al.): giving an LLM **additional computation at test time** yields better responses, and spending it well can be more effective than scaling model parameters. Accuracy climbs steadily for every method as the generation budget (how many samples or revisions are allowed) grows.
+- **Scaling laws hold at inference time too** ([[Test-Time Compute Scaling]], Snell et al.): giving an LLM **additional computation at test time** yields better responses, and spending it well can be more effective than scaling model parameters. As the generation budget (how many samples or revisions are allowed) grows, accuracy climbs steadily for every method, and from two samples up, choosing with a **verifier** (best-of-N, below, with votes weighted by the verifier's scores) beats a plain **majority vote**.
 
 ### Train-time and test-time compute
 
@@ -107,7 +116,7 @@ The plan lists every subtask up front, so the model is less likely to **skip ste
 3. Ask the LLM to **improve** the answer using that feedback.
 4. Repeat steps 2 and 3 until a **stopping condition** (a fixed number of rounds, or feedback that finds nothing left to fix).
 
-**LLM calls: $1 + 2R$** for $R$ rounds with separate feedback and refinement calls. (Lab 3 merges feedback and refinement into one call per round.) No training and no external reward are involved: the model is generator, critic and editor. That is also its weakness: the critic has the same blind spots as the writer.
+**LLM calls: $1 + 2R$** for $R$ rounds with separate feedback and refinement calls; if the loop stops on the feedback, the number is not known in advance. (Lab 3 merges feedback and refinement into one call per round.) No training and no external reward are involved: the model is generator, critic and editor. That is also its weakness: the critic has the same blind spots as the writer.
 
 ## Inference time: many chains, then choose
 
@@ -118,6 +127,10 @@ The idea: **if several different reasoning paths independently arrive at the sam
 1. **Sample** multiple CoT answers, with randomness so the paths differ (identical chains would only repeat one mistake).
 2. **Aggregate** them by final answer, ignoring how each got there.
 3. **Return the most common answer** (majority vote).
+
+$$\hat{a} = \arg\max_{a} \sum_{i=1}^{K} \mathbb{1}[a_i = a]$$
+
+where $a_i$ is the final answer of the $i$-th of $K$ sampled paths and $\mathbb{1}[\cdot]$ is 1 when its condition holds, 0 otherwise. In words: count how many paths ended in each answer and return the answer with the most.
 
 > [!example] Self-consistency on the bat and ball (worked here)
 > Five sampled chains end in €0.05, €0.10, €0.05, €0.05, €0.10. The vote returns €0.05, three to two. A single CoT call could just as well have returned one of the wrong chains.
@@ -132,6 +145,10 @@ Best-of-N starts the same way, **generating multiple alternatives**, but selects
 2. **Score** each with a **reward model** (a **verifier**).
 3. **Choose** the best answer by score.
 
+$$\hat{y} = y_{i^*}, \qquad i^* = \arg\max_{i} \, r(x, y_i)$$
+
+where $x$ is the question, $y_i$ the $i$-th of $N$ sampled responses and $r$ the verifier's score. In words: return the single response the verifier rates highest, however many other samples agree with it.
+
 **LLM calls: N** generations plus **N verifier evaluations**. The result is capped by the verifier's quality. In exchange, a verifier can pick a correct minority answer that a majority vote would discard.
 
 ## Inference time: search over thoughts
@@ -144,6 +161,13 @@ Self-consistency and best-of-N judge only **finished** answers. **[[Tree of Thou
 - It **evaluates these alternatives**: the evaluator is also the LLM.
 - It **selects promising branches** to continue.
 - It can **backtrack** if a branch does not lead to a solution.
+
+Set against the other styles:
+
+- **IO prompting** (plain input-output prompting) maps the input straight to the output.
+- **CoT** writes one chain of thoughts.
+- **Self-consistency (CoT-SC)** runs several chains independently and votes at the end.
+- **Tree of thoughts** branches at every step, scores the partial chains, prunes the bad ones and follows the good ones down to the output.
 
 It resembles tree search in games: AlphaGo's guided [[Monte Carlo Tree Search (MCTS)|MCTS]] ([[AGAI-L06a - From Deep MARL to Reasoning#AlphaGo: search guided by two networks|Lecture 6a]]), where a policy network proposes promising moves and a value network scores positions. The LLM as generator plays the policy network, the LLM as evaluator the value network.
 
@@ -185,7 +209,7 @@ The student learns to reason the way the teacher does, at a fraction of the size
 
 Instead of giving training examples, **let the model generate solutions, evaluate their quality with a reward system, and optimise the model to produce better solutions.** This is how o1 and DeepSeek-R1 were trained.
 
-**DeepSeek-R1** incentivises the model to **discover** effective reasoning strategies through [[Reinforcement Learning|RL]]. Generation is framed as a **finite-horizon, episodic [[Markov Decision Process|MDP]] with sparse rewards**:
+**DeepSeek-R1** incentivises the model to **discover** effective reasoning strategies through [[Reinforcement Learning|RL]]. Generation is framed as a **finite-horizon, episodic [[Markov Decision Process|MDP]] with sparse rewards**, the same framing as text generation as RL in [[AGAI-L06a - From Deep MARL to Reasoning#From RL to agentic AI|Lecture 6a]]:
 
 > [!definition] DeepSeek-R1's RL formulation
 > The **policy is the language model itself**, $\pi_\theta(a_t \mid s_t)$, where:
@@ -194,9 +218,9 @@ Instead of giving training examples, **let the model generate solutions, evaluat
 > - $a_t$: the next token (the **action space is the token vocabulary**)
 > - **reward**: **accuracy + format**
 
-Reading the pieces (worked here): the next state is the current one with the chosen token appended. An episode is one complete response, ending at the end-of-sequence token or a length limit, so the horizon is finite. The reward arrives only once the response is finished, so it is sparse.
+Reading the pieces (worked here): **accuracy** rewards a correct final answer, **format** a response in the required format. The next state is the current one with the chosen token appended, so transitions are deterministic. An episode is one complete response, ending at the end-of-sequence token or a length limit, so the horizon is finite. The reward arrives only once the response is finished, so it is sparse.
 
-The weights are adjusted with a [[Policy Gradient Methods|policy gradient]] method, which makes high-reward responses more likely. Such methods compare each response's reward with a **baseline**, the reward it was expected to get, and push up only what beats it.
+The weights are adjusted with a [[Policy Gradient Methods|policy gradient]] method, which makes high-reward responses more likely. Such methods usually compare each response's reward with a **baseline**, the reward it was expected to get, and push up only what beats it.
 
 > [!definition] GRPO (Group Relative Policy Optimization)
 > Similar to [[PPO]], but it **avoids the extra critic** model, which saves computation. A **critic** is a second network, as large as the LLM, trained to predict the expected reward from a state; PPO uses it as the baseline. Instead of training a separate critic, [[GRPO]] **estimates the relative quality of a solution by comparing it with other solutions generated for the same question.**

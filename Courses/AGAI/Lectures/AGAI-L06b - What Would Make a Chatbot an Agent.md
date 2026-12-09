@@ -54,7 +54,7 @@ Daniel Dennett describes three ways of interpreting an entity (see [[Intentional
 > [!definition] Intentional stance (Dennett)
 > Interpreting entities as **agents**, ascribing them **beliefs, desires, intentions** and *enough rationality* to do what they *ought to do* given those beliefs and desires.
 
-We take this stance all the time: towards a child, a poker player, a cat whose posture says "I'm scared", whole countries ("the EU fears..."). It is a choice of description, as in [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI|Lecture 1]]: "agent" is a tool for analysing systems.
+We take this stance all the time: towards a child, a poker player, a cat whose posture says "I'm scared", whole countries ("the EU fears..."). It is a choice of description, as in Russell and Norvig's calculator caveat in [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI|Lecture 1]]: "agent" is a tool for analysing systems.
 
 ## Objects, actors and agents
 
@@ -91,17 +91,27 @@ Sileno lists cases without verdicts (an ant, a clock, a heart, a thermostat, a p
 > - **Autonomy:** operates without continuous external intervention.
 > - **Social ability:** interacts with other agents to coordinate, compete, or negotiate.
 
-Applied to a thermostat and a chatbot (our reading; Sileno gives no verdicts):
+One way to apply the criteria (our reading; Sileno gives no verdicts):
 
-- **Thermostat:** reactive and autonomous. Its "goal", the set temperature, is a fixed input-output mapping, which is what proactivity excludes. Not social. A borderline case.
-- **Tool-using chatbot:** reactive to prompts and tool results, autonomous within a task. Its initiative comes from a goal stated in the prompt and the loop around the model, so its proactivity belongs to the harness. Social only when placed among other agents.
+| Entity | Reactive | Proactive | Autonomous | Social |
+|---|---|---|---|---|
+| Clock | no | no | yes | no |
+| Heart | yes | no | yes | no |
+| Thermostat | yes | doubtful | yes | no |
+| Ant, bee | yes | yes | yes | yes |
+| Chatbot + tools | yes | via harness | in a task | among agents |
+
+The two cases worth reasoning through:
+
+- **Thermostat:** reactive (it switches the heating when the temperature changes) and autonomous (it runs alone). Its "goal", the set temperature, is a fixed input-output mapping, which is what proactivity excludes, so proactivity is doubtful. Not social. A borderline case.
+- **Tool-using chatbot:** reactive to prompts and tool results, autonomous within a task. Its initiative comes from a goal stated in the prompt and the loop around the model, so its proactivity belongs to the harness (the software around the model, explained below). Social only when placed among other agents.
 
 ## Agent-based modelling
 
 **Agent-based modelling (ABM)** studies a system by simulating its interacting agents (see [[Agent-Based Modelling]]). There are two main ways to specify their behaviour:
 
-- **Cellular automata**, generally as **if-then rules**: each cell on a grid updates its state from its neighbours' states. In Rule 22, a cell becomes 1 if exactly one cell in its three-cell neighbourhood is 1. **Agent-oriented programming**, for example of BDI agents, is a more expressive approach in the same arena: rules over beliefs, desires and intentions.
-- **Equations**, possibly differential (ODE or PDE), traditionally more associated with economics.
+- **Cellular automata**, generally as **if-then rules**: each cell on a grid updates its state from its neighbours' states. In Rule 22, a cell becomes 1 if exactly one cell in its three-cell neighbourhood is 1. **Agent-oriented programming**, for example of BDI agents (beliefs, desires, intentions, explained below), is a more expressive approach in the same arena: rules over beliefs, desires and intentions.
+- **Equations**, possibly differential (ODE or PDE: ordinary or partial differential equations), traditionally more associated with economics.
 
 For **spreading dynamics** (how a disease or rumour spreads), the **topology** of who can interact with whom matters, which brings in **network science**.
 
@@ -116,7 +126,7 @@ Game theory has two traditional approaches (see [[AGAI-L02 - Game Theory and Pop
 | Agents | few, different | many, similar |
 | Tool | payoff matrix | [[Replicator Dynamics]] |
 
-"Replicative" means strategies spread by imitation (mimesis): agents copy what works, without anyone reasoning ahead.
+"Replicative" means strategies spread because agents copy what works, without anyone reasoning ahead. Sileno tentatively (with a question mark) calls this mimesis, imitation.
 
 ## A theatrical view of agency
 
@@ -144,10 +154,10 @@ flowchart LR
 
 Learning is feedback from the effects of execution, as in the learning agent of [[Agent Program|Russell and Norvig]]. Learning at the **SELECT** level asks which available script is most effective. Learning at the **MODIFY** level asks how to create or rewrite a script to be more effective.
 
-For example agents, Sileno asks what script runs now (EXEC), how it is chosen (SELECT) and how it is rewritten over time (MODIFY), and leaves the answers open. One worked case (our answer):
+To apply the view to an agent, ask three questions: what script runs now (EXEC), how it is chosen from a repertoire (SELECT), and how it is rewritten over time (MODIFY). Sileno poses them for example agents and leaves the answers open. One worked case (our answer):
 
 > [!example] A Q-learning agent on a grid world, acting epsilon-greedily
-> **EXEC:** the move made in the current cell. **SELECT:** [[Epsilon-Greedy Policy|epsilon-greedy]]: with probability $1-\varepsilon$ the move with the highest Q-value, otherwise a random one of the four. **MODIFY:** the [[Q-Learning]] update, which rewrites Q-values from rewards and so changes what SELECT prefers; once the policy is only applied, MODIFY is off. The update and epsilon-greedy rules are the hard-coded ground.
+> **EXEC:** the move made in the current cell. **SELECT:** [[Epsilon-Greedy Policy|epsilon-greedy]]: with probability $1-\varepsilon$ the move with the highest Q-value, otherwise a random one of the four. **MODIFY:** the [[Q-Learning]] update, which rewrites Q-values from rewards and so changes what SELECT prefers; once the policy is only applied, MODIFY is off. The level depends on what counts as the script: with single moves as scripts, Q-learning is learning at the SELECT level; with the whole policy as the script, each update is a MODIFY. The update and epsilon-greedy rules are the hard-coded ground.
 
 ## What today's "AI agents" are
 
@@ -229,7 +239,7 @@ In Sileno's words it "rapidly becomes very messy", so he proposes a different te
 
 ## CAES: commitments, abilities, expectations, susceptibilities
 
-Sileno's **CAES model** (Boer and Sileno) regroups the BDI pieces: **commitments** take over desires and intent, **abilities** take over plans and plan selection, **expectations** take over percepts and beliefs. A fourth component, **susceptibilities**, has no BDI counterpart. See [[CAES Model]].
+Sileno's **CAES model** (Boer and Sileno) regroups the BDI pieces: **commitments** (structural, contingent) take over desires and intent, **abilities** (skills, competences) take over plans and plan selection, **expectations** (structural, contingent) take over percepts and beliefs. A fourth component, **susceptibilities**, has no BDI counterpart. See [[CAES Model]].
 
 > [!definition] CAES model (Boer and Sileno)
 > - **Commitments:** what the agent *wants to achieve* in the world (intent selection).
@@ -250,6 +260,8 @@ Sileno's **CAES model** (Boer and Sileno) regroups the BDI pieces: **commitments
 
 Commitments (what) and abilities (how) meet in the action going out to the world. What comes in passes through susceptibilities (what the agent attends and reacts to) and is integrated into expectations.
 
+"Structural" and "contingent" are not defined in the course material. A plausible reading (ours): standing commitments or expectations, against ones that arise from the situation.
+
 ### Applying CAES to a coding agent
 
 Sileno maps the components onto the coding agent harness above:
@@ -266,7 +278,7 @@ Sileno maps the components onto the coding agent harness above:
 > 4. Choose an available debugging skill (**A**).
 > 5. And around again: a **problem-solving cycle**.
 
-Some of this mapping can be done already, but it relies either on **low-level constructs**, for which there is no sufficiently interoperable declarative language yet, or on **higher-level directives**, where we don't know how the LLM will interpret them.
+Some of this mapping can be done already, but it relies either on **low-level constructs**, for which there is no sufficiently interoperable declarative language yet, or on **higher-level directives**, where we don't know how the LLM will interpret them. (An illustration from outside the course material: a guardrail coded as a file-permission check is precise but system-specific; written in the prompt as "don't edit unrelated files", it is left to the model's reading.)
 
 ## Agentic AI
 
@@ -379,6 +391,9 @@ Full model answers are in the exam questions below.
 > [!card]- Which weak-agency characteristic means operating without continuous external intervention?
 > Autonomy.
 
+> [!card]- Why is a thermostat's proactivity doubtful under weak agency?
+> Its "goal", the set temperature, is a fixed input-output mapping.
+
 > [!card]- What are the two main ways to specify agents' behaviour in agent-based modelling?
 > Cellular automata (if-then rules) and equations (possibly ODEs or PDEs).
 
@@ -387,6 +402,9 @@ Full model answers are in the exam questions below.
 
 > [!card]- In Sileno's theatrical view of agency, what do EXEC, SELECT and MODIFY stand for?
 > Executing a script, selecting it from a repertoire, creating or adapting it.
+
+> [!card]- Where does the EXEC-SELECT-MODIFY regress end, given that SELECT and MODIFY are scripts too?
+> In some hard-coded ground.
 
 > [!card]- What question does learning at the SELECT level ask?
 > Which of the available scripts is most effective?

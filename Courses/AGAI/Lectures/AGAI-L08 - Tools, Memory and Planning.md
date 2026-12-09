@@ -20,7 +20,7 @@ status: complete
 > [!abstract] In short
 > An LLM forgets everything between calls and cannot act on the world. The harness (the code around the model) adds memory, tools and planning. **Memory** is what we put back into the prompt: short-term memory is the current conversation, kept in check by truncating, trimming, summarising or note-taking; long-term memory is an external store read across sessions. Choosing what enters the context window is **context engineering**.
 >
-> **Tools** are functions the agent can call, but the model only writes the *intent* to call one; people must create, define, execute and feed back, and Toolformer trains a model to choose calls. **MCP** standardises how applications connect to tools. **Planning** decides what to do in what order; because plans break on unexpected observations, **ReAct** loops Thought, Action, Observation.
+> **Tools** are functions the agent can call, but the model only writes the *intent* to call one: people must create and define the tool, help the model select it (Toolformer trains a model to), execute the call and feed the result back. **MCP** standardises how applications connect to tools. **Planning** decides what to do in what order; because plans break on unexpected observations, **ReAct** loops Thought, Action, Observation.
 >
 > It feeds the final exam (format expected to be like the midterm's). Likely targets: the component lists, each memory strategy's advantage and risk, MCP's roles, and ReAct against reason-only and act-only.
 
@@ -36,7 +36,7 @@ Four kinds of memory, borrowed from human cognition, each have an agent version:
 - **Working memory**: information held while it is being used. In an agent: the chat history continuously fed back to the LLM.
 - **Episodic memory**: memory of personally experienced events. In an agent: a record of the actions it took and their outcomes.
 - **Semantic memory**: general knowledge and facts, not tied to experience. In an agent: querying an external database, or the knowledge stored in the model's weights.
-- **Procedural memory**: how to perform skills. In an agent: knowledge in the weights, or stored experiences such as Claude Code's Auto Memory or lessons learned while debugging.
+- **Procedural memory**: how to perform skills. In an agent: knowledge in the weights, or stored experiences such as Claude Code's Auto Memory (Markdown memory files kept across sessions) or lessons learned while debugging.
 
 A coarser split is by time span:
 
@@ -78,7 +78,7 @@ So more context can mean worse answers.
 ## Long-term memory: a store outside the model
 
 > [!example] Long-term memory in the Coin House
-> The agent works in the same house every day. Each evening it writes records to an external store: the door map, the rooms where coins were seen, and a short lesson written by the LLM ("look in the kitchen first"). Next morning it retrieves the most similar records into its system prompt and walks straight to the right rooms.
+> The agent works in the same house every day. The doors do not change, and red coins almost always appear in the kitchen or the study. Each evening it writes records to an external store: the door map, the rooms where coins were seen, and a short lesson written by the LLM ("look in the kitchen first"). Next morning it retrieves the most similar records into its system prompt and walks straight to the right rooms.
 
 The door map and coin rooms are semantic memory. The lesson sits in two places: the four-type list puts stored lessons under procedural memory, while Lab 3 (and Reflexion, [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]]) calls such reflections episodic.
 
@@ -88,14 +88,14 @@ The door map and coin rooms are semantic memory. The lesson sits in two places: 
 - If stored externally, it can be updated without retraining the LLM.
 
 **Disadvantages:**
-- Retrieved memories may be outdated, or used in the wrong context. In Lab 3 the house is renovated on day 4 (new doors, red coins now in the pantry and laundry), but the agent remembers the old house.
+- Retrieved memories may be outdated, or used in the wrong context. In Lab 3 the house is renovated on day 4 (new doors, red coins now in the pantry and laundry), but the agent remembers the old house. And if the store also holds records about another house, retrieval that does not filter by house returns them too.
 - Searching for and selecting the relevant memories can fail.
 
 Retrieving from an external store to inform generation is the idea behind [[Retrieval-Augmented Generation|retrieval-augmented generation (RAG)]], the topic of [[AGAI-L09 - Agentic Retrieval|Lecture 9]].
 
 ## Context engineering
 
-All of this is one problem: what goes into the prompt at each step. For a single question, writing a good prompt is **prompt engineering**. An agent runs many turns, and at each one a growing pool could go in: documents, tool definitions, memory files, instructions, the history, tool results.
+All of this is one problem: what goes into the prompt at each step. For a single question, writing a good prompt is **prompt engineering**. An agent runs many turns, and at each one a growing pool could go in: documents, tool definitions, memory files, instructions, the history, tool results. Each turn's tool results join the pool for the next turn, so something has to choose.
 
 > [!definition] Context engineering (Anthropic)
 > The art and science of curating what will go into the limited context window from that constantly evolving universe of possible information.
@@ -168,7 +168,27 @@ You have access to the following tools:
 
 The model writes its call as free text (for example a JSON object), which our code must find and parse. Every part can go wrong: no JSON, a tool that does not exist, a missing argument.
 
-**Native function (tool) calling.** Define each tool as a **JSON schema** (its name, description, and parameters with their types and descriptions) and pass it to the LLM API as a separate argument (`tools=...`). The model answers with a structured tool-call object instead of free text. Lab 3 used this. A model's output, for a weather tool:
+**Native function (tool) calling.** Define each tool as a **JSON schema** (its name, description, and parameters with their types and descriptions) and pass it to the LLM API as a separate argument (`tools=...`). The model answers with a structured tool-call object instead of free text. Lab 3 used this. Two separate examples show the two sides. A tool definition, for a horoscope tool:
+
+```python
+tools = [{
+  "type": "function",
+  "name": "get_horoscope",
+  "description": "Get today's horoscope (...)",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "sign": {
+        "type": "string",
+        "description": "An astrological sign (...)"
+      }
+    },
+    ...
+  }
+}]
+```
+
+And the model's output, for a different (weather) tool:
 
 ```json
 "tool_calls": [{
@@ -204,15 +224,15 @@ Once the model has emitted a tool call, code must execute it. In Lab 3 the core 
 str(tools[tool_name](**arguments))
 ```
 
-`tools` is a dictionary from tool names to functions, so `tools[tool_name]` looks up the function the model named; `**arguments` passes the parsed arguments as keyword arguments; `str(...)` turns the result into text the model can read.
+`tools` is a dictionary from tool names to functions, so `tools[tool_name]` looks up the function the model named; `**arguments` passes the parsed arguments as keyword arguments; `str(...)` turns the result into text the model can read. Around this line the lab's code checks that the tool exists and that no argument is missing or unknown, and returns any error to the model as the tool result instead of crashing.
 
-The **tool calling flow** (from OpenAI's function-calling guide), with a weather example:
+The **tool calling flow** (from OpenAI's function-calling guide) has two parties: the **application** (our code) and the **model**. The model decides which tool to call and with which arguments; the application executes it and sends the result back. With a weather example:
 
-1. Make a request to the model with the tools it could call: `get_weather(location)` and "What is the weather in Paris?".
-2. Receive a tool call from the model: `get_weather("paris")`.
-3. Execute code on the application side: the result is a temperature of 14.
-4. Make a second request to the model with all prior messages plus the tool output.
-5. Receive a final response ("It is currently 14°C in Paris"), or more tool calls, and the loop repeats.
+1. The application sends the model the tools it could call, `get_weather(location)`, and the question "What is the weather in Paris?".
+2. The model replies with a tool call: `get_weather("paris")`.
+3. The application executes the function: the result is a temperature of 14.
+4. The application sends a second request: all prior messages plus the tool output.
+5. The model gives a final response ("It is currently 14°C in Paris"), or more tool calls, and the loop repeats.
 
 Step 4 resends *all prior messages* because the model has no memory between the two requests: this is short-term memory at work.
 
@@ -224,17 +244,17 @@ The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] is an open sta
 
 The roles:
 
-- **MCP host**: the AI application. It contains the **AI model** (decides which tool to use) and an **MCP client** (talks MCP).
-- **MCP server**: a program that exposes tools (such as `send_slack_message` or `get_calendar_events`) in front of an external API. (With the FastMCP library, a server's tool is a documented Python function with an `@mcp.tool` decorator.)
+- **MCP host**: the AI application the user talks to. It contains the **AI model** (decides which tool to use) and an **MCP client** (talks MCP to the servers).
+- **MCP server**: a program that exposes tools (such as `send_slack_message` or `get_calendar_events`) and calls the external API behind them. (With the FastMCP library, a server's tool is a documented Python function with an `@mcp.tool` decorator.)
 
 One request:
 
 1. The user sends a request to the host.
-2. The client asks the server which tools exist (`tools/list`) and gets their descriptions.
-3. The model decides which tool to use.
-4. The client calls it (`tools/call`).
-5. The server executes the request against the external API.
-6. The result goes back to the host, which answers the user.
+2. The client asks the server which tools exist (`tools/list`); the server returns their descriptions.
+3. The model, inside the host, decides which tool to use.
+4. The client asks the server to run that tool (`tools/call`).
+5. The server executes the request against the external API and gets the result.
+6. The server returns the result to the host, which answers the user.
 
 This is protocol-based tool discovery: the host learns which tools exist by asking the server, instead of having them written into its code. More in [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]].
 
@@ -458,6 +478,9 @@ Full model answers are in the exam questions below.
 > [!card]- Name the five steps of the tool calling flow.
 > Request with tools, receive tool call, execute on application side, send output back, receive final response.
 
+> [!card]- In the tool calling flow, who executes the tool: the model or the application?
+> The application; the model only emits the tool call.
+
 > [!card]- Why does the second request in the tool calling flow include all prior messages?
 > The model has no memory between requests.
 
@@ -469,6 +492,9 @@ Full model answers are in the exam questions below.
 
 > [!card]- In MCP, what does the host contain?
 > The AI model, which decides which tool to use, and the MCP client.
+
+> [!card]- What does an MCP server do?
+> Exposes tools through MCP and calls the external API behind them.
 
 > [!card]- How is planning defined for an agent?
 > Deciding what to do, which tools and information are needed, and in what order to reach a goal.

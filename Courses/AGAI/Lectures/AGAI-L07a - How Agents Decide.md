@@ -54,6 +54,8 @@ A **knowledge-based** (symbolic) agent (see [[Knowledge-Based Agent]]) uses logi
 - The **knowledge base (KB)** consists of **sentences**, also called **axioms**: statements in a formal language about the world. This is **domain-specific content**.
 - The **inference engine** holds **domain-independent algorithms** that work out what follows from the sentences. The agent **queries** what it knows to figure out what to do.
 
+The whole loop: percepts arrive through **sensors**, the inference engine consults the KB, and actions go out through **effectors**.
+
 Why separate them: the designer "only" needs to specify **what the agent knows and what its goals are**, and the same inference engine works for any domain. The scare quotes matter: writing down what the agent knows is the hard part.
 
 Done well, a knowledge-based agent can:
@@ -150,7 +152,13 @@ Two theories supply the two halves:
 >
 > **Maximum expected utility (MEU) principle:** "An agent is rational if and only if it chooses the action that yields the highest expected utility, averaged over all the possible outcomes of the action."
 
-So an agent **decides depending on the probabilistic predictions about action outcomes, given the belief state.** Expected utility is each outcome's utility weighted by its probability, summed.
+So an agent **decides depending on the probabilistic predictions about action outcomes, given the belief state.** In symbols (standard form, from outside the lecture; [[AGAI-Book Ch2 - Intelligent Agents]] gives it for a known state, here with a belief state):
+
+$$EU(a \mid b) = \sum_{s'} P(s' \mid a, b)\, U(s')$$
+
+$$a^* = \arg\max_a EU(a \mid b)$$
+
+where $b$ is the belief state, $a$ an action, $s'$ a possible outcome of $a$, $P(s' \mid a, b)$ its probability given the beliefs, $U(s')$ how much the agent prefers it, and $a^*$ the rational choice. In words: weight each outcome's utility by its probability, sum, and pick the action with the largest sum.
 
 > [!example] Example from outside the course material: taking an umbrella
 > Rain has probability 0.3. Utilities: umbrella and rain 7, umbrella and no rain 8, no umbrella and rain 0, no umbrella and no rain 10.
@@ -162,7 +170,11 @@ So an agent **decides depending on the probabilistic predictions about action ou
 
 ### Probabilistic inference
 
-The predictions come from a symbolic picture with one change: **the knowledge base is a probability distribution** (over possible worlds), and the inference engine uses **Bayes' rule and other rules of probability to compute queries**.
+Where do the predictions come from? The symbolic picture stays, with one change: **the knowledge base is a probability distribution** (over possible worlds), and the inference engine uses **Bayes' rule and other rules of probability to compute queries**. Bayes' rule (written out here; Onnes only names it):
+
+$$P(A \mid B) = \frac{P(B \mid A)\, P(A)}{P(B)}$$
+
+It turns how evidence arises ($P(B \mid A)$) into what the evidence says about the world ($P(A \mid B)$), which is how a new percept updates the belief state.
 
 ## Taking stock: how symbolic agents decide
 
@@ -184,7 +196,7 @@ There is no knowledge base and no explicit inference: the decision is whatever t
 
 ### Representing the world through data: better grounding?
 
-For a subsymbolic agent, the connection between the "mind" and the world is **based on percepts**: its parameters were fitted to data it perceived, not written by a designer. That looks like an answer to the grounding question, with a caveat: **perceiving the world through data is not trivial**.
+For a subsymbolic agent, the connection between the "mind" and the world is **based on percepts**: its parameters were fitted to data it perceived rather than written by a designer. That looks like an answer to the grounding question, with a caveat: **perceiving the world through data is not trivial**.
 
 ## Hybrid agents
 
@@ -198,9 +210,9 @@ Each approach is strong where the other is weak:
 | Weakness | fragile in new settings | hard to interpret |
 | Grounding | open question | via percepts, not trivial |
 
-Why symbolic agents are fragile (outside the course material): their axioms cover only what the designer anticipated.
+"Less engineering" means less knowledge engineering: less hand-writing of axioms. Onnes does not say why symbolic agents are fragile; an explanation from outside the course material: their axioms cover only what the designer anticipated, and a situation outside them leaves the inference engine nothing to work from.
 
-("Less engineering" means less knowledge engineering: less hand-writing of axioms.) The obvious move is a **hybrid agent** combining the two. Onnes asks: **are LLMs the step we needed to combine symbolic and subsymbolic approaches?** She leaves it open. Arguments either way (outside the course material): for, an LLM is subsymbolic inside (learned parameters) but works with symbols outside (language, code, written reasoning); against, its reasoning has none of the guarantees of an inference engine, and it is as hard to interpret as any neural network.
+The obvious move is a **hybrid agent** combining the two. Onnes asks: **are LLMs the step we needed to combine symbolic and subsymbolic approaches?** She leaves it open. Arguments either way (outside the course material): for, an LLM is subsymbolic inside (learned parameters) but works with symbols outside (language, code, written reasoning); against, its reasoning has none of the guarantees of an inference engine, and it is as hard to interpret as any neural network.
 
 ## Agentic AI: AI agents in a multi-agent setting?
 
@@ -209,7 +221,7 @@ Onnes ends by asking whether **agentic AI could be AI agents in a multi-agent se
 - **Sensors:** incoming text (user, tool results, other agents).
 - **Agent program:** the LLM plus its harness (prompt, memory, planning).
 - **Actuators:** tool calls, generated text, messages to other agents.
-- **Environment:** the user, tools, and **the other agents**.
+- **Environment:** the user, tools, and **the other agents**, which it cannot fully observe or predict, so its environment is partially observable and nondeterministic.
 
 If agentic AI is a [[Multi-Agent System|multi-agent system]], the key question from the start applies: what dynamics emerge between the agents? How each one decides is what lets us hypothesise about them. A reading of her opening question that fits (not hers): the single AI agent is the building block of agentic AI, so the two are not opposites.
 
@@ -250,7 +262,7 @@ Full model answers are in the exam questions below.
 >
 > (a) Partial observability: the agent is unable to represent the environment fully. Nondeterminism: an action will not always have the planned effect. Together they mean a guaranteed plan usually does not exist, so the rational decision depends on both the relative importance of the goals and the likelihood that, and degree to which, they will be achieved.
 >
-> (b) Probability theory represents degrees of belief; utility theory represents preferences between possible outcomes. Decision theory combines them. MEU principle: an agent is rational if and only if it chooses the action with the highest expected utility, averaged over all possible outcomes. The agent decides from probabilistic predictions of action outcomes given its belief state.
+> (b) Probability theory represents degrees of belief; utility theory represents preferences between possible outcomes. Decision theory combines them. MEU principle: an agent is rational if and only if it chooses the action with the highest expected utility, averaged over all possible outcomes. The agent decides from probabilistic predictions of action outcomes given its belief state: the expected utility of an action is each outcome's utility weighted by its probability, summed, $EU(a \mid b) = \sum_{s'} P(s' \mid a, b)\, U(s')$.
 >
 > (c) $EU(\text{take}) = 0.4 \cdot 6 + 0.6 \cdot 8 = 7.2$. $EU(\text{leave}) = 0.4 \cdot 0 + 0.6 \cdot 10 = 6.0$. The rational agent takes the umbrella.
 
@@ -361,6 +373,9 @@ Full model answers are in the exam questions below.
 
 > [!card]- State the maximum expected utility principle.
 > An agent is rational iff it chooses the action with the highest expected utility, averaged over outcomes.
+
+> [!card]- How is the expected utility of an action computed?
+> Each outcome's utility times its probability given the belief state, summed over outcomes.
 
 > [!card]- With utilities fixed, what can still change an expected-utility agent's decision?
 > Its beliefs: the probabilities of the outcomes.

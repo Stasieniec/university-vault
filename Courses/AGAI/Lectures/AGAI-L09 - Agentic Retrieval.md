@@ -155,7 +155,7 @@ The budget stops endless search loops while still allowing multi-hop reasoning (
 
 ## PPO and GRPO with a search engine
 
-Both are policy-gradient methods with a baseline (advantage $A = R - b$: better or worse than expected). [[REINFORCE]] throws away each batch of rollouts after one update, wasteful when a batch takes minutes to generate. PPO reuses the batch with an [[Importance Sampling|importance-sampling]] ratio and keeps steps safe by clipping. Per model-written token it maximises, averaged over those tokens:
+Both are policy-gradient methods with a baseline (advantage $A = R - b$: better or worse than expected). [[REINFORCE]] throws away each batch of rollouts after one update, wasteful when a batch takes minutes to generate. PPO reuses the batch with an [[Importance Sampling|importance-sampling]] ratio and keeps steps safe by clipping. For each token the model wrote, it maximises the following, averaged over those tokens (retrieved tokens are masked):
 
 > [!formula] PPO in SEARCH-R1
 > $$\min\Big(r_t A_t,\; \text{clip}\big(r_t, 1-\epsilon, 1+\epsilon\big) A_t\Big), \qquad r_t = \frac{p_\theta(y_t \mid x, y_{<t}; \mathcal{R})}{p_{\text{old}}(y_t \mid x, y_{<t}; \mathcal{R})}$$

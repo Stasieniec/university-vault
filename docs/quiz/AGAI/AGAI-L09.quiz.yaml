@@ -4,9 +4,9 @@
 # against RL, the search agent as an MDP, DeepSeek-R1, SEARCH-R1 (objective,
 # loss masking, rollout, reward), PPO against GRPO with a search engine, the
 # experiments and the follow-up design study, and ranking knowledge agents.
-# Source: the lecture note named below. Kanoulas' hypothesis about GRPO's
-# collapse is keyed only as his hypothesis, and no item rests on the note's
-# outside-the-lecture glosses.
+# Source: the lecture note named below, as rescoped for the final exam
+# (2026-12-09); every active question is answerable from its body. Kanoulas'
+# hypothesis about GRPO's collapse is keyed only as his hypothesis.
 course: AGAI
 lecture: AGAI-L09
 title: "L09 Agentic retrieval"
