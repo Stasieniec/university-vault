@@ -225,8 +225,14 @@ The weights are adjusted with a [[Policy Gradient Methods|policy gradient]] meth
 > [!definition] GRPO (Group Relative Policy Optimization)
 > Similar to [[PPO]], but it **avoids the extra critic** model, which saves computation. A **critic** is a second network, as large as the LLM, trained to predict the expected reward from a state; PPO uses it as the baseline. Instead of training a separate critic, [[GRPO]] **estimates the relative quality of a solution by comparing it with other solutions generated for the same question.**
 
+Outside the course material, the exact comparison: sample a group of $G$ responses to one question and use each one's standardised reward within the group as its advantage (how much better than expected it did):
+
+$$\hat{A}_i = \frac{r_i - \operatorname{mean}(r_1, \dots, r_G)}{\operatorname{std}(r_1, \dots, r_G)}$$
+
+Intuition: the group's average reward takes the place of PPO's critic as the baseline, so above-average responses become more likely and below-average ones less likely.
+
 > [!example] One GRPO group (worked here)
-> Four sampled answers to one maths question get rewards 1, 0, 0, 1. Compared within the group, the two correct chains are better than the rest and are reinforced token by token; the two wrong ones are pushed down. If all four had been correct, nothing would stand out, so no response would be pushed up or down. This suggests why **hard** questions matter: the model must sometimes fail for the comparison to carry a signal.
+> Four sampled answers to one maths question get rewards 1, 0, 0, 1. Mean 0.5, (population) standard deviation 0.5, so the advantages are +1, -1, -1, +1: the two correct chains are reinforced token by token, the two wrong ones pushed down. If all four had been correct, nothing would stand out, so no response would be pushed up or down. This suggests why **hard** questions matter: the model must sometimes fail for the comparison to carry a signal.
 
 In the RL-only version, **DeepSeek-R1-Zero**, nobody tells the model how to reason; only outcomes are rewarded. Behaviours that raise the chance of a correct answer, such as checking its own work and reconsidering a step, get reinforced. That is how self-verification and reflection "emerged organically".
 
@@ -355,6 +361,9 @@ Full model answers are in the exam questions below.
 > [!card]- What limitation of zero-shot CoT motivates plan-and-solve?
 > Thinking step by step doesn't guarantee correctly organised reasoning.
 
+> [!card]- What are the two steps of plan-and-solve?
+> Develop a plan, then execute it.
+
 > [!card]- Which three error types of zero-shot CoT motivate plan-and-solve?
 > Calculation errors, skipped steps, misunderstanding.
 
@@ -373,6 +382,9 @@ Full model answers are in the exam questions below.
 > [!card]- What idea is self-consistency based on?
 > Answers reached by several independent reasoning paths are more likely correct.
 
+> [!card]- How does self-consistency choose its final answer?
+> Majority vote over the sampled paths' final answers.
+
 > [!card]- How many LLM calls does self-consistency with $K$ samples make?
 > $K$; the vote is done in code.
 
@@ -388,6 +400,9 @@ Full model answers are in the exam questions below.
 > [!card]- How many calls does best-of-N with $N$ samples make?
 > $N$ generations plus $N$ verifier evaluations.
 
+> [!card]- What distinguishes best-of-N from self-consistency?
+> Best-of-N selects by verifier score; self-consistency by frequency.
+
 > [!card]- Why can best-of-N find a correct answer that self-consistency misses?
 > A verifier can pick a correct minority answer that a vote discards.
 
@@ -396,6 +411,9 @@ Full model answers are in the exam questions below.
 
 > [!card]- What are the four steps of tree of thoughts?
 > Generate several next steps, evaluate them, select promising branches, backtrack from dead ends.
+
+> [!card]- What is IO prompting?
+> Plain input-output prompting: the input maps straight to the output, with no chain.
 
 > [!card]- In the analogy between tree of thoughts and AlphaGo's MCTS, what plays the value network?
 > The LLM scoring partial solutions.
@@ -421,6 +439,9 @@ Full model answers are in the exam questions below.
 > [!card]- What kind of MDP is reasoning training in DeepSeek-R1?
 > Finite-horizon, episodic, with sparse rewards.
 
+> [!card]- Why are the transitions deterministic when text generation is an MDP?
+> The next state is the current one with the chosen token appended.
+
 > [!card]- What is a critic in PPO?
 > A second network trained to predict the expected reward from a state.
 
@@ -432,6 +453,9 @@ Full model answers are in the exam questions below.
 
 > [!card]- How does GRPO estimate the quality of a solution?
 > By comparing its reward with other solutions to the same question.
+
+> [!card]- What replaces PPO's critic as the baseline in GRPO?
+> The rewards of the other solutions sampled for the same question.
 
 > [!card]- Why does a GRPO group where every answer is correct teach nothing?
 > There is nothing to compare against, so no response is pushed up or down.
