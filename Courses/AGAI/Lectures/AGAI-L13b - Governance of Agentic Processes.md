@@ -444,8 +444,11 @@ Full model answers are in the exam questions below.
 > [!card]- In the API cost monitoring example, why is the billing agent's duty violated?
 > Produce report takes the database lock and never returns it, so Stop service never fires.
 
-> [!card]- What fixes the API cost monitoring net?
-> Returning the database lock after each agent finishes.
+> [!card]- In the original API cost monitoring net with high impact, why is some duty always violated?
+> Whichever agent takes the lock first never returns it, so the other's duty can never be met.
+
+> [!card]- Why does returning the database lock fix the API cost monitoring net?
+> Whichever agent goes first then frees the lock for the other, so both duties can be met.
 
 > [!card]- What does conformance checking compare?
 > An event log with a process model, to find deviations from expected behaviour.

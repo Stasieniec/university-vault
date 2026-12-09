@@ -117,7 +117,7 @@ Dialogue is **information exchange, but also a state transition**: everything sa
 
 ### Nudging and emergence
 
-Two agents were nudged with one sentence each: Sam is running for mayor, Isabella is planning a Valentine's Day party. Nobody told them to talk, invite or campaign; models trained on human text find such interaction natural and choose to do it. What emerged: **information diffusion** (word of the candidacy spread), **relationship formation** (the **network density**, the share of pairs of agents who know each other, rose sharply) and **coordination** (invited agents came to the party at the right place and time).
+Two agents were nudged with one sentence each: Sam is running for mayor, Isabella is planning a Valentine's Day party. Nobody told them to talk, invite or campaign; models trained on human text find such interaction natural and choose to do it. What emerged: **information diffusion** (word of the candidacy spread), **relationship formation** (the **network density**, the share of pairs of agents who know each other, rose sharply) and **coordination** (several invited agents came to the party at the right place and time).
 
 ## Concordia (2023): the Game Master
 

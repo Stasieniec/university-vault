@@ -290,6 +290,8 @@ sequenceDiagram
 
 The remote agent reasons privately: the client sees only the card and the answers, so the remote agent is **opaque**.
 
+### Key concepts
+
 > [!definition] A2A key concepts
 > - **Agent Card:** a machine-readable document (JSON) that describes an agent, its capabilities, its communication endpoint and its security requirements.
 > - **Artifact:** a structured output produced by an agent while performing a task (a document, a file, results).
@@ -363,12 +365,12 @@ In Assignment 2's shared house, the assistant collects its owner's items and sho
 ## What to be able to answer
 
 - Plan only, act only and ReAct; why reason-only and act-only fail where ReAct succeeds.
-- ReAct first as a few-shot prompt with hand parsing, and the four ways it is used today.
-- The limitation Reflexion fixes, its three modules, its two memories, and why it is "verbal" RL.
+- ReAct first as a few-shot prompt with hand parsing (the loop, its actions, how it ends), and the four ways it is used today.
+- The limitation Reflexion fixes, its three modules, its two memories, how its loop runs and when it stops, and why it is "verbal" RL.
 - MCP: the problem, host, client and server, the three server capabilities and their methods, JSON-RPC.
 - The three reasons for multi-agent systems, with examples; CAMEL and MetaGPT.
 - The three orchestration dimensions, their options and trade-offs.
-- A2A: the problem, the intuition steps, Agent Card, artifact, task and its states, skills; A2A against MCP.
+- A2A: the problem, the intuition steps, client and server, the four phases, Agent Card, artifact, task and its states, skills; A2A against MCP (who talks to whom).
 - The harness, the gate and its three decisions, rule in the prompt against rule in the gate.
 
 Full model answers are in the exam questions below.
@@ -434,7 +436,7 @@ Full model answers are in the exam questions below.
 >
 > (a) submitted (b) input-required (c) paused (d) rejected (e) approved (f) canceled
 >
-> **Answer: (a), (b), (d), (f).** A2A's task states are submitted, working, input-required, completed, failed, canceled and rejected.
+> **Answer: (a), (b), (d), (f).** A2A's task states include submitted, working, input-required, completed, failed, canceled and rejected.
 
 ## Flashcards
 
@@ -452,6 +454,12 @@ Full model answers are in the exam questions below.
 
 > [!card]- What do the Thoughts contribute in ReAct?
 > They decompose the goal and track what is still missing.
+
+> [!card]- Which three actions did the original ReAct prompt define for Wikipedia questions?
+> Search[entity], Lookup[keyword], Finish[answer].
+
+> [!card]- How does a text-based ReAct loop know when to stop?
+> The model writes the Finish action, and code returns its answer.
 
 > [!card]- How was ReAct implemented in the original paper?
 > Few-shot prompting: an instruction, action descriptions and example traces.
@@ -482,6 +490,12 @@ Full model answers are in the exam questions below.
 
 > [!card]- How does Reflexion's actor use the stored reflections?
 > It reads them at the start of each new trial.
+
+> [!card]- When does Reflexion's trial loop stop?
+> When the evaluator passes the trajectory or the maximum number of trials is reached.
+
+> [!card]- In Reflexion, what are the policy parameters θ?
+> The actor model and the memory of reflections: θ = {M_a, mem}.
 
 > [!card]- Why is Reflexion called verbal reinforcement learning?
 > It improves from feedback over trials, but the update is text in memory, weights fixed.
@@ -543,6 +557,12 @@ Full model answers are in the exam questions below.
 > [!card]- What is an A2A Agent Card?
 > A JSON document describing an agent's capabilities, endpoint and security requirements.
 
+> [!card]- Where does an A2A client find a remote agent's Agent Card?
+> At /.well-known/agent-card.json on the agent's domain.
+
+> [!card]- What are the four phases of an A2A exchange?
+> Discovery, authentication, task communication, task execution.
+
 > [!card]- What is an artifact in A2A?
 > A structured output an agent produces while performing a task.
 
@@ -572,6 +592,9 @@ Full model answers are in the exam questions below.
 
 > [!card]- True or false: In A2A, the client sees the remote agent's private reasoning.
 > **False.** The remote agent is opaque: the client sees only its card and answers.
+
+> [!card]- True or false: A procurement agent should reach another company's sales agent through MCP.
+> **False.** MCP links an agent to its tools; A2A links it to peer agents.
 
 > [!card]- Multiple selection: which are capabilities an MCP server exposes? (a) tools (b) skills (c) resources (d) prompts (e) Agent Cards
 > (a), (c), (d). Skills and Agent Cards belong to A2A.

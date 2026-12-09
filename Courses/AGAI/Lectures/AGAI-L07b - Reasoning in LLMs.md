@@ -47,7 +47,7 @@ where:
 - $C$ is training compute, $D$ the dataset size in tokens, $N$ the number of parameters
 - $X_c$ is a fitted constant and $\alpha_X$ a small fitted exponent
 
-Intuition: multiplying $X$ by a fixed factor always multiplies the loss by the same fixed factor, however big the model already is.
+Intuition: multiplying $X$ by a fixed factor always multiplies the loss by the same fixed factor, however large $X$ already is.
 
 Two consequences:
 
