@@ -144,7 +144,7 @@ questions:
         correct: true
       - id: b
         text: Trimming cut the system prompt along with the older turns.
-        why: Trimming always keeps the system prompt and cuts only older turns.
+        why: Trimming removes what is judged less useful and keeps the instructions.
       - id: c
         text: The summary written by the model introduced an error.
         why: No summary is involved. The agent cuts messages to fit a token limit.
