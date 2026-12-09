@@ -54,7 +54,7 @@ Two families of fixes exist:
 - **Adaptive retrieval** decides per question how much to retrieve: by classifying the question's complexity and routing complex ones through several retrieval steps (Adaptive-RAG), or with a learned retrieve token ([[Self-RAG]], trained to emit special tokens that trigger retrieval, on labels from a separate critic model).
 - **Iterative or agentic retrieval** interleaves retrieval and reasoning and lets the model decide when to retrieve again ([[SEARCH-R1]]).
 
-Retrieving more often helps. **In-context RALM** prepends fresh passages every few tokens, with no training: passages retrieved for the text so far explain what comes next. But every round costs. Generation (the LLM call) dominates the cost per query; retrieval is rarely the bottleneck, and reranking often gives the best quality per unit of compute, so a few precise passages beat many mediocre ones. Agentic loops multiply the generation cost.
+Retrieving more often helps. **In-context RALM** prepends fresh passages every few tokens, with no training: passages retrieved for the text so far explain what comes next. But every round costs: generation (the LLM call) dominates the cost per query, and agentic loops multiply it. Reranking often gives the best quality per unit of compute.
 
 | Approach | When it retrieves | How that is set |
 |---|---|---|
@@ -204,7 +204,7 @@ A larger $\lambda_f$ speeds convergence by steering the model to well-formed tag
 - **BM25:** it becomes a *verbose searcher*, issuing many queries to make up for poor precision.
 - **E5** (a dense embedding model): it becomes an *efficient searcher*, with few precise queries and the best results.
 
-Exact dense search beats [[Approximate Nearest Neighbor|approximate]] search, which is faster but can miss some of the closest passages. The retriever is part of the agent's loop: a weak one can neutralise a well-trained policy. At inference the learned *strategy* transfers: a BM25-trained agent works well with E5 or Google Search, so a stronger retriever at deployment is a free gain. Recipe: train with exact dense retrieval, deploy the strongest retriever.
+Exact dense search beats [[Approximate Nearest Neighbor|approximate nearest-neighbour]] search, which is faster but can miss some of the closest passages. Kanoulas sees the retriever as part of the agent's loop: a weak one can neutralise a well-trained policy. At inference the learned *strategy* transfers: a BM25-trained agent works well with E5 or Google Search, so a stronger retriever at deployment is a free gain. Recipe: train with exact dense retrieval, deploy the strongest retriever.
 
 **Data.** One training question gives no search behaviour (PPO) or collapse (GRPO); ten give unstable training; about **100** give stable search behaviour; more adds multi-hop and out-of-domain performance, with diminishing returns. Pure reasoning RL can work with tiny datasets, but a search agent must learn to reason *and* use a tool, interleaved, which takes more.
 
@@ -219,7 +219,7 @@ Exact dense search beats [[Approximate Nearest Neighbor|approximate]] search, wh
 | Backbone | instruct LLM | RL-tuned base LLM |
 | Reward | none | verifiable outcome |
 
-Kanoulas calls RAG (or a plain LLM) "System 1" and agentic search "System 2" (outside the course: Kahneman's terms for fast and slow thinking). RAG suits low-latency, single-hop, cost-sensitive lookups; agentic search suits multi-hop, medical, legal and technical questions where accuracy matters more than latency. A lightweight router can choose between them. Agentic search trades inference compute for accuracy ([[Test-Time Compute Scaling]]): performance now scales with thinking tokens and search calls as well as with training compute and data, so the bottleneck moves from training data to the inference budget.
+Kanoulas calls RAG (or a plain LLM) "System 1" and agentic search "System 2" (outside the course: Kahneman's terms for fast and slow thinking). RAG suits low-latency, single-hop, cost-sensitive lookups; agentic search suits multi-hop, medical, legal and technical questions where accuracy matters more than latency. A lightweight router can choose between them. Agentic search trades inference compute for accuracy ([[Test-Time Compute Scaling]]): performance also scales with inference compute (thinking tokens, search calls), so the bottleneck moves from training data to the inference budget.
 
 ## From ranking documents to ranking agents
 
@@ -378,6 +378,9 @@ In SEARCH-R1 the retriever never learns and never sees the agent's reasoning. Tw
 > [!card]- What does SEARCH-R1's training template leave for RL to discover?
 > The reasoning content and the search strategy; it prescribes only the tags.
 
+> [!card]- Why subtract a baseline from the reward in policy-gradient training?
+> It lowers the variance of the updates without biasing them.
+
 > [!card]- In PPO for SEARCH-R1, why can the value model judge how a search went?
 > Its state input includes the retrieved passages.
 
@@ -398,6 +401,9 @@ In SEARCH-R1 the retriever never learns and never sees the agent's reasoning. Tw
 
 > [!card]- In SEARCH-R1 training, which converges faster: base or instruct models?
 > Instruct models.
+
+> [!card]- Why does Kanoulas think base models often write better search queries than instruct models?
+> They have broader, less filtered world knowledge.
 
 > [!card]- Why does response length drop early in SEARCH-R1 training?
 > The model sheds filler tokens and adapts to the tag format.
