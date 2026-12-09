@@ -1,0 +1,490 @@
+# Lecture 13 part I (coding agents): the definition of a coding agent and
+# "ReAct where the environment is software and bash are the tools"; what is not
+# a coding agent (code completion, static workflows, AlphaCode's pipeline and
+# clustering, Agentless's pipeline and its point about fixed-pipeline
+# baselines); why code is a key area for LLMs and the naturalness of software;
+# SWE-agent and the Agent-Computer Interface; mini-swe-agent's loop (query,
+# parse, execute), its single bash tool, execution in fresh subprocesses, the
+# append-only message history, what the prompt's workflow does and does not
+# control; what Claude Code, Codex and OpenCode add.
+# Source: the lecture note named below. Deliberately avoided: the timeline's
+# years beyond SWE-bench's shift to solving issues, the compiler book and
+# 1950s languages, the tutorial's 30-second timeout and the 100+ providers of
+# LiteLLM, the exact wording of the mini.yaml prompt, AlphaCode's filtering on
+# example tests (outside the course material), and code-level detail that
+# belongs to the Lab 5 bank.
+course: AGAI
+lecture: AGAI-L13a
+title: "L13a Coding agents"
+sort: 23
+note: "AGAI-L13a - Coding Agents"
+questions:
+
+  - id: agai-ruzage
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Coding Agent]
+    section: "What makes an LLM a coding agent"
+    prompt: What separates a coding agent from code completion such as Copilot's inline suggestions?
+    options:
+      - id: a
+        text: It writes code in a programming language from a description
+        why: Code completion does that too, in one call.
+      - id: b
+        text: It chooses each action from the feedback of earlier actions
+        correct: true
+      - id: c
+        text: Its model was trained on large amounts of source code
+        why: Training data says nothing about whether the model acts in a loop.
+    why: >-
+      A coding agent autonomously runs an iterative cycle of actions and
+      feedback in a software environment. Completion is one call, with nothing
+      run and nothing fed back.
+
+  - id: agai-duyh58
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Coding Agent, ReAct]
+    section: "What makes an LLM a coding agent"
+    prompt: A coding agent is ReAct where the environment is software and ___ are the tools.
+    options:
+      - id: a
+        text: unit tests
+        why: Tests are run through the tools; they are part of the software environment.
+      - id: b
+        text: compiler passes
+        why: Compiler phases belong to the older, compiler meaning of code generation.
+      - id: c
+        text: bash commands
+        correct: true
+    why: >-
+      The actions are shell commands and the observations are what they print,
+      so the Thought, Action, Observation loop runs on software.
+
+  - id: agai-v9ba7a
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Static workflows]
+    section: "Static workflows"
+    prompt: >-
+      A system calls an LLM four times: create a plan, implement it, review the
+      code for bugs, revise using the review. What makes it a static workflow?
+    options:
+      - id: a
+        text: The developer fixed the order and number of steps in advance
+        correct: true
+      - id: b
+        text: Every stage is handled by one and the same language model
+        why: The number of models is irrelevant; one or several models could fill the stages.
+      - id: c
+        text: No stage ever sees the output of an earlier stage
+        why: Each stage gets earlier outputs (the review sees the code); what is missing is any choice of steps.
+    why: >-
+      In a static workflow the developer specifies the sequence of calls; the
+      LLM only generates outputs at the predefined stages.
+
+  - id: agai-uphdhq
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Static workflows]
+    section: "Static workflows"
+    statement: >-
+      In a plan, implement, review, revise pipeline, the LLM can decide to run
+      the review a second time when it finds bugs.
+    answer: false
+    why: >-
+      The four calls are fixed in advance. Every run makes the same calls in the
+      same order, and nothing goes back if the revised code is still wrong.
+
+  - id: agai-8x4xdb
+    type: order
+    difficulty: easy
+    level: remember
+    topics: [AlphaCode]
+    section: "AlphaCode"
+    prompt: Put AlphaCode's pipeline in order.
+    items:
+      - id: a
+        text: Pretrain on GitHub code, then fine-tune on CodeContests.
+      - id: b
+        text: Generate many candidate programs.
+      - id: c
+        text: Group programs with similar outputs into behavioural clusters.
+      - id: d
+        text: Select representative programs from different clusters.
+    why: >-
+      Train, generate at scale, cluster by behaviour, then pick representatives,
+      ending with at most 10 submissions.
+
+  - id: agai-ta972f
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [AlphaCode]
+    section: "AlphaCode"
+    prompt: Why does AlphaCode group its generated programs into clusters before choosing what to submit?
+    options:
+      - id: a
+        text: To find out which of the programs compile without errors
+        why: Clusters group programs by the outputs they produce.
+      - id: b
+        text: So that its few submissions cover different behaviours
+        correct: true
+      - id: c
+        text: To let the model revise the programs in a failing cluster
+        why: No revision happens; a fixed pipeline selects and the model gets no feedback.
+    why: >-
+      Many generated programs behave identically. One per cluster spreads the at
+      most 10 submissions over different behaviours instead of copies.
+
+  - id: agai-ar5ar8
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Agentless, Agent Evaluation]
+    section: "Agentless"
+    prompt: >-
+      A paper credits its autonomous coding agent's high SWE-bench score to the
+      agent choosing its own steps. Which comparison would the Agentless authors
+      ask for first?
+    options:
+      - id: a
+        text: The same agent run with a larger language model
+        why: That tests the model and says nothing about choosing steps.
+      - id: b
+        text: Human engineers working on the same issues
+        why: A human baseline says how good the agent is, and nothing about what autonomy adds.
+      - id: c
+        text: The same model inside a strong, simple, fixed pipeline
+        correct: true
+      - id: d
+        text: The same agent on a second, unrelated benchmark
+        why: That checks generalisation but does not isolate the value of autonomy.
+    why: >-
+      If a fixed pipeline scores about as well, the score reflects the model.
+      Before attributing performance to agentic autonomy, compare against a
+      strong, simple, fixed LLM pipeline.
+
+  - id: agai-296cn4
+    type: order
+    difficulty: easy
+    level: remember
+    topics: [Agentless]
+    section: "Agentless"
+    prompt: Put the steps of Agentless in order.
+    items:
+      - id: a
+        text: Localise where the bug is.
+      - id: b
+        text: Generate candidate patches.
+      - id: c
+        text: Select the best patch.
+    why: >-
+      Agentless replaces the shell and the model's own choices with this
+      predefined pipeline.
+
+  - id: agai-346psr
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [Coding Agent]
+    section: "What is not a coding agent"
+    prompt: Which systems follow a sequence of steps fixed in advance by a developer?
+    options:
+      - id: a
+        text: Agentless
+        correct: true
+      - id: b
+        text: AlphaCode
+        correct: true
+      - id: c
+        text: mini-swe-agent
+        why: Its model chooses each next action and the number of cycles.
+      - id: d
+        text: A plan, implement, review, revise pipeline
+        correct: true
+      - id: e
+        text: SWE-agent
+        why: SWE-agent is an agent loop; its interface shapes the commands, the model picks them.
+    why: >-
+      Agentless (localise, patch, select), AlphaCode (generate, cluster, select)
+      and the four-call pipeline are fixed. In the agents the LLM chooses each
+      step from feedback.
+
+  - id: agai-rqk7mh
+    type: multi
+    difficulty: easy
+    level: remember
+    topics: [Coding Agent]
+    section: "Why code became a key area for LLMs"
+    prompt: Why did code generation become a key investment area for LLMs?
+    options:
+      - id: a
+        text: Code can be checked automatically, which makes it ideal to train on
+        correct: true
+      - id: b
+        text: Much knowledge work, such as data analysis, can be expressed as code
+        correct: true
+      - id: c
+        text: Code is less regular than natural language, so it tests reasoning
+        why: Hindle et al. found code more regular than natural language.
+      - id: d
+        text: Code needs no context beyond the file being written
+        why: Real issues need finding and understanding code across a repository.
+    why: >-
+      Knowledge work from software engineering to visualisation can be written as
+      code, and running code or tests verifies it without human graders.
+
+  - id: agai-chc2j8
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Coding Agent]
+    section: "Before 2020: software is natural"
+    statement: >-
+      "On the Naturalness of Software" found that code is even more regular than
+      natural language.
+    answer: true
+    why: >-
+      People use simple, repetitive sentences despite the freedom of language,
+      and code is more regular still, so statistical language models can
+      predict it.
+
+  - id: agai-vkddj7
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Coding Agent]
+    section: "SWE-agent and the Agent-Computer Interface"
+    prompt: What is SWE-agent's Agent-Computer Interface?
+    options:
+      - id: a
+        text: A layer of LM-friendly commands and feedback between model and computer
+        correct: true
+      - id: b
+        text: A protocol through which agents discover tools on remote servers
+        why: That describes MCP.
+      - id: c
+        text: A fixed pipeline that localises the bug before generating patches
+        why: That describes Agentless.
+    why: >-
+      It sits between the LM agent and the terminal and filesystem. It offers
+      commands such as navigate, search, view and edit lines, with feedback
+      formatted for the model.
+
+  - id: agai-u7rax5
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Coding Agent, Agent Harness]
+    section: "mini-swe-agent: make the agent minimal"
+    prompt: Why could mini-swe-agent drop the carefully designed interface of SWE-agent?
+    options:
+      - id: a
+        text: Native tool calling removed the need to run any shell commands
+        why: Tool calling changes how the command is returned; it still has to be run.
+      - id: b
+        text: Its history processors already restructure what tools return
+        why: mini-swe-agent has no history processors; full SWE-agent does.
+      - id: c
+        text: Modern LLMs can use standard developer tools such as bash directly
+        correct: true
+    why: >-
+      With models able to work in a plain shell, about 100 lines of loop with
+      bash as the interface is as performant as SWE-agent.
+
+  - id: agai-7ywvk4
+    type: order
+    difficulty: medium
+    level: understand
+    topics: [Coding Agent, ReAct]
+    section: "The loop"
+    prompt: Put one pass of mini-swe-agent's loop in order, starting from the task.
+    items:
+      - id: a
+        text: Wrap the task prompt with a role and instructions.
+      - id: b
+        text: Query the language model with the message list.
+      - id: c
+        text: Parse the reply to identify the action.
+      - id: d
+        text: Stop if the action is the exit action.
+      - id: e
+        text: Execute the action and append its outcome to the context.
+    why: >-
+      Query, parse, check for exit, execute, then repeat from the query with the
+      outcome now in the context.
+
+  - id: agai-tz9vfy
+    type: match
+    difficulty: medium
+    level: understand
+    topics: [Coding Agent, Tool Calling]
+    section: "The loop"
+    prompt: Assign each description to the part of the coding agent loop it belongs to.
+    targets:
+      - Query
+      - Parse
+      - Execute
+    pairs:
+      - id: a
+        text: Sends the message list to an LLM API and returns the reply
+        target: Query
+      - id: b
+        text: Finds the command between bash_action tags with a regular expression
+        target: Parse
+      - id: c
+        text: Runs the command in a fresh shell and returns what it printed
+        target: Execute
+      - id: d
+        text: Becomes unnecessary with native tool calling
+        target: Parse
+    why: >-
+      Query is the model, execute is the environment, and parsing digs the
+      command out of free text, which a structured tool call makes unnecessary.
+
+  - id: agai-uaemxx
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Coding Agent]
+    section: "Tools: everything is a shell command"
+    prompt: >-
+      mini-swe-agent's model runs `cd src` as one action and `ls` as the next.
+      Which directory does `ls` list?
+    options:
+      - id: a
+        text: The src directory, since the agent moved into it
+        why: Each command runs in a new subprocess, so the cd ended with its shell.
+      - id: b
+        text: The directory every command starts in
+        correct: true
+      - id: c
+        text: None; ls fails because its shell was already closed
+        why: Each command gets its own fresh shell, so ls runs normally.
+    why: >-
+      Every command runs independently in a fresh shell, so a cd is lost by the
+      next action. Changes to files persist because they are on disk.
+
+  - id: agai-2c5hus
+    type: cloze
+    difficulty: medium
+    level: remember
+    topics: [Coding Agent]
+    section: "Tools: everything is a shell command"
+    prompt: In mini-swe-agent, the observation after a command is its stdout and stderr plus its ___.
+    options:
+      - id: a
+        text: return code
+        correct: true
+      - id: b
+        text: running time
+        why: Timing is not part of the observation sent back to the model.
+      - id: c
+        text: summary of older steps
+        why: mini-swe-agent keeps no summaries; the full history is resent.
+    why: >-
+      Output, error output and the return code (0 for success) are what the
+      model sees of each command.
+
+  - id: agai-fpk4mg
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Memory: the message list is the trajectory"
+    statement: >-
+      mini-swe-agent stores the trajectory of a run separately from the messages
+      it sends to the model.
+    answer: false
+    why: >-
+      There is one append-only message list; it is both the memory sent to the
+      model and the trajectory of the run.
+
+  - id: agai-n9dsxj
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Agent Memory]
+    section: "Memory: the message list is the trajectory"
+    prompt: A mini-swe-agent run reaches its 60th step. What does the model receive at that call?
+    options:
+      - id: a
+        text: The last few steps plus a summary of the older ones
+        why: That is compaction, as in Claude Code or OpenCode.
+      - id: b
+        text: The task and the latest observation, older steps dropped
+        why: That would need a history processor, which mini-swe-agent does not have.
+      - id: c
+        text: Everything since the task, resent in full
+        correct: true
+    why: >-
+      The append-only history is passed back whole at every call, so the context
+      and the cost per call grow with each step.
+
+  - id: agai-7rhmet
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Coding Agent, ReAct]
+    section: "Reasoning: the prompt suggests, the model decides"
+    prompt: >-
+      mini-swe-agent's prompt recommends six steps, starting with a script that
+      reproduces the issue. A run skips the script and edits the file at once.
+      What does this show?
+    options:
+      - id: a
+        text: The harness failed to enforce its own workflow
+        why: The harness has no control over which actions are chosen; there is nothing to enforce.
+      - id: b
+        text: The workflow is a suggestion; the model picks each action
+        correct: true
+      - id: c
+        text: The run fell back to a static workflow
+        why: A static workflow is fixed by code, the opposite of a model choosing its steps.
+    why: >-
+      The prompt suggests a workflow and asks for reasoning, but the LLM chooses
+      each next action and the number of cycles from the accumulated trajectory.
+
+  - id: agai-x6sk7j
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Agent Harness]
+    section: "Claude Code, Codex and OpenCode: the same loop with more engineering"
+    prompt: What do production coding agents such as Claude Code add to mini-swe-agent's bare loop?
+    options:
+      - id: a
+        text: Automatic compaction of long conversations
+        correct: true
+      - id: b
+        text: Permission and security checks
+        correct: true
+      - id: c
+        text: Delegation of subtasks to subagents
+        correct: true
+      - id: d
+        text: A sequence of calls fixed by the developer
+        why: The basic loop is the same; the model still chooses its actions.
+      - id: e
+        text: Bash as the single tool
+        why: That is mini-swe-agent; Claude Code exposes many distinct tools.
+    why: >-
+      Same core loop, plus distinct tools, subagents, context management, permission
+      checks and retries. mini-swe-agent strips that engineering away.
+
+  - id: agai-23xvvt
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Tool Calling]
+    section: "The loop"
+    statement: Since mini-swe-agent v2, native tool calling is its default way of returning the command.
+    answer: true
+    why: >-
+      With native tool calling the command comes back in a structured field, so
+      no regular expression has to dig it out of the text.
