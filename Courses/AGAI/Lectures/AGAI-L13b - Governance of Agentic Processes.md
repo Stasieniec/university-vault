@@ -20,7 +20,7 @@ status: complete
 # AGAI-L13b: Governance of Agentic Processes
 
 > [!abstract] In short
-> How do you keep a system of many LLM agents auditable and under control? Agents drift as their context changes, pick up group biases when they talk freely, and fail at hand-offs. The answer in this guest lecture (Andrea Marino, UvA): treat orchestration as a meta-harnessing problem and model the organisation as **processes**.
+> How do you keep a system of many LLM agents auditable and under control? Agents drift as their context changes, pick up group biases when they talk freely, and fail at hand-offs. Andrea Marino's (UvA) answer: treat orchestration as a meta-harnessing problem and model the organisation as **processes**.
 >
 > A [[Petri Net|Petri net]] says which tasks happen in which order and which can run at the same time. Its reachability graph finds, before anything runs, states where a **norm** (a duty such as "if impact is high, eventually stop the service") can no longer be met; the same model checks real logs afterwards ([[Conformance Checking|conformance checking]]). **Paprika** runs LLM agents inside such a process, with memory split by lifetime and every side effect traced through the lowest tool interface. Last: why a multi-agent system adapts, and what can be adapted.
 >
@@ -34,7 +34,7 @@ Agents' actions need to be traceable. Three things make LLM agents hard to contr
 - **Collective bias.** When agents communicate without structure, a bias can emerge in the group that no single agent was given.
 - **Coordination entropy.** Natural-language communication and **hand-offs** (one agent passing work to another) often produce errors and failures.
 
-**Agency is a spectrum** (Miehling et al.). Inside, an agent runs a loop: the LLM instructs its tools, gets a signal back, adapts. Outside, it sits between three interfaces: **human-agent** (task in, feedback out), **agent-agent**, and **agent-environment** (actions out, observations in).
+**Agency is a spectrum** (Miehling et al.). Inside, an agent runs a loop: the LLM instructs its tools, gets a signal back, adapts. Outside, it sits between three interfaces: **human-agent** (task in, feedback out), **agent-agent**, and **agent-environment** (actions out, observations in). (Reading added here: how much agency a system has depends on how these interfaces are wired.)
 
 > [!definition] The aim of governance
 > For a **socially sustainable** deployment of artificial [[Multi-Agent System|multi-agent systems]], particularly for **auditability and control**, we want to **map agent responsibilities onto a traceable organisational design**.
@@ -122,7 +122,7 @@ The **reachability graph** has every marking reachable from the initial marking 
 
 To build one: from the initial marking, fire each enabled transition to get the next markings, and repeat from every new marking until nothing new appears.
 
-**Example.** One token in $p_0$. $t_0$ takes it and puts one token in $p_1$ and one in $p_2$ (parallelisation); $t_1$ consumes from $p_1$, $t_2$ from $p_2$, and neither produces anything. Writing a marking as the set of places holding a token:
+**Example.** One token in $p_0$. $t_0$ takes it and puts one token in $p_1$ and one in $p_2$ (parallelisation); $t_1$ consumes from $p_1$, $t_2$ from $p_2$, and neither produces anything. Writing a marking as the set of places holding a token (enough here: no place ever holds more than one token):
 
 ```mermaid
 flowchart TD
@@ -142,7 +142,7 @@ The diamond is what concurrency looks like: $t_1$ and $t_2$ do not compete for t
 
 **Normative control**: behavioural **policies** attached to the Petri net's execution model affect the runtime. When a guarded transition is about to fire, its policy is checked: pass, and the transition completes; fail, and it is rejected.
 
-Norms can also be **duties** of agents, such as "eventually produce the report". (Added here: a duty is about whole runs, so it is checked on the reachability graph. "Eventually X" is violated if a reachable marking has no outgoing edges, so nothing can fire any more, and X never happened on the way there.)
+Norms can also be **duties** of agents, such as "eventually produce the report". (Added here: a policy acts at runtime, one firing at a time. A duty is about whole runs, so it is checked on the reachability graph. "Eventually X" is violated if a reachable marking has no outgoing edges, so nothing can fire any more, and X never happened on the way there.)
 
 ## Worked example: API cost monitoring
 
@@ -164,13 +164,13 @@ flowchart LR
   LI --> b2
 ```
 
-**Low impact.** Create query and Low impact fire; Produce report takes the lock and finishes. Both duties are met.
+**Low impact.** Create query and Low impact fire; Produce report takes the lock and finishes. The report exists and there was nothing to stop, so both duties are met.
 
 **High impact.** Create query and High impact fire. Produce report and Stop service now both wait for the one lock token. If Produce report fires first, it consumes the lock and nothing puts it back: Stop service is never enabled and the billing token waits in $b_1$ forever. **The service is never stopped, so the billing agent's duty is violated.** (Added here: if Stop service fired first, the report agent's duty would be violated instead.)
 
-**The fix: we never returned the lock.** Behind each agent's final place ($r_2$, $b_2$), add a release transition that puts the lock token back, so whoever goes first frees it for the other. (Added here: Low impact reaches $b_2$ without taking the lock, so a precise fix returns it only on the path that took it.)
+**The fix: we never returned the lock.** Behind each agent's final place ($r_2$, $b_2$), add a release transition that puts the lock token back, so whoever goes first frees it for the other. (Added here: Low impact reaches $b_2$ without taking the lock, so after a low-impact run the release behind $b_2$ would create a second lock token. A precise fix returns the lock only on the path that took it.)
 
-(Added here: how design-time analysis catches it.) The high-impact part of the original reachability graph, with $L$ for the lock token:
+(Added here: how design-time analysis catches it.) Write $L$ for the lock token. The start is $\{r_0, b_0, L\}$; Create query and High impact lead to $\{r_1, b_1, L\}$. From there, the original net's reachability graph is:
 
 ```mermaid
 flowchart TD
@@ -180,7 +180,7 @@ flowchart TD
   C --- C2["stuck: report duty open"]
 ```
 
-Both end markings have no outgoing edges while a duty is open, so a search over reachable markings finds both violations before any agent runs. With the fix, both branches go on to a marking where both duties are met.
+Both end markings have no outgoing edges while a duty is open, so a search over reachable markings finds both violations before any agent runs. Every high-impact run ends in one of these two, whatever the order of the earlier firings; every low-impact run ends in $\{r_2, b_2\}$ with both duties met. With the fix, both branches go on to a marking where both duties are met.
 
 ## Checking behaviour against the model
 
@@ -207,7 +207,7 @@ Both end markings have no outgoing edges while a duty is open, so a search over 
 Process models also let us **explore the operational space and detect undesirable states in our norms**. The norms (institutional layer) say which states are acceptable; the process (operational layer) says which can be reached. Tracking whether each duty is active, met or impossible in every reachable state shows where a norm breaks.
 
 > [!example] A duty that becomes impossible
-> Duty: **deploy a service**. Process: allocate a virtual machine (VM) from a **fixed capacity**, then deploy or release it. **Deploy**: duty met. **Release**: the VM is given up before anything is deployed and no capacity is left, so the duty still holds but can never be met. It is **impossible**.
+> Duty: **deploy a service**. Process: allocate a virtual machine (VM) from a **fixed capacity**, then deploy or release it. **Deploy**: duty met. **Release**: the state becomes "duty active, no capacity". The duty still holds but can never be met, since there is no replacement capacity: it is **impossible**. (Reading added here: release gives the VM up before anything is deployed.)
 
 This can be done at **design time (ex-ante)**, exploring the model's reachable states before running, or on **observed execution traces (ex-post)**, checking what agents actually did. (Added here: conformance checking asks "did the trace follow the model?"; ex-post normative monitoring asks "did it meet the duties?".)
 
@@ -261,14 +261,23 @@ The key observation: **tools always rely on other tools until they reach the low
 
 ### Asynchronous execution
 
-Paprika synchronises the runtime with agent execution through **internal and external transitions**. Inside a task such as Notify:
+Paprika synchronises the runtime with agent execution through **internal and external transitions**. A task such as Notify is itself a small Petri net (same notation as the primitives: (place), |transition|), and each transition says who fires it:
 
 ```
-Dispatch (runtime) → Accept (agent) → running
-running → Complete (agent) → done
-running → Fail (agent) → Decide retry (runtime)
-  yes → Requeue (runtime) → back to Dispatch
-  no  → Quarantine (runtime) → Flush (agent)
+(Message ready ●)
+  → |Dispatch: runtime| → (Dispatched)
+  → |Accept: agent| → (Running)
+
+(Running) → |Complete: agent| → (Done)
+
+(Running) → |Fail: agent| → (Failed)
+  → |Decide retry: runtime| → (Retry?)
+
+(Retry?) yes → |Requeue: runtime|
+  → back to (Message ready)
+
+(Retry?) no → |Quarantine: runtime|
+  → (Quarantined) → |Flush: agent|
 ```
 
 **Internal (runtime) transitions** are fired by the runtime itself (dispatch, decide retry, requeue, quarantine). **External transitions** fire when the agent reports an event (accept, complete, fail, flush). The runtime dispatches and then waits, so agents run asynchronously, and failure has a defined path in the model: retry, or quarantine (set the task aside).
@@ -292,7 +301,7 @@ Its agents are **not fully autonomous**: they do the tasks the process hands the
 - **Norms change.** The EU AI Act prohibits inferring emotions from biometric data in education and workplaces, so a tutoring process that reads frustration from a webcam must become one where the student asks for help and a teacher approves the hint.
 - **The environment changes.** A warehouse robot goes offline; through A2A discovery ([[Agent2Agent Protocol (A2A)]]) a packing cart and a dock tug take over. **Processes should outlive the agents enacting them and infrastructural issues** when possible.
 
-The four affect each other. An organisation has **limited control over some, and others are exogenous constraints** (a likely reading: goals and values are its own, norms and the environment are imposed from outside).
+The four affect each other. An organisation has **limited control over some, and others are exogenous constraints** (imposed from outside). (A likely reading: it sets its goals and values itself, has limited control over norms, and faces the environment as an exogenous constraint.)
 
 ### What to adapt
 
@@ -387,6 +396,9 @@ Full model answers are in the exam questions below.
 > [!card]- What is coordination entropy in multi-agent systems?
 > Natural-language communication and hand-offs between agents often produce errors and failures.
 
+> [!card]- Which three interfaces does an agent sit between, following Miehling et al.?
+> Human-agent, agent-agent and agent-environment.
+
 > [!card]- What is the aim of governing a multi-agent system, according to Marino?
 > Map agent responsibilities onto a traceable organisational design, for auditability and control.
 
@@ -480,11 +492,14 @@ Full model answers are in the exam questions below.
 > [!card]- True or false: In Paprika, episodic memory lives only within a single transition.
 > **False.** Working memory does; episodic memory is the long-term marking chain.
 
+> [!card]- True or false: Normative monitoring can only be done on observed execution traces.
+> **False.** It can also be done ex-ante, on the model's reachable states at design time.
+
 > [!card]- Multiple selection: which are Petri net primitives for control flow and concurrency? (a) Chain (b) Synchronisation (c) Parallelisation (d) Selection (e) Retrieval
 > (a), (b), (c), (d). Retrieval is not a Petri net primitive.
 
 > [!card]- Multiple selection: what can be adapted in a multi-agent system? (a) Process model (b) Agent population (c) Responsibility assignment (d) The EU AI Act
-> (a), (b), (c). Norms such as the AI Act are an exogenous reason to adapt.
+> (a), (b), (c). A change in norms, such as the AI Act, is a reason to adapt.
 
 
 ## Links

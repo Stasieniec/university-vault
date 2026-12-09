@@ -599,7 +599,7 @@ questions:
         correct: true
       - id: d
         text: The norms imposed by law
-        why: Legal norms are an exogenous reason to adapt, outside the organisation's control.
+        why: A change in legal norms is a reason to adapt; the organisation does not rewrite the law itself.
     why: >-
       The model should keep describing realistic scenarios, agents differ in
       capabilities, and responsibilities should match those capabilities.

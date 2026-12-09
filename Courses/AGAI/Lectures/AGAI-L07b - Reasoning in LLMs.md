@@ -252,7 +252,7 @@ In the RL-only version, **DeepSeek-R1-Zero**, nobody tells the model how to reas
 - What reasoning in an LLM is, its cost and its benefit.
 - Scaling laws (power law, diminishing returns) and why they motivate test-time compute; train-time against test-time compute.
 - Each inference-time method: its steps, what it fixes, how it picks the answer, how many LLM calls; which one fits a situation.
-- Self-consistency against best-of-N against tree of thoughts.
+- Self-consistency against best-of-N against tree of thoughts; IO prompting, CoT, CoT-SC and tree of thoughts side by side.
 - Where SFT reasoning examples come from (reasoning teachers).
 - DeepSeek-R1's MDP (policy, state, action, reward), GRPO against PPO, what is needed and what emerged.
 - The open challenges of reasoning models.

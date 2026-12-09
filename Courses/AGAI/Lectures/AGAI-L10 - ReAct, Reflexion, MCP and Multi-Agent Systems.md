@@ -125,7 +125,7 @@ flowchart LR
 2. **Every next trial.** The actor tries again with the lessons in its context. The evaluator judges the new trajectory, and the self-reflection module appends a new lesson to memory.
 3. **Stop** when the evaluator passes the trajectory, or when the maximum number of trials is reached.
 
-In the notation of Shinn et al.'s algorithm ($M_e$ is the evaluator, $M_{sr}$ the self-reflection model, $\tau_t$ the trajectory and $sr_t$ the reflection of trial $t$):
+In the notation of Shinn et al.'s algorithm ($M_e$ is the evaluator, $M_{sr}$ the self-reflection model, $\tau_t$ the trajectory and $sr_t$ the reflection of trial $t$; $\pi_\theta$ is the actor's policy, explained just below):
 
 ```pseudo
 Reflexion: reinforcement via self-reflection
@@ -143,7 +143,7 @@ While M_e fails the last τ and t < max trials:
   t ← t + 1
 ```
 
-The policy (the actor's way of choosing actions, $\pi_\theta$) has "parameters" $\theta = \{M_a, \text{mem}\}$:
+The policy $\pi_\theta$ (the actor's way of choosing actions) has "parameters" $\theta = \{M_a, \text{mem}\}$:
 
 - $M_a$: the actor language model, whose weights never change;
 - $\text{mem}$: the list of reflections, which grows after every trial.
@@ -263,19 +263,60 @@ Its advantages: it lets agents **discover each other and their capabilities**, *
 > 4. **Authenticate:** the two establish a trusted connection.
 > 5. **Communicate and execute:** they exchange messages, and the supplier's agent does the work.
 
-In practice the exchange runs in four phases. **Discovery:** the client fetches the card from a well-known address on the supplier's domain (`/.well-known/agent-card.json`). **Authentication:** it gets an access token (OAuth). **Task communication:** it sends the task. **Task execution:** the remote agent works on it and returns a status and content. The server side implements the agent's logic and lists its capabilities as **skills** in its card. The remote agent reasons privately: the client sees only the card and the answers, so the remote agent is **opaque**.
+### Client and server
+
+In A2A the agent that asks is the **client** and the agent that does the work is the **server** (the remote agent).
+
+- **Client:** fetches the remote agent's Agent Card from a well-known address on its domain (`/.well-known/agent-card.json`), obtains an access token (with OAuth, a standard way to get one), builds a client object from the card, and sends and receives requests through it.
+- **Server:** implements the agent's logic (for example, read a database and produce a quote), lists its capabilities as **skills** in its Agent Card, configures which access tokens it accepts, and listens for requests. A skill has an id, a name, a description, tags, example requests, and input and output modes.
+
+The exchange runs in four phases:
+
+```mermaid
+sequenceDiagram
+  participant C as Client agent
+  participant R as Remote agent
+  Note over C,R: 1. Discovery
+  C->>R: GET /.well-known/agent-card.json
+  R-->>C: Agent Card
+  Note over C,R: 2. Authentication
+  C->>R: credentials (e.g. OAuth 2.0)
+  R-->>C: access granted
+  Note over C,R: 3. Task communication
+  C->>R: task "Book a train ticket to Brussels"
+  Note over R: 4. Task execution, reasoning privately
+  R-->>C: status completed, with the content
+```
+
+The remote agent reasons privately: the client sees only the card and the answers, so the remote agent is **opaque**.
 
 > [!definition] A2A key concepts
 > - **Agent Card:** a machine-readable document (JSON) that describes an agent, its capabilities, its communication endpoint and its security requirements.
 > - **Artifact:** a structured output produced by an agent while performing a task (a document, a file, results).
-> - **Task:** a unit of work requested from an agent. Task states: *submitted, working, input-required, completed, failed, canceled, rejected*.
+> - **Task:** a unit of work requested from an agent. A2A's task states include *submitted, working, input-required, completed, failed, canceled, rejected*.
 > - **Skills:** specific capabilities or functions an agent offers to other agents.
 
 **Input-required** makes multi-turn work possible: the remote agent asks a question and the client answers inside the same task. **Rejected** means the remote agent declined the task; **failed** means it tried and did not succeed.
 
 ## MCP and A2A together
 
-The two protocols solve the same kind of problem at different levels, and one agent typically uses both: MCP to reach its own tools (a database, GitHub), A2A to talk to an agent in another organisation, which in turn uses MCP for its own tools. The contrast, adapted from Lab 4 (the last row is added here):
+The two protocols solve the same kind of problem at different levels, and one agent typically uses both: MCP to reach its own tools (a database, GitHub), A2A to talk to an agent in another organisation, which in turn uses MCP for its own tools.
+
+```
+ Infrastructure A
+ ┌────────┐ MCP ┌────────────┐ API ┌────────┐
+ │ Client │<───>│ MCP server │<───>│ GitHub │
+ │ agent  │<───>│ MCP server │<───>│ arXiv  │
+ └───┬────┘     └────────────┘     └────────┘
+     │ A2A (Agent Card at /.well-known/)
+ ┌───┴────┐ MCP ┌────────────┐ API ┌──────────┐
+ │ Remote │<───>│ MCP server │<───>│ Database │
+ │ agent  │     └────────────┘     └──────────┘
+ └────────┘
+ Infrastructure B
+```
+
+MCP is the **vertical** link (an agent down to its tools), A2A the **horizontal** one (an agent across to a peer). The contrast, adapted from Lab 4 (the last row is added here):
 
 | | MCP | A2A |
 |---|---|---|
@@ -283,6 +324,7 @@ The two protocols solve the same kind of problem at different levels, and one ag
 | Discovery | `tools/list` | Agent Card at a well-known URL |
 | Unit of work | one tool call, one result | a Task with states and artifacts |
 | Clarification | none in a plain tool call | input-required state |
+| Operations | `tools/call` | `SendMessage`, `GetTask`, `CancelTask`, ... |
 | The other side | a function the agent controls | an opaque agent |
 
 ## The harness

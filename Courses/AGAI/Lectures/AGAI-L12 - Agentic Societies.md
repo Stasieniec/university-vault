@@ -20,7 +20,7 @@ status: complete
 # AGAI-L12: Agentic Societies
 
 > [!abstract] In short
-> What happens when the agents of an agent-based model are LLMs, and when should we believe what such a simulated society does? A classic agent-based model gives each agent a simple rule; a generative one replaces the rule with an LLM acting from a persona written in text. Generative Agents added memory, retrieval, reflection and planning; Concordia turned the environment into a generative agent too (the Game Master); S³ and OASIS moved the idea onto social networks.
+> What happens when the agents of an agent-based model are LLMs, and when should we believe what such a simulated society does? A classic agent-based model gives each agent a simple rule; a generative one replaces the rule with an LLM acting from a persona written in text. Generative Agents added memory, retrieval, reflection and planning; Concordia made the environment partly generative with a Game Master; S³ and OASIS moved the idea onto social networks.
 >
 > The second half is about trust. A persona is not a person: LLM agents come out too uniform, too stereotyped and too extreme. A simulation can reproduce the right aggregate with the wrong mechanism (equifinality), so the evidence has to match the claim, and the PIMMUR principles help make sure phenomena emerge instead of being hard-coded.
 >
@@ -48,7 +48,7 @@ $$\text{ABM: } a = f(o; \tau) \qquad\longrightarrow\qquad \text{generative ABM: 
 
 The agent's character is now a **persona**, a text description of who it is, given to the LLM as its prompt: "You are a resident of Schelling City. You like to be **surrounded by like-minded people**, but you also like to listen to other opinions." Another resident might "like to be **challenged for your opinions**". No threshold appears: the LLM turns the persona into behaviour from what it learned in human text.
 
-Both this and Lecture 10's systems are [[Multi-Agent System|multi-agent systems]], with different aims. **Multi-agent orchestration** coordinates agents (an orchestrator, a search agent) **to tackle a specific task**. **Social simulation** gives agents roles (resident, grocer) that interact through a shared **environment**, **to generate different possible outcomes**.
+Both this and the systems of [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] are [[Multi-Agent System|multi-agent systems]], with different aims. **Multi-agent orchestration** coordinates agents (an orchestrator, a search agent) **to tackle a specific task**. **Social simulation** gives agents roles (resident, grocer) that interact through a shared **environment**, **to generate different possible outcomes**.
 
 ## Social Simulacra (2022): one model writes a community
 
@@ -56,7 +56,7 @@ Both this and Lecture 10's systems are [[Multi-Agent System|multi-agent systems]
 
 People had to pick the real Reddit conversation out of a pair. Social Simulacra's conversations were mistaken for the real one more often than conversations written by humans. This shows the conversations are **plausible**; it does not show that the community behaves like a real one.
 
-It already has **the building blocks of agentic societies**: **persona creation and conditioning**, **heterogeneous populations**, and **social interaction via text generation**. It lacks **memory, interaction protocols and reflection**: each generation is one shot, like the open-loop planner of the Coin House in [[AGAI-Lab03 - Reasoning, Memory and Tools|Lab 3]].
+It already has **the building blocks of agentic societies**: **persona creation and conditioning**, **heterogeneous populations**, and **social interaction via text generation**. It lacks **memory, interaction protocols and reflection**: each generation is one shot, like the open-loop planner of the Coin House in [[AGAI-Lab03 - Reasoning, Memory and Tools|Lab 3]] (a plan written once and never revised).
 
 ## Generative Agents (2023): interactive simulacra
 
@@ -85,11 +85,13 @@ where:
 - $\text{importance}(m)$: an **LLM call rates the memory from 1 (mundane) to 10 (poignant)**;
 - $\text{relevance}(m, q)$: the **cosine similarity** of the query's and the memory's embeddings (vectors representing meaning, see [[Dense Retrieval]]).
 
+Asked "What are you looking forward to the most right now?", the agent Isabella retrieves "Isabella is planning a Valentine's Day party at Hobbs Cafe": it has the highest total score, so it enters the prompt and she answers that she looks forward to the party.
+
 (An added explanation: each term covers a gap in the others. Relevance alone could surface an old memory that happens to match, recency alone would fill the prompt with "desk is idle", and importance keeps rare, significant events retrievable.)
 
 ### Reflection: higher-level memories
 
-Klaus stores many observations, but how should they affect his behaviour? **Reflection** builds **higher-level memories**:
+Klaus Mueller, one of the agents, stores many observations, but how should they affect his behaviour? **Reflection** builds **higher-level memories**:
 
 ```pseudo
 Algorithm: Reflection (Generative Agents)
@@ -107,7 +109,7 @@ Because reflections go back into the stream, they can be retrieved and **reflect
 
 ### Planning, reacting and dialogue
 
-Without a plan, Klaus could do research all day and never prepare his party. **Planning creates a future sequence of actions**: an LLM call writes a **rough sketch of the day** ("work on his music composition from 13:00 to 17:00"), and further calls **recursively decompose** it into shorter steps.
+Without a plan, Klaus could do research all day and never prepare his party. **Planning creates a future sequence of actions**: an LLM call writes a **rough sketch of the day** ("Eddy will work on his music composition from 13:00 to 17:00"), and further calls **recursively decompose** it into shorter steps.
 
 Plans are **constantly adapted to observations**, much like [[ReAct]]. Each step the agent perceives, retrieves relevant memories and decides whether to **react**: if not, it continues the plan; if so, it **replans**. Then it acts, possibly by starting a dialogue (John sees his son Eddy, recalls Eddy's music project and asks about it).
 
@@ -115,7 +117,7 @@ Dialogue is **information exchange, but also a state transition**: everything sa
 
 ### Nudging and emergence
 
-Two agents were nudged with one sentence each: Sam is running for mayor, Isabella is planning a Valentine's Day party. Nobody told them to talk, invite or campaign. What emerged: **information diffusion** (word of the candidacy spread), **relationship formation** (the **network density**, the share of pairs of agents who know each other, rose sharply) and **coordination** (invited agents came to the party at the right place and time).
+Two agents were nudged with one sentence each: Sam is running for mayor, Isabella is planning a Valentine's Day party. Nobody told them to talk, invite or campaign; models trained on human text find such interaction natural and choose to do it. What emerged: **information diffusion** (word of the candidacy spread), **relationship formation** (the **network density**, the share of pairs of agents who know each other, rose sharply) and **coordination** (invited agents came to the party at the right place and time).
 
 ## Concordia (2023): the Game Master
 
@@ -128,7 +130,7 @@ Agents send **action attempts**; the GM decides which events actually happen and
 
 ### Memory as a set of components
 
-A Concordia agent keeps a **memory** (the full log of its observations), from which its **working memory** is summarised: **a set of components relevant for the current action**. Components are **predefined objects of memory whose types the modeller decides**: economic (possessions), psychological (mood, identity), physical (hunger, health). Their states are **natural-language statements** an LLM summarises from the memory.
+A Concordia agent keeps a **memory** (the full log of its observations), from which its **working memory** is summarised: **a set of components relevant for the current action**. Components are **predefined objects of memory whose types the modeller decides**: economic (possessions), psychological (mood, identity), physical (hunger, health). Their states are **natural-language statements** an LLM summarises from the memory; reflection or planning can be components too.
 
 Each step the agent **acts** from its components (asking the LLM "what does a person such as I do in a situation such as this?"), adds the GM's **observation** to its memory, and **updates** its components from the memory ("what kind of person am I? what kind of situation is this?"). **Only components matter for action taking**: observations and memories are assumed to be integrated into them. And **unlike RL** ([[Reinforcement Learning|reinforcement learning]]), an agent need not answer every observation with an action: it can gather several observations before acting.
 
@@ -162,7 +164,7 @@ Its **memory pool** is curated instead of a full stream. It scores posts by **re
 
 ### OASIS: a million agents and a feed
 
-**OASIS** scales to **1 million** agents. The **platform becomes part of the simulation**: a social media platform with an **algorithmic feed** adds a new dimension, **exposure**: what an agent can react to depends on what the [[Recommender System|recommender]] shows it. The same agents simulated inside larger networks gave more diverse opinions, judged more helpful; whether **more scale means more truth** stays open.
+**OASIS** scales to **1 million** agents, asking whether simulation outcomes hold up at large scale. The **platform becomes part of the simulation**: a social media platform with an **algorithmic feed** adds a new dimension, **exposure**: what an agent can react to depends on what the [[Recommender System|recommender]] shows it. OASIS reproduces known phenomena such as information propagation and the **herd effect** (piling onto posts that already have upvotes). When the same agents were placed inside larger networks, their opinions became more diverse and were judged more helpful; whether **more scale means more truth** stays open.
 
 ## From human to agent: where personas come from
 
@@ -241,9 +243,9 @@ Five approaches: **human judgment** (people or LLMs judge **plausibility**: does
 A simulated society is interesting only if its collective behaviour **emerges** from the agents instead of being **hard-coded** by the researcher. The **PIMMUR principles**:
 
 1. **Profile heterogeneity:** agents with diverse backgrounds, avoiding the artifacts of a single model's distribution.
-2. **Interaction (agency):** agents react to the specific actions of others, or to an environment others shaped, instead of to statistical aggregates provided by the researcher.
+2. **Interaction (agency):** agents communicate directly or indirectly and react to the specific actions of others, or to an environment others shaped, instead of to statistical aggregates provided by the researcher.
 3. **Memory (persistent state):** agents keep and update internal states across time.
-4. **Minimal control:** agents get only the essential context and action space, minimising **demand characteristics** (cues that tell participants what behaviour is expected).
+4. **Minimal control:** agents get only the essential context and action space, minimising **demand characteristics** (cues that tell participants what behaviour is expected), so collective behaviour comes from the agents themselves.
 5. **Unawareness:** agents do not know the hypothesis, design or evaluation criteria; otherwise they adjust to perceived expectations. An agent told "this is a study of echo chambers" may produce one.
 6. **Realism:** claims that emergent behaviour resembles real human dynamics need empirical data from real human societies as the reference, instead of simplified theoretical models.
 
@@ -426,6 +428,15 @@ Full model answers are in the exam questions below.
 
 > [!card]- What does the unawareness principle of PIMMUR demand?
 > Agents do not know the hypothesis, design or evaluation criteria.
+
+> [!card]- What does the profile heterogeneity principle of PIMMUR demand?
+> Agents with diverse backgrounds, avoiding the artifacts of one model's distribution.
+
+> [!card]- Agents react to population shares the researcher provides. Which PIMMUR principle does this break?
+> Interaction: agents should react to specific actions of others.
+
+> [!card]- What does the realism principle of PIMMUR demand?
+> Claims of human-like dynamics need empirical data from real societies as reference.
 
 > [!card]- True or false: In Generative Agents, relevance is an LLM rating of each memory from 1 to 10.
 > **False.** That is importance; relevance is cosine similarity of embeddings.
