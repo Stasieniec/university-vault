@@ -489,6 +489,9 @@ Full model answers are in the exam questions below.
 > [!card]- What should responsibilities of agents be commensurate with?
 > Their capabilities.
 
+> [!card]- Why should a duty move to an agent that can carry it out?
+> A duty held by an agent that cannot perform it can only be violated.
+
 > [!card]- True or false: A Petri net transition is enabled as soon as one of its input places holds a token.
 > **False.** Every input place must hold a token.
 

@@ -452,8 +452,11 @@ Full model answers are in the exam questions below.
 > [!card]- Why does act-only prompting fail on a multi-hop question?
 > Without thoughts it has no plan for what to fetch next.
 
-> [!card]- What do the Thoughts contribute in ReAct?
-> They decompose the goal and track what is still missing.
+> [!card]- Why does ReAct need Thoughts as well as Actions?
+> Thoughts decompose the goal and track what is still missing.
+
+> [!card]- Why does ReAct need Observations as well as Thoughts?
+> Observations replace guessed facts with retrieved ones.
 
 > [!card]- Which three actions did the original ReAct prompt define for Wikipedia questions?
 > Search[entity], Lookup[keyword], Finish[answer].
@@ -515,6 +518,9 @@ Full model answers are in the exam questions below.
 > [!card]- Name the three capabilities an MCP server can expose.
 > Tools, resources, prompts.
 
+> [!card]- What distinguishes MCP tools from MCP resources?
+> Tools are actions the server performs; resources are information it provides.
+
 > [!card]- Which MCP method lists the tools a server offers?
 > tools/list.
 
@@ -538,6 +544,9 @@ Full model answers are in the exam questions below.
 
 > [!card]- What question motivated CAMEL?
 > Can agent-agent communication replace human feedback?
+
+> [!card]- How does CAMEL's AI user replace the human?
+> It gives the AI assistant one instruction at a time, as a prompting human would.
 
 > [!card]- What fixes the roles and flow of work in MetaGPT?
 > SOPs: the standardised operating procedures of a software team.
@@ -568,6 +577,12 @@ Full model answers are in the exam questions below.
 
 > [!card]- Which A2A task state lets the remote agent ask the client a question?
 > Input-required.
+
+> [!card]- Why does an A2A task need the input-required state?
+> So the remote agent can ask a question and get the answer inside the same task.
+
+> [!card]- How do the A2A task states rejected and failed differ?
+> Rejected: the remote agent declined the task. Failed: it tried and did not succeed.
 
 > [!card]- How does A2A differ from MCP in what it connects?
 > MCP connects an agent to its tools; A2A connects agents to other agents.
