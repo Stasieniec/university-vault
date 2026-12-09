@@ -18,11 +18,11 @@ status: complete
 # AGAI-L08: Tools, Memory and Planning
 
 > [!abstract] In short
-> An LLM forgets everything between calls and cannot act on the world. The harness (the code around the model) adds three things: memory, tools and planning. **Memory** is whatever we put back into the prompt. Short-term memory is the current conversation; it outgrows the context window and long contexts suffer "context rot", so it is managed by truncating, trimming, summarising or note-taking. Long-term memory is an external store the agent writes to and reads from across sessions. Choosing what goes into the context window is **context engineering**.
+> An LLM forgets everything between calls and cannot act on the world. The harness (the code around the model) adds memory, tools and planning. **Memory** is what we put back into the prompt: short-term memory is the current conversation, kept in check by truncating, trimming, summarising or note-taking; long-term memory is an external store read across sessions. Choosing what enters the context window is **context engineering**.
 >
-> **Tools** are functions the agent can call, but the model can only write the *intent* to call one: people create and document the tool, define it to the model, help it select tools (or train it to, as Toolformer does), execute the call and feed the output back. **MCP** standardises the connection between applications and tools. **Planning** decides what to do and in what order; because plans break on unexpected observations, **ReAct** interleaves thoughts, actions and observations.
+> **Tools** are functions the agent can call, but the model only writes the *intent* to call one; people must create, define, execute and feed back, and Toolformer trains a model to choose calls. **MCP** standardises how applications connect to tools. **Planning** decides what to do in what order; because plans break on unexpected observations, **ReAct** loops Thought, Action, Observation.
 >
-> It feeds the final exam (format expected to be like the midterm: multiple choice plus short open questions). Likely targets: the component lists, each memory strategy's advantage and risk, Toolformer's filtering, MCP's roles, and ReAct against reason-only and act-only.
+> It feeds the final exam (format expected to be like the midterm's). Likely targets: the component lists, each memory strategy's advantage and risk, MCP's roles, and ReAct against reason-only and act-only.
 
 ## What memory means for an LLM agent
 
@@ -48,7 +48,7 @@ The running example is [[AGAI-Lab03 - Reasoning, Memory and Tools|Lab 3]]'s **Co
 
 ## Short-term memory: the growing prompt
 
-The simplest short-term memory: add every new message (answers, tool results) to the next prompt. The model "remembers" by rereading the whole conversation on every call. This has two problems:
+The simplest short-term memory adds every new message to the next prompt, so the model rereads the whole conversation on every call. Two problems:
 
 1. **Size.** The history grows with every step and can exceed the **context window** (the maximum number of tokens the model takes as input).
 2. **Attention.** Even when everything fits, which information is relevant?
@@ -82,7 +82,7 @@ Long-term memory saves information to a database and retrieves it later, in anot
 > [!example] Long-term memory in the Coin House
 > The agent works in the same house every day. At the end of each day it writes records to an external store: the door map, the rooms where coins were seen, and a short lesson written by the LLM ("look in the kitchen first"). Next morning it retrieves the records most similar to a query about the house and adds them to its system prompt, so it walks straight to the right rooms.
 
-The door map and coin rooms are semantic memory. The lesson is filed in two places by the course: the four-type list puts stored lessons under procedural memory (know-how), while Lab 3 calls its lesson episodic memory, as Reflexion does for its stored reflections ([[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]]).
+The door map and coin rooms are semantic memory. The lesson sits in two places: the four-type list puts stored lessons under procedural memory, while Lab 3 (and Reflexion, [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]]) calls such reflections episodic.
 
 **Advantages:**
 - Continuity across sessions.
@@ -97,7 +97,7 @@ Retrieving from an external store to inform generation is the idea behind [[Retr
 
 ## Context engineering
 
-All of this is one problem: what goes into the prompt at each step. For a single question, writing a good prompt is **prompt engineering**. An agent runs many turns, and at each one a growing pool of things could go in: documents, tool definitions, memory files, instructions, the message history, tool results. Something has to choose.
+All of this is one problem: what goes into the prompt at each step. For a single question, writing a good prompt is **prompt engineering**. An agent runs many turns, and at each one a growing pool could go in: documents, tool definitions, memory files, instructions, the history, tool results.
 
 > [!definition] Context engineering (Anthropic)
 > The art and science of curating what will go into the limited context window from that constantly evolving universe of possible information.
@@ -154,7 +154,7 @@ A programmer can read a function's code; the LLM never does. It sees only the to
 >     return route_to(r)
 > ```
 
-The good version has a descriptive name. Its docstring says what the tool does, what it does *not* do (it does not move you or use a step), what the argument means with examples of valid values, and what comes back, including the failure case. For an unknown room it returns an informative message listing the valid rooms, so the model can correct itself on the next call. From `rt(r)` the model has to guess all of this.
+The good version has a descriptive name, and its docstring says what the tool does, what it does *not* do (it does not move you or use a step), valid argument values, and what comes back, including the failure case. For an unknown room it returns a message listing the valid rooms, so the model can correct itself on the next call. From `rt(r)` the model has to guess all of this.
 
 ### Tool definition: telling the model a tool exists
 
@@ -168,28 +168,9 @@ You have access to the following tools:
    Searches the internet for information
 ```
 
-The model writes its call as free text (for example a JSON object), which our code must find and parse. Every part can go wrong: no JSON, a tool that does not exist, a missing argument.
+The model writes its call as free text, which our code must find and parse. Every part can go wrong: no JSON, a tool that does not exist, a missing argument.
 
-**Native function (tool) calling.** Define each tool as a **JSON schema** and pass it to the LLM API as a separate argument (`tools=...`). The model answers with a structured tool-call object instead of free text. Lab 3 used this. A tool definition:
-
-```python
-tools = [{
-    "type": "function",
-    "name": "get_horoscope",
-    "description": "Get today's horoscope (...)",
-    "parameters": {
-        "type": "object",
-        "properties": {
-            "sign": {
-                "type": "string",
-                "description": "An astrological sign"
-            }
-        }, ...
-    }
-}]
-```
-
-And a model's output, for a weather tool:
+**Native function (tool) calling.** Define each tool as a **JSON schema** (its name, description, and parameters with their types and descriptions) and pass it to the LLM API as a separate argument (`tools=...`). The model answers with a structured tool-call object instead of free text. Lab 3 used this. A model's output, for a weather tool:
 
 ```json
 "tool_calls": [{
@@ -225,7 +206,7 @@ Once the model has emitted a tool call, code must execute it. In Lab 3 the core 
 str(tools[tool_name](**arguments))
 ```
 
-`tools` is a dictionary from tool names to functions, so `tools[tool_name]` looks up the function the model named; `**arguments` passes the parsed arguments as keyword arguments; `str(...)` turns the result into text the model can read. Around it, the lab's code checks that the tool exists and the arguments are valid, and returns any error to the model as the tool result instead of crashing.
+`tools` is a dictionary from tool names to functions, so `tools[tool_name]` looks up the function the model named; `**arguments` passes the parsed arguments as keyword arguments; `str(...)` turns the result into text the model can read.
 
 The **tool calling flow** (from OpenAI's function-calling guide), with a weather example:
 
@@ -243,26 +224,10 @@ The integration problem: with $N$ LLM applications and $M$ tools, if every appli
 
 The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] is an open standard for how an LLM connects to tools, called the "USB-C port of AI" (one connector that fits every device). Each tool provider writes one **MCP server**, each application implements MCP once, and any application can use any server: $N + M$ instead of $N \times M$.
 
-An **MCP server** is a program that exposes some functionality (for example Slack's) through the protocol. With the FastMCP library a tool is a documented Python function with a decorator:
-
-```python
-from fastmcp import FastMCP
-
-mcp = FastMCP("Demo")
-
-@mcp.tool
-def add(a: int, b: int) -> int:
-    """Add two numbers."""
-    return a + b
-
-if __name__ == "__main__":
-    mcp.run()
-```
-
 The roles:
 
 - **MCP host**: the AI application. It contains the **AI model** (decides which tool to use) and an **MCP client** (talks MCP).
-- **MCP server**: exposes tools (such as `send_slack_message` or `get_calendar_events`) in front of an external API.
+- **MCP server**: a program that exposes tools (such as `send_slack_message` or `get_calendar_events`) in front of an external API. (In Lab 3, with the FastMCP library, a tool is a documented Python function with an `@mcp.tool` decorator.)
 
 One request:
 
@@ -309,8 +274,6 @@ The fixed plan had no step for "nothing fits". So planning has to be interleaved
 > [!definition] ReAct
 > A **prompting technique** that enables language models to generate both verbal reasoning (text) and actions (text), iteratively. Agents are instructed to perform an iterative loop: **Thought, Action, Observation**.
 
-Each part of the loop brings in one ability:
-
 - **Thought** makes the model think in multiple steps, as in chain-of-thought.
 - **Action** is text that interacts with external tools.
 - **Observation** puts the tool's output into the LLM's context.
@@ -325,7 +288,7 @@ A multi-hop question (one that needs facts from several Wikipedia pages): *"Seve
 
 **Reason only** ([[Chain-of-Thought Prompting|chain-of-thought]]): "Seven Brief Lessons on Physics was written by Carlo Rovelli. Carlo Rovelli has worked in France since 1990." Wrong. Its own knowledge finds the author, but the year comes from its parameters with nothing to check it against, so it is made up.
 
-**Act only** (tool calls, no thoughts): Search[Seven Brief Lessons on Physics] returns the book's page (a short book by the Italian physicist Carlo Rovelli...). Lookup[Carlo Rovelli] returns the same sentence. Finish[1983]. Wrong. The actions reach real information, but without thoughts the agent never works out that it should search for Rovelli himself.
+**Act only** (tool calls, no thoughts): Search[Seven Brief Lessons on Physics] returns the book's page, which names Carlo Rovelli. Lookup[Carlo Rovelli] returns the same sentence. Finish[1983]. Wrong. The actions reach real information, but without thoughts the agent never works out that it should search for Rovelli himself.
 
 **ReAct**:
 > **Thought 1:** Search the book, find its author, then find since when the author has worked in France.

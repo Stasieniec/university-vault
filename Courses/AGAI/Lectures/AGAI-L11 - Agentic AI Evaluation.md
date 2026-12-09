@@ -38,7 +38,7 @@ For each benchmark below, know **what it tests** and **how success is scored**.
 
 [[SWE-bench]] (SoftWare Engineering benchmark) tests the ability to write, fix and reason about code. The model gets **a codebase and an issue** (a problem report from a real GitHub repository) and must **generate a patch that resolves the problem**. The score is the **issue resolution rate**. (Outside the course material: a patch counts when the tests written for the real fix pass, so no judge is needed.)
 
-Variants include **Verified** (human-verified, solvable issues), **Pro** (complex, long-horizon), **Multilingual** and **Multimodal** (issues with screenshots). **Terminal-Bench** is an alternative for coding agents (see [[Coding Agent]]).
+**SWE-bench Verified** is the variant with human-verified, solvable issues. **Terminal-Bench** is an alternative for coding agents (see [[Coding Agent]]).
 
 ### Tool use: BFCL
 
@@ -137,17 +137,7 @@ So **evaluating only the final answer can miss important steps**. Some benchmark
 
 ### Outcome: did the agent get the right output?
 
-Outcome evaluation is the most common ([[Agent Evaluation]]). Each benchmark reports a success percentage:
-
-| Benchmark | Outcome score |
-|---|---|
-| SWE-bench | issue resolution rate |
-| BFCL | function-calling accuracy |
-| OSWorld | task completion rate |
-| WebArena | end-to-end task success rate |
-| GAIA, HLE | answer accuracy |
-| LongMemEval | memory QA accuracy |
-| ALE | agent task success rate |
+Outcome evaluation is the most common ([[Agent Evaluation]]): each benchmark above reports a success percentage, such as SWE-bench's issue resolution rate or GAIA's answer accuracy.
 
 ### Process: trajectory evaluation
 

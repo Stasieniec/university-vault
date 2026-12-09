@@ -1,5 +1,6 @@
-# Lecture 11: agentic AI evaluation. Which benchmark measures what and how it
-# is scored (SWE-bench, BFCL, WebArena, OSWorld, GAIA and GAIA 2, knowledge
+# Lecture 11: agentic AI evaluation. This bank follows the rescoped note
+# (December 2026, final-exam focus): what each benchmark tests and how it is
+# scored (SWE-bench, BFCL, WebArena, OSWorld, GAIA and GAIA 2, knowledge
 # benchmarks and saturation, LongMemEval and LoCoMo, AgentDojo, ExploitGym,
 # AgentBench), outcome against process against reliability (the Tokyo example,
 # pass@k and pass^k in direction), Chatbot Arena against LLM-as-a-judge, which
@@ -7,9 +8,8 @@
 # to described failures, and the critiques (AI Agents That Matter, The
 # Leaderboard Illusion, HAL).
 # Source: the lecture note named below. Deliberately avoided: benchmark
-# percentages, counts and years, the pass@k formula and any computation, the
-# note's outside-the-course glosses (GovSim, AgentDojo's two scores, dual
-# control), and the TRACE row, which the note describes in one line only.
+# percentages, counts, years and release details, any computation, and the
+# TRACE row, which the note describes in one line only.
 course: AGAI
 lecture: AGAI-L11
 title: "L11 Agentic AI evaluation"
@@ -126,9 +126,9 @@ questions:
     statement: OSWorld evaluates short-horizon computer-use workflows in an operating system.
     answer: false
     why: >-
-      OSWorld's workflows are long-horizon, taking a human well over an hour, and
-      test tutorial following, a dynamic environment, cross-source reasoning and
-      proactive interaction.
+      OSWorld's computer-use workflows are long-horizon, and test tutorial
+      following, a dynamic environment, cross-source reasoning and proactive
+      interaction.
 
   - id: agai-tcu3v8
     type: single
@@ -221,8 +221,8 @@ questions:
         text: Top scores on older ones suggest they no longer separate the best models
         correct: true
     why: >-
-      With top scores on MMLU and GPQA Diamond in the nineties and HLE's best
-      around half, the older benchmarks look close to saturated.
+      Top models score near the ceiling on MMLU and GPQA Diamond but far below
+      it on HLE, so the older benchmarks look close to saturated.
 
   - id: agai-vwruyg
     type: cloze

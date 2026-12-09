@@ -21,22 +21,22 @@ status: complete
 # AGAI-L07a: How Agents Decide
 
 > [!abstract] In short
-> How does an agent decide what to do? A symbolic (knowledge-based) agent decides by logical inference over a knowledge base. That works only as far as the knowledge base matches the world, and the frame problem, the qualification problem and grounding show why it never fully does. Under uncertainty the agent switches to probability and utility, and picks the action with the highest expected utility given its belief state. A subsymbolic agent learns its knowledge from data and maps percepts straight to actions. Whether LLMs combine the two, and whether agentic AI is AI agents in a multi-agent setting, are left open.
+> How does an agent decide what to do? A symbolic (knowledge-based) agent decides by logical inference over a knowledge base, which works only as far as the knowledge base matches the world: the frame problem, the qualification problem and grounding show why it never fully does. Under uncertainty the agent picks the action with the highest expected utility given its belief state. A subsymbolic agent learns its knowledge from data and maps percepts straight to actions. Whether LLMs combine the two is left open.
 >
-> Guest part by Annet Onnes, examined on the final. The likely questions: knowledge base against inference engine, entailment, model checking against theorem proving, the frame and qualification problems, maximum expected utility, symbolic against subsymbolic agents.
+> Guest part by Annet Onnes, on the final. Feeds questions on the knowledge-based agent, entailment, inference engines, the frame and qualification problems, expected utility, and symbolic against subsymbolic agents.
 
 ## The question: what do decisions tell us about multi-agent dynamics?
 
-The key question of multi-agent systems is **what dynamics can emerge between agents**. Onnes goes one level down: how each agent decides. Knowing that helps form hypotheses about what happens when many agents interact.
+The key question of multi-agent systems is **what dynamics can emerge between agents**. Onnes goes one level down: knowing how each agent decides helps form hypotheses about what happens when many of them interact.
 
-She builds on [[AGAI-L06b - What Would Make a Chatbot an Agent|Lecture 6b]]. A symbolic AI agent has a **body**, which provides percepts to the mind and realises actions in the environment, and a **mind**, which controls the body using memory and some form of purpose. Her picture of the mind is the [[BDI Model|BDI]] loop: percepts come in, a reasoning step draws on goals, beliefs, intentions and a **plan library** (the agent's stock of ready-made plans), and actions go out. The [[CAES Model]] from Lecture 6b is the updated framework.
+From [[AGAI-L06b - What Would Make a Chatbot an Agent|Lecture 6b]]: a symbolic AI agent has a **body** (provides percepts, realises actions) and a **mind** (controls the body using memory and some form of purpose). Onnes pictures the mind as the [[BDI Model|BDI]] loop: percepts come in, a reasoning step draws on goals, beliefs, intentions and a **plan library** (stock of ready-made plans), and actions go out. The [[CAES Model]] is the updated framework.
 
-She also reopens the question **"Agentic AI or AI agent: two opposite approaches or not?"**
+She also asks: **"Agentic AI or AI agent: two opposite approaches or not?"**
 
 - **Autonomous agent**: the workflow is governed by the agents. Pictured as a single **AI agent** with its tools.
 - **Agentic workflow**: the workflow governs the agents. Pictured as **agentic AI**: several agents around an orchestrator.
 
-She does not answer directly. The last section comes back to it.
+She does not answer directly (see the last section).
 
 ## Rational decisions as logic
 
@@ -54,7 +54,7 @@ A **knowledge-based** (symbolic) agent (see [[Knowledge-Based Agent]]) uses logi
 - The **knowledge base (KB)** consists of **sentences**, also called **axioms**: statements in a formal language about the world. This is **domain-specific content**.
 - The **inference engine** holds **domain-independent algorithms** that work out what follows from the sentences. The agent **queries** what it knows to figure out what to do.
 
-Why separate them: the designer "only" needs to specify **what the agent knows and what its goals are**, and the same inference engine works for any domain. The scare quotes are Onnes's: writing down what the agent knows is the hard part.
+Why separate them: the designer "only" needs to specify **what the agent knows and what its goals are**, and the same inference engine works for any domain. The scare quotes matter: writing down what the agent knows is the hard part.
 
 Done well, a knowledge-based agent can:
 
@@ -62,7 +62,7 @@ Done well, a knowledge-based agent can:
 2. **keep track** of the world efficiently, without going back through the whole percept history for each inference;
 3. use **logical inference** to construct **plans** that are **guaranteed** to achieve its **goals**.
 
-Onnes is doubtful about the third. A guarantee derived by logic is only as good as the knowledge base it comes from, and the sections below show why that knowledge base is never quite right.
+Onnes doubts the third: a logical guarantee is only as good as the knowledge base it comes from, which is never quite right (see Representing the world).
 
 ## Logic: syntax, semantics and entailment
 
@@ -89,13 +89,13 @@ Onnes is doubtful about the third. A guarantee derived by logic is only as good 
 
 ## Inference engines
 
-**Model checking** enumerates all possible models (worlds) and checks that the sentence is true in every model in which KB is true. It is the definition of entailment applied by brute force, which is what the table above does. Its weakness is size (from outside the course material: $n$ propositions give $2^n$ worlds).
+**Model checking** enumerates all possible models (worlds) and checks that the sentence is true in every model in which KB is true: the definition of entailment applied by brute force, as in the table above.
 
 **Theorem proving** searches for a **proof**: a chain of inference steps from the sentences in the KB to the query. Russell and Norvig:
 
 > "Finding a proof can be more **efficient** because the proof can ignore irrelevant propositions, no matter how many of them there are."
 
-For example (outside the course material): add a thousand unrelated facts to the rain KB. Model checking now faces $2^{1002}$ worlds, while the proof is still one step (from $Rain$ and $Rain \Rightarrow Wet$, conclude $Wet$).
+For example (outside the course material): add a thousand unrelated facts to the rain KB. Model checking now faces $2^{1002}$ worlds; the proof of $Wet$ is still one step.
 
 ## Planning by inference
 
@@ -103,9 +103,7 @@ The agent turns planning into an inference problem:
 
 1. **Construct a sentence** that includes the **initial state**, the **possible actions** and the **goal**.
 2. **Present the sentence and the KB to an inference engine** (a **solver**).
-3. **Distil the plan from the resulting model.**
-
-(From outside the course material: the solver returns a world where the KB and the sentence both hold. Actions are written as propositions with a time step, such as $Move_1$, so the actions true in that world, in time order, are the plan.)
+3. **Distil the plan from the resulting model** (from outside the course material: the actions true at each time step in the world the solver found).
 
 This only works with **a carefully constructed knowledge base**.
 
@@ -114,26 +112,22 @@ This only works with **a carefully constructed knowledge base**.
 > [!definition] The knowledge representation challenge (Onnes)
 > Representing **all relevant** aspects of the agent's environment needed for an agent to decide, but **no more**.
 
-Too little, and the agent cannot derive what it needs. Too much, and inference drowns in irrelevant detail. Representing the environment and how it changes requires **generalising**: axioms describe in general terms how actions change the world. Two things resist being written that way.
+Too little, and the agent cannot derive what it needs; too much, and inference drowns in irrelevant detail. Axioms must **generalise**: they describe in general terms how actions change the world. Two things resist this (examples from outside the course material).
 
-**The frame problem: what remains unchanged is not represented.** An axiom says "moving to the kitchen puts the robot in the kitchen". It says nothing about what the move leaves alone (the lights stay on, the cup stays on the table). Unless the KB also says that moving does not change the lights, the agent can no longer conclude the lights are on after it moves, and writing that for every action and every fact is impractical. (Example from outside the course material.)
+**The frame problem: what remains unchanged is not represented.** "Moving to the kitchen puts the robot in the kitchen" says nothing about what the move leaves alone. Unless the KB also says moving does not change the lights, the agent can no longer conclude the lights are on after it moves, and writing that for every action and fact is impractical.
 
-**The qualification problem: specifying all exceptions is not feasible.** "Turning the key starts the car" fails with a flat battery, an empty tank, a broken starter, and so on without end. The exceptions never run out, so the problem persists however careful the designer is. (Example from outside the course material.)
+**The qualification problem: specifying all exceptions is not feasible.** "Turning the key starts the car" fails with a flat battery, an empty tank, a broken starter, and so on without end, so the problem persists however careful the designer is.
 
-The difference: the frame problem is about what an action **leaves unchanged**; the qualification problem is about the **exceptions** to what an action does.
+The difference: the frame problem is about what an action **leaves unchanged**; the qualification problem is about the **exceptions** to what an action does. So designers must use **good judgement** about how detailed the model is. A logical guarantee holds inside the model, not necessarily in the world.
 
-So designers have to use **good judgement** about how detailed to make the model. A logical guarantee holds inside the model; whether the model fits the world is a separate question.
-
-Because the agent perceives only part of the world, it rarely knows the exact current state. It keeps a **belief state** instead:
+The agent perceives only part of the world, so it rarely knows the exact current state. It keeps a **belief state** instead (for a logical agent, every state consistent with what it has perceived):
 
 > [!definition] Belief state (Onnes's wording)
 > A representation of the **set of all possible current states** of the world.
 
-For a logical agent this is literally the set of states consistent with what it has perceived so far. (From outside the course material: under uncertainty it becomes a probability distribution over states, the [[Belief State]] of POMDPs, partially observable Markov decision processes.)
-
 ### Grounding
 
-A deeper question: **how do we know that what is in the agent's KB is true in the real world?** What connects what is in the "mind" to what is out there? Onnes offers two candidates as questions: **the agent's sensors**, or **learning rules** (revising knowledge from experience). This is the **grounding** problem. Valid inference from a KB that does not match the world still gives wrong conclusions.
+**How do we know that what is in the agent's KB is true in the real world?** What connects the "mind" to what is out there? Onnes offers two candidates, as questions: **the agent's sensors**, or **learning rules** (revising knowledge from experience). This is the **grounding** problem: valid inference from a KB that does not match the world still gives wrong conclusions.
 
 ## Deciding under uncertainty
 
@@ -156,11 +150,7 @@ Two theories supply the two halves:
 >
 > **Maximum expected utility (MEU) principle:** "An agent is rational if and only if it chooses the action that yields the highest expected utility, averaged over all the possible outcomes of the action."
 
-So an agent **decides depending on the probabilistic predictions about action outcomes, given the belief state.** In symbols (standard form, from outside the course material):
-
-$$EU(a \mid b) = \sum_{s'} P(s' \mid a, b)\, U(s')$$
-
-$b$ is the belief state, $a$ an action, $s'$ a possible outcome, $P(s' \mid a, b)$ its probability, $U(s')$ how much the agent prefers it. The rational action has the highest $EU$.
+So an agent **decides depending on the probabilistic predictions about action outcomes, given the belief state.** Expected utility is each outcome's utility weighted by its probability, summed.
 
 > [!example] Example from outside the course material: taking an umbrella
 > Rain has probability 0.3. Utilities: umbrella and rain 7, umbrella and no rain 8, no umbrella and rain 0, no umbrella and no rain 10.
@@ -172,7 +162,7 @@ $b$ is the belief state, $a$ an action, $s'$ a possible outcome, $P(s' \mid a, b
 
 ### Probabilistic inference
 
-Where do the probabilistic predictions come from? The symbolic picture stays, with one change: **the knowledge base is a probability distribution** (over possible worlds), and the inference engine uses **Bayes' rule and other rules of probability to compute queries**. (Bayes' rule is how a new percept updates the agent's beliefs.)
+Where do the probabilistic predictions come from? The symbolic picture stays, with one change: **the knowledge base is a probability distribution** (over possible worlds), and the inference engine uses **Bayes' rule and other rules of probability to compute queries**.
 
 ## Taking stock: how symbolic agents decide
 
@@ -190,15 +180,15 @@ Where do the probabilistic predictions come from? The symbolic picture stays, wi
 > - **Map inputs to actions**: they often use learned functions, such as neural networks, to turn percepts into actions.
 > - The agent **decides** based on the **output of its function** given some input (percepts about the state of the world).
 
-There is no knowledge base to query and no explicit inference: the decision is whatever the learned function outputs. (An example from the course, not from Onnes: the deep RL policy networks of Lecture 4.)
+There is no knowledge base and no explicit inference: the decision is whatever the learned function outputs (for example, the deep RL policy networks of Lecture 4).
 
 ### Representing the world through data: better grounding?
 
-For a subsymbolic agent, the connection between the "mind" and the world is **based on percepts**: the parameters were fitted to data the agent perceived, not written by a designer. That looks like an answer to the grounding question. Onnes's caveat: **perceiving the world through data is not trivial**.
+For a subsymbolic agent, the connection between the "mind" and the world is **based on percepts**: its parameters were fitted to data it perceived, not written by a designer. That looks like an answer to the grounding question, with a caveat: **perceiving the world through data is not trivial**.
 
 ## Hybrid agents
 
-AI research has swung between symbolic and subsymbolic approaches. Each is strong where the other is weak:
+Each approach is strong where the other is weak:
 
 | | Symbolic | Subsymbolic |
 |---|---|---|
