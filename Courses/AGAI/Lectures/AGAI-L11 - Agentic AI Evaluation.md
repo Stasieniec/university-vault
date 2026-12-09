@@ -59,7 +59,7 @@ Checker programs inspect the result (does the repo exist, does the README list t
 
 ### Real-world assistance: GAIA and GAIA 2
 
-**GAIA** (General AI Assistants) covers research, information retrieval, reasoning and evidence synthesis: **real-world questions that need a set of fundamental abilities**: reasoning, handling several modalities, web browsing and tool use.
+**GAIA** (General AI Assistants) covers research, information retrieval, reasoning and evidence synthesis. Its **real-world questions need a set of fundamental abilities**: reasoning, handling several modalities, web browsing and tool use.
 
 > [!example] A GAIA-style question
 > *"Find the name of the director of the movie that won the Academy Award for Best Picture in the year Leonardo DiCaprio won his first Academy Award for acting. Return only the director's full name."*
@@ -180,7 +180,7 @@ As $k$ grows, pass@k rises (more chances for one success) and pass^k falls (more
 > - $(1-p)^k$: probability that all $k$ attempts fail
 > - $p^k$: probability that all $k$ attempts succeed
 
-Worked example with $p = 0.8$ and $k = 3$: pass@3 $= 1 - 0.2^3 = 0.992$, while pass^3 $= 0.8^3 = 0.512$. The same agent looks nearly perfect on one metric, and succeeds all three times only about half the time on the other.
+Worked example with $p = 0.8$ and $k = 3$: $\text{pass@}3 = 1 - 0.2^3 = 0.992$, while $\text{pass}^3 = 0.8^3 = 0.512$. The same agent looks nearly perfect on one metric, and succeeds all three times only about half the time on the other.
 
 Which metric matters depends on the use (the note's reasoning):
 
@@ -306,7 +306,7 @@ Full model answers are in the exam questions below.
 >
 > (c) For the airline agent, pass^k. It acts once per customer, handles the same kind of request many times, and every failure reaches a real customer, so what matters is succeeding every time. For the coding agent, pass@k: several attempts are allowed and the tests show which patch works, so one success among $k$ is enough.
 >
-> (d) Assuming independent attempts: pass@3 $= 1 - (1-0.8)^3 = 1 - 0.008 = 0.992$, and pass^3 $= 0.8^3 = 0.512$. Nearly certain to succeed at least once, but all three succeed only about half the time.
+> (d) Assuming independent attempts: $\text{pass@}3 = 1 - (1-0.8)^3 = 1 - 0.008 = 0.992$, and $\text{pass}^3 = 0.8^3 = 0.512$. Nearly certain to succeed at least once, but all three succeed only about half the time.
 
 > [!exam]- Three agents are asked "Is it raining in Tokyo right now?" and all answer "Yes", correctly. Agent A guesses without any tool call, agent B makes four tool calls, agent C makes one. (a) What does outcome evaluation conclude, and what does it miss? (b) What does process evaluation ask, and how does AgentProcessBench support it? (c) Why is evaluating an agent harder than evaluating an LLM's answer?
 > **Key points:** outcome scores all three equal; misses that A was lucky and that B used four tool calls where C used one; process (trajectory) evaluation: appropriate, effective, reliable steps; AgentProcessBench: human step labels correct/neutral/incorrect as reference; an agent plans, selects tools, executes, handles errors, verifies, so checking only the final answer misses steps.
@@ -409,6 +409,9 @@ Full model answers are in the exam questions below.
 > [!card]- How does AgentBench make environments from different domains comparable?
 > It abstracts each as a POMDP, so one interface covers them all.
 
+> [!card]- Why is each Agent's Last Exam entry a model plus a harness plus an effort setting?
+> Because what is evaluated is the whole agent.
+
 > [!card]- What does process (trajectory) evaluation ask?
 > Whether the agent took appropriate, effective and reliable steps.
 
@@ -462,6 +465,9 @@ Full model answers are in the exam questions below.
 
 > [!card]- What three dimensions does the Holistic Agent Leaderboard evaluate?
 > Model, harness, benchmark.
+
+> [!card]- Why does the Holistic Agent Leaderboard treat the harness as its own dimension?
+> The same model in a different harness is a different agent.
 
 > [!card]- Why can outcome-only scoring not catch an agent that copies benchmark answers?
 > A copied answer is still correct; only the logged behaviour shows the shortcut.

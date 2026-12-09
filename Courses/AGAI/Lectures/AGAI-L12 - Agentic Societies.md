@@ -52,9 +52,9 @@ Both this and Lecture 10's systems are [[Multi-Agent System|multi-agent systems]
 
 ## Social Simulacra (2022): one model writes a community
 
-**Social Simulacra** prototypes online communities. **A single model (GPT-3) generates the whole simulation**: from a few seed personas it generates many more **personas**, then posts and replies that reflect the community's goal, rules and moderation. The designer adapts the rules, re-generates, and runs **what-if scenarios** (what if a troll appears?).
+**Social Simulacra** prototypes online communities. **A single model (GPT-3) generates the whole simulation**: from a few seed personas, many more **personas**, then posts and replies that reflect the community's goal and rules. The designer can run **what-if scenarios** (what if a troll appears?).
 
-People shown a generated and a real Reddit conversation mistook the generated one for the real one more often than conversations written by humans. This shows the conversations are **plausible**; it does not show that the community behaves like a real one.
+People had to pick the real Reddit conversation out of a pair. Social Simulacra's conversations were mistaken for the real one more often than conversations written by humans. This shows the conversations are **plausible**; it does not show that the community behaves like a real one.
 
 It already has **the building blocks of agentic societies**: **persona creation and conditioning**, **heterogeneous populations**, and **social interaction via text generation**. It lacks **memory, interaction protocols and reflection**: each generation is one shot, like the open-loop planner of the Coin House in [[AGAI-Lab03 - Reasoning, Memory and Tools|Lab 3]].
 

@@ -8,11 +8,11 @@
 # calibration, robustness and validation, equifinality, the evidence-to-claim
 # table, the minimal validation requirement, PIMMUR, exploration against
 # decision-making.
-# Source: the lecture note named below. Deliberately avoided: study years and
-# percentages, the believability ranking's exact order beyond "full system most
-# often taken for real", the Isabella score values, Park et al.'s weights and
-# decay factor (outside the course material), Concordia's per-component update
-# from the paper (outside the course material), and the party attendance count.
+# Source: the lecture note named below. The bank follows the note as rescoped
+# for the final exam (2026-12-09); every active question is answerable from its
+# body. Deliberately avoided: study years and percentages, the believability
+# ranking's exact order, the Isabella score values, Park et al.'s weights and
+# decay factor, Concordia's update equations, and the party attendance count.
 course: AGAI
 lecture: AGAI-L12
 title: "L12 Agentic societies"
@@ -477,7 +477,7 @@ questions:
         why: Small scale and unrepresentativeness are drawbacks of interviews; surveys are mostly representative and large.
       - id: b
         text: They give no demographics about the respondent
-        why: Surveys such as ANES give demographics as well as feeling thermometers.
+        why: Surveys such as ANES give each respondent's demographics as well as attitudes.
       - id: c
         text: Each response can become a behavioural instruction
         correct: true
