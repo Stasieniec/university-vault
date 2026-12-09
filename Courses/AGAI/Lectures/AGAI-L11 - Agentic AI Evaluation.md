@@ -180,7 +180,7 @@ As $k$ grows, pass@k rises (more chances for one success) and pass^k falls (more
 > - $(1-p)^k$: probability that all $k$ attempts fail
 > - $p^k$: probability that all $k$ attempts succeed
 
-Worked example with $p = 0.8$ and $k = 3$: pass@3 $= 1 - 0.2^3 = 0.992$, while pass^3 $= 0.8^3 = 0.512$. The same agent looks nearly perfect on one metric and fails at least once in about half of all three-try runs on the other.
+Worked example with $p = 0.8$ and $k = 3$: pass@3 $= 1 - 0.2^3 = 0.992$, while pass^3 $= 0.8^3 = 0.512$. The same agent looks nearly perfect on one metric, and succeeds all three times only about half the time on the other.
 
 Which metric matters depends on the use (the note's reasoning):
 
@@ -236,7 +236,7 @@ With several agents in collaborative or strategic settings ([[Multi-Agent System
 
 Cooperate or Collapse (Piatti et al.) tests **multi-agent cooperation in [[Social Dilemma|social dilemmas]]**. A community of LLM agents shares a resource: a **pasture**, a **fishery**, or an environment that absorbs **pollution**. They **must share it without depleting it**: each gains by taking more, but if all take too much the resource is gone for everyone. The outcome is **cooperation** (the resource survives) or **collapse**.
 
-The headline measure is the survival rate. Finding: most models, open and closed, collapse the resource in every run. Only a few, mostly the largest closed models, keep it alive in some runs.
+The headline measure is the survival rate (outside the course material: the share of runs in which the resource lasts). Finding: most models, open and closed, collapse the resource in every run. Only a few, mostly the largest closed models, keep it alive in some runs.
 
 ### LLM negotiation: cooperation, competition, maliciousness
 
@@ -288,7 +288,7 @@ An outcome-only score counts those copied answers as successes; only the agents'
 
 - What each benchmark tests and how it is scored; which benchmark fits a described task.
 - Why an agent needs more than answer checking: outcome, process (the Tokyo example), reliability.
-- pass@k against pass^k: definitions, direction as $k$ grows, which suits which use.
+- pass@k against pass^k: definitions, direction as $k$ grows, a small calculation, which suits which use.
 - Chatbot Arena against LLM-as-a-judge; which benchmarks use a judge; how to trust a judge.
 - Cooperate or Collapse, LLM negotiation, MAST categories and validation.
 - The critiques and HAL, applied to a leaderboard claim.
@@ -297,14 +297,16 @@ Full model answers are in the exam questions below.
 
 ## Exam questions
 
-> [!exam]- (a) Define pass@k and pass^k. (b) How does each change as k increases, and why? (c) Which metric would you report for an airline customer-service agent, and which for a coding agent allowed several patches per issue? Why?
-> **Key points:** pass@k: at least one of k attempts succeeds; pass^k: all k succeed; pass@k rises with k, pass^k falls, equal at k = 1; airline: pass^k, every customer interaction must succeed; coding: pass@k, a passing patch can be recognised and kept.
+> [!exam]- (a) Define pass@k and pass^k. (b) How does each change as k increases, and why? (c) Which metric would you report for an airline customer-service agent, and which for a coding agent allowed several patches per issue? Why? (d) An agent succeeds on a task 80% of the time, independently per attempt. Compute pass@3 and pass^3.
+> **Key points:** pass@k: at least one of k attempts succeeds; pass^k: all k succeed; pass@k rises with k, pass^k falls, equal at k = 1; airline: pass^k, every customer interaction must succeed; coding: pass@k, a passing patch can be recognised and kept; pass@3 = 1 − 0.2³ = 0.992, pass^3 = 0.8³ = 0.512.
 >
 > (a) pass@k is the probability that at least one of $k$ attempts at a task succeeds; pass^k is the probability that all $k$ attempts succeed. Both exist because agent outputs are stochastic, so one run does not show whether the agent is reliable.
 >
 > (b) pass@k rises with $k$: each extra attempt is another chance for one success. pass^k falls with $k$: each extra attempt is another chance for a failure. At $k = 1$ both equal the single-attempt success rate, and pass^k is never above pass@k.
 >
 > (c) For the airline agent, pass^k. It acts once per customer, handles the same kind of request many times, and every failure reaches a real customer, so what matters is succeeding every time. For the coding agent, pass@k: several attempts are allowed and the tests show which patch works, so one success among $k$ is enough.
+>
+> (d) Assuming independent attempts: pass@3 $= 1 - (1-0.8)^3 = 1 - 0.008 = 0.992$, and pass^3 $= 0.8^3 = 0.512$. Nearly certain to succeed at least once, but all three succeed only about half the time.
 
 > [!exam]- Three agents are asked "Is it raining in Tokyo right now?" and all answer "Yes", correctly. Agent A guesses without any tool call, agent B makes four tool calls, agent C makes one. (a) What does outcome evaluation conclude, and what does it miss? (b) What does process evaluation ask, and how does AgentProcessBench support it? (c) Why is evaluating an agent harder than evaluating an LLM's answer?
 > **Key points:** outcome scores all three equal; misses that A was lucky and that B used four tool calls where C used one; process (trajectory) evaluation: appropriate, effective, reliable steps; AgentProcessBench: human step labels correct/neutral/incorrect as reference; an agent plans, selects tools, executes, handles errors, verifies, so checking only the final answer misses steps.
@@ -415,6 +417,12 @@ Full model answers are in the exam questions below.
 
 > [!card]- What is pass^k?
 > The probability that all k attempts succeed.
+
+> [!card]- Under independent attempts with success probability p, what is pass@k?
+> 1 − (1 − p)^k: one minus the chance that all k fail.
+
+> [!card]- Under independent attempts with success probability p, what is pass^k?
+> p^k.
 
 > [!card]- Why does pass^k fall as k grows?
 > Each extra attempt is another chance for a failure.

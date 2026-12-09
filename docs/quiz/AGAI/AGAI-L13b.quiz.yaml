@@ -7,12 +7,10 @@
 # normative monitoring with the VM duty, Paprika's memory components and context
 # rot, traceability through primitive operations, internal and external
 # transitions, Paprika on the orchestration dimensions, why and what to adapt.
-# Source: the lecture note named below. Deliberately avoided: the NeedleBench
-# model and the failure-category percentages of Cemri et al., details of the
-# 2026 security incident, trace counts from the event-log example, the graph
-# query syntax, the origin of the name Paprika, the added observation about a
-# second lock token (outside the course material), and the effect-handler
-# notation of the MCP servers.
+# Source: the lecture note named below. The bank follows the note as rescoped
+# for the final exam (2026-12-09); every question is still covered by it.
+# Deliberately avoided: benchmark and study numbers, the graph query syntax and
+# the added observation about a second lock token (outside the course material).
 course: AGAI
 lecture: AGAI-L13b
 title: "L13b Governance of agentic processes"
@@ -479,7 +477,7 @@ questions:
     options:
       - id: a
         text: The scheduler hands every Notify task to the messaging agent
-        why: Either agent can be selected; the outreach agent was chosen in the example.
+        why: Either agent can be selected for the task; both are suitable.
       - id: b
         text: A broadcast with one recipient sends nothing at all
         why: Broadcast runs lookup and post for every recipient, so Amy still gets the message.

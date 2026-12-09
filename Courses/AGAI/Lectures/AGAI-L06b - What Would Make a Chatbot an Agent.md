@@ -91,7 +91,7 @@ Sileno lists cases without verdicts (an ant, a clock, a heart, a thermostat, a p
 > - **Autonomy:** operates without continuous external intervention.
 > - **Social ability:** interacts with other agents to coordinate, compete, or negotiate.
 
-Applied to the two cases that matter most (our reading, not Sileno's verdicts):
+Applied to a thermostat and a chatbot (our reading; Sileno gives no verdicts):
 
 - **Thermostat:** reactive and autonomous. Its "goal", the set temperature, is a fixed input-output mapping, which is what proactivity excludes. Not social. A borderline case.
 - **Tool-using chatbot:** reactive to prompts and tool results, autonomous within a task. Its initiative comes from a goal stated in the prompt and the loop around the model, so its proactivity belongs to the harness. Social only when placed among other agents.
@@ -144,7 +144,7 @@ flowchart LR
 
 Learning is feedback from the effects of execution, as in the learning agent of [[Agent Program|Russell and Norvig]]. Learning at the **SELECT** level asks which available script is most effective. Learning at the **MODIFY** level asks how to create or rewrite a script to be more effective.
 
-Sileno asks these three questions of example agents and leaves the answers open. One worked case (our answer):
+For example agents, Sileno asks what script runs now (EXEC), how it is chosen (SELECT) and how it is rewritten over time (MODIFY), and leaves the answers open. One worked case (our answer):
 
 > [!example] A Q-learning agent on a grid world, acting epsilon-greedily
 > **EXEC:** the move made in the current cell. **SELECT:** [[Epsilon-Greedy Policy|epsilon-greedy]]: with probability $1-\varepsilon$ the move with the highest Q-value, otherwise a random one of the four. **MODIFY:** the [[Q-Learning]] update, which rewrites Q-values from rewards and so changes what SELECT prefers; once the policy is only applied, MODIFY is off. The update and epsilon-greedy rules are the hard-coded ground.

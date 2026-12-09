@@ -95,9 +95,9 @@ questions:
         text: A large LLM picks up a new task from instructions or a few examples in its prompt.
         correct: true
     why: >-
-      A sufficiently large model can pick up a task from what is in its input
-      alone, with no change to its weights: an early sign that performance can
-      improve at inference time.
+      A sufficiently large model picks up a task from its input alone, with no
+      change to its weights. It was an early sign that performance can improve
+      at inference time.
 
   - id: agai-xt767d
     type: truefalse

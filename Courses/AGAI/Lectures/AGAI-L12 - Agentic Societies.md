@@ -85,7 +85,7 @@ where:
 - $\text{importance}(m)$: an **LLM call rates the memory from 1 (mundane) to 10 (poignant)**;
 - $\text{relevance}(m, q)$: the **cosine similarity** of the query's and the memory's embeddings (vectors representing meaning, see [[Dense Retrieval]]).
 
-Asked what she looks forward to, Isabella retrieves "Isabella is planning a Valentine's Day party at Hobbs Cafe", the memory with the highest summed score, and answers with the party. (An added explanation: each term covers a gap in the others. Relevance alone could surface an old memory that happens to match, recency alone would fill the prompt with "desk is idle", and importance keeps rare, significant events retrievable.)
+(An added explanation: each term covers a gap in the others. Relevance alone could surface an old memory that happens to match, recency alone would fill the prompt with "desk is idle", and importance keeps rare, significant events retrievable.)
 
 ### Reflection: higher-level memories
 
@@ -109,7 +109,7 @@ Because reflections go back into the stream, they can be retrieved and **reflect
 
 Without a plan, Klaus could do research all day and never prepare his party. **Planning creates a future sequence of actions**: an LLM call writes a **rough sketch of the day** ("work on his music composition from 13:00 to 17:00"), and further calls **recursively decompose** it into shorter steps.
 
-Plans are **constantly adapted to observations**, much like [[ReAct]]. Each step the agent perceives, retrieves relevant memories and decides whether to **react**: if not, it continues the plan; if so, it **replans**. Then it acts, possibly by starting a dialogue: John, seeing his son Eddy out for a walk, recalls that Eddy is writing a music composition for class and asks how it is going.
+Plans are **constantly adapted to observations**, much like [[ReAct]]. Each step the agent perceives, retrieves relevant memories and decides whether to **react**: if not, it continues the plan; if so, it **replans**. Then it acts, possibly by starting a dialogue (John sees his son Eddy, recalls Eddy's music project and asks about it).
 
 Dialogue is **information exchange, but also a state transition**: everything said is saved into the memory stream and can be acted on later. Dialogue **emerges through reactions**; nobody scripts it.
 
@@ -128,17 +128,13 @@ Agents send **action attempts**; the GM decides which events actually happen and
 
 ### Memory as a set of components
 
-A Concordia agent keeps a **memory** (the full log of its observations), from which its **working memory** is summarised: **a set of components relevant for the current action**. Components are **predefined objects of memory whose types the modeller decides**: economic (possessions), psychological (mood, identity), physical (hunger, health). Their states are **natural-language statements** an LLM summarises from the memory. One step:
+A Concordia agent keeps a **memory** (the full log of its observations), from which its **working memory** is summarised: **a set of components relevant for the current action**. Components are **predefined objects of memory whose types the modeller decides**: economic (possessions), psychological (mood, identity), physical (hunger, health). Their states are **natural-language statements** an LLM summarises from the memory.
 
-1. **Act:** the components become a prompt asking "what does a person such as I do in a situation such as this?"; the answer is the action, sent to the GM.
-2. **Observe:** the GM's observation is added to the memory.
-3. **Update:** the memory becomes prompts asking "what kind of person am I? what kind of situation is this?", whose answers are the new component states.
-
-**Only components matter for action taking**: observations and memories are assumed to be integrated into them. And **unlike RL** ([[Reinforcement Learning|reinforcement learning]]), an agent need not answer every observation with an action: it can gather several observations before acting.
+Each step the agent **acts** from its components (asking the LLM "what does a person such as I do in a situation such as this?"), adds the GM's **observation** to its memory, and **updates** its components from the memory ("what kind of person am I? what kind of situation is this?"). **Only components matter for action taking**: observations and memories are assumed to be integrated into them. And **unlike RL** ([[Reinforcement Learning|reinforcement learning]]), an agent need not answer every observation with an action: it can gather several observations before acting.
 
 ### The GM is a generative agent
 
-The GM has its own memory and components, describing the world. For each action it works out the state of the world, the resulting event, what each player observes, and the effect on **grounded variables**: exact quantities (money, possessions) it keeps and checks.
+The GM has its own memory and components, describing the world. For each action it works out the resulting event, what each player observes, and the effect on **grounded variables**: exact quantities (money, possessions) it keeps and checks.
 
 > [!example] Alice has €20
 > **Alice:** "I spend €50." GM checks: money = €20. **Event:** "Transaction fails."
@@ -154,7 +150,7 @@ What the modeller specifies changes. **ABMs:** the **behavioural rules**. **Rein
 
 ## Social networks: S³ and OASIS
 
-Social networks add a **network, opinion formation and dissemination**. They are mostly text, so adding LLMs is easy, and there is plenty of real data to compare to. The aim: simulate real network dynamics (polarisation, echo chambers, information diffusion) and **interventions**.
+Social networks are mostly text, so adding LLMs is easy, and there is plenty of real data to compare to. The aim: simulate network dynamics (polarisation, echo chambers, information diffusion) and **interventions**.
 
 ### S³: the Social-network Simulation System
 
@@ -257,10 +253,10 @@ The validation a simulation needs depends on its use, along a line from **explor
 
 ## What to be able to answer
 
-- Schelling's model and $\tau$; ABM against generative ABM; orchestration against simulation; what the modeller specifies in ABMs, RL and generative simulations.
-- What Social Simulacra has and lacks; Generative Agents' architecture, retrieval score, reflection and planning; Concordia's Game Master, components, grounded variables and timelines; S³'s memory scoring; OASIS's exposure.
-- Survey against interview personas; the five factors behind an outcome; the persona failure modes.
-- Verification against validation; the four levels; equifinality; which evidence supports which claim; the minimal validation requirement; PIMMUR; exploration against decision-making.
+- Schelling and $\tau$; ABM against generative ABM; orchestration against simulation; what the modeller specifies.
+- Generative Agents' retrieval, reflection and planning; Concordia's Game Master, grounded variables and timelines; what Social Simulacra, S³ and OASIS add or lack.
+- Survey against interview personas; the persona failure modes.
+- Verification against validation, equifinality, which evidence supports which claim, PIMMUR.
 
 Full model answers are in the exam questions below.
 
