@@ -85,8 +85,6 @@ The goal ([[Agentic Search]]): reason about what is unknown, search, synthesise,
 
 This is text generation as RL ([[AGAI-L06a - From Deep MARL to Reasoning|Lecture 6]], [[AGAI-L07b - Reasoning in LLMs|Lecture 7]]), except that retrieved passages enter the state and part of the transition belongs to the search engine.
 
-**Recap.** [[REINFORCE]] moves every token's probability with the whole output's reward, which has high variance. Subtracting a [[Baseline]] $b$ (advantage $A = R - b$) reduces variance without bias; in [[Advantage Actor-Critic (A2C)|A2C]] and [[PPO]] a learned critic $V_\phi$ supplies $b$.
-
 ## DeepSeek-R1: pure RL can teach reasoning
 
 **R1-Zero** applied [[GRPO]] with no SFT to a **base** LLM (pretrained on text only; an **instruct** model is also fine-tuned to follow instructions), on tasks with verifiable answers such as maths and code. **Chain-of-thought** reasoning, **self-correction** ("Wait, let me rethink that") and **length scaling** (accuracy and response length growing together) emerged without supervision.
@@ -157,7 +155,7 @@ The budget stops endless search loops while still allowing multi-hop reasoning (
 
 ## PPO and GRPO with a search engine
 
-REINFORCE throws away each batch of rollouts after one update, wasteful when a batch takes minutes to generate. PPO reuses the batch with an [[Importance Sampling|importance-sampling]] ratio and keeps steps safe by clipping. Per model-written token it maximises, averaged over those tokens:
+Both are policy-gradient methods with a baseline (advantage $A = R - b$: better or worse than expected). [[REINFORCE]] throws away each batch of rollouts after one update, wasteful when a batch takes minutes to generate. PPO reuses the batch with an [[Importance Sampling|importance-sampling]] ratio and keeps steps safe by clipping. Per model-written token it maximises, averaged over those tokens:
 
 > [!formula] PPO in SEARCH-R1
 > $$\min\Big(r_t A_t,\; \text{clip}\big(r_t, 1-\epsilon, 1+\epsilon\big) A_t\Big), \qquad r_t = \frac{p_\theta(y_t \mid x, y_{<t}; \mathcal{R})}{p_{\text{old}}(y_t \mid x, y_{<t}; \mathcal{R})}$$
