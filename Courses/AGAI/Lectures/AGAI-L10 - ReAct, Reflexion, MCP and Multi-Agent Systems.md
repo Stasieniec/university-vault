@@ -298,7 +298,7 @@ The remote agent reasons privately: the client sees only the card and the answer
 > - **Task:** a unit of work requested from an agent. A2A's task states include *submitted, working, input-required, completed, failed, canceled, rejected*.
 > - **Skills:** specific capabilities or functions an agent offers to other agents.
 
-**Input-required** makes multi-turn work possible: the remote agent asks a question and the client answers inside the same task. **Rejected** means the remote agent declined the task; **failed** means it tried and did not succeed.
+**Input-required** makes multi-turn work possible: the remote agent asks a question and the client answers inside the same task. **Rejected** means the remote agent declined the task; **failed** means it tried and did not succeed (these two meanings come from the A2A specification).
 
 ## MCP and A2A together
 
