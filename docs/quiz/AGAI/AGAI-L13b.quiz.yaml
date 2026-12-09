@@ -1,0 +1,645 @@
+# Lecture 13b (guest lecture, governance of agentic processes): local
+# intentionality, collective bias and coordination entropy, autonomy as a design
+# parameter, orchestration as meta-harnessing, traces in event logs, Petri net
+# enabling and firing, the primitives, reachability graphs as labelled
+# transition systems, normative control, the API cost monitoring violation and
+# its fix, conformance checking and alignment moves, ex-ante and ex-post
+# normative monitoring with the VM duty, Paprika's memory components and context
+# rot, traceability through primitive operations, internal and external
+# transitions, Paprika on the orchestration dimensions, why and what to adapt.
+# Source: the lecture note named below. Deliberately avoided: the NeedleBench
+# model and the failure-category percentages of Cemri et al., details of the
+# 2026 security incident, trace counts from the event-log example, the graph
+# query syntax, the origin of the name Paprika, the added observation about a
+# second lock token (outside the course material), and the effect-handler
+# notation of the MCP servers.
+course: AGAI
+lecture: AGAI-L13b
+title: "L13b Governance of agentic processes"
+sort: 24
+note: "AGAI-L13b - Governance of Agentic Processes"
+questions:
+
+  - id: agai-4acmav
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [LLM Agent]
+    section: "Why multi-agent systems need governance"
+    prompt: What is local intentionality as a problem of LLM agents?
+    options:
+      - id: a
+        text: Agents talking without structure develop a bias no single agent was given
+        why: That is collective bias, which emerges in the group.
+      - id: b
+        text: An agent's alignment does not stay consistent as its context changes
+        correct: true
+      - id: c
+        text: Hand-offs written in natural language between agents lead to failures
+        why: That is coordination entropy, a problem between agents.
+    why: >-
+      The same agent acts less reliably as its context changes, as NeedleBench
+      shows when more facts have to be combined from a longer text.
+
+  - id: agai-efarvu
+    type: match
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "Why multi-agent systems need governance"
+    prompt: Name the control problem each observation shows.
+    targets:
+      - Local intentionality
+      - Collective bias
+      - Coordination entropy
+    pairs:
+      - id: a
+        text: An agent follows its instructions on short tasks but drifts as its context grows
+        target: Local intentionality
+      - id: b
+        text: Agents chatting freely converge on a shared bias that no single agent was given
+        target: Collective bias
+      - id: c
+        text: A payments agent misreads the request a shipment agent hands over to it
+        target: Coordination entropy
+      - id: d
+        text: A planner leaves out key information when passing its task to a coder
+        target: Coordination entropy
+    why: >-
+      Local intentionality is drift within one agent, collective bias emerges from
+      unstructured talk, and coordination entropy is failure at communication and
+      hand-offs.
+
+  - id: agai-7vdgs4
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "Autonomy as a design parameter"
+    prompt: >-
+      Order handling can be designed at different granularities. Which design
+      gives the agents the smallest share of the decisions?
+    options:
+      - id: a
+        text: One order-management agent handles every order
+        why: It is the coarsest design; one agent decides everything.
+      - id: b
+        text: A payments agent and a shipment agent coordinate freely
+        why: A swarm leaves the agents to coordinate among themselves.
+      - id: c
+        text: A Petri net sets which task follows which
+        correct: true
+    why: >-
+      Fine design granularity fixes in advance which task follows which, so how
+      much autonomy agents get becomes a deliberate design choice.
+
+  - id: agai-b73h8j
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Agent Harness]
+    section: "Orchestration is a meta-harnessing problem"
+    prompt: An orchestrator that schedules several agents, each with its own harness, makes orchestration ___ problem.
+    options:
+      - id: a
+        text: a meta-harnessing
+        correct: true
+      - id: b
+        text: a reinforcement learning
+        why: No reward is learned; the orchestrator schedules agents using events, policies and capabilities.
+      - id: c
+        text: a retrieval
+        why: Retrieval is one source of information for an agent, a separate concern from scheduling.
+    why: >-
+      One agent is a harnessing problem; an orchestrator built on scheduling,
+      events, policies and capabilities harnesses the harnesses.
+
+  - id: agai-kyya42
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [An organisation is a collection of processes]
+    section: "An organisation is a collection of processes"
+    prompt: In an event log, what is a trace?
+    options:
+      - id: a
+        text: The set of markings reachable from the initial marking
+        why: That is the reachability graph of a process model.
+      - id: b
+        text: A duty that an agent has to meet eventually
+        why: Duties are norms attached to the process.
+      - id: c
+        text: The sequence of activities performed for one case
+        correct: true
+    why: >-
+      Each case leaves a trace, such as acdeh for one compensation request, and
+      process mining discovers a model from many traces.
+
+  - id: agai-gzhxht
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [Petri Net]
+    section: "Petri nets: processes with precise semantics"
+    prompt: When is a Petri net transition enabled?
+    options:
+      - id: a
+        text: When every one of its input places holds a token
+        correct: true
+      - id: b
+        text: When at least one of its input places holds a token
+        why: Then synchronisation would not wait for both of its inputs.
+      - id: c
+        text: When each of its output places is still empty
+        why: Enabling depends on the input places; output places can already hold tokens.
+    why: >-
+      Firing then consumes one token from each input place and produces one in
+      each output place.
+
+  - id: agai-qjx8ff
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Petri Net]
+    section: "Petri nets: processes with precise semantics"
+    prompt: >-
+      Place s1 holds one token and is the only input place of two transitions, t1
+      and t2. What happens?
+    options:
+      - id: a
+        text: "Parallelisation: both fire, each with its own copy of the token"
+        why: Parallelisation is one transition producing into two places, and firing never copies a token.
+      - id: b
+        text: "Selection: firing one disables the other"
+        correct: true
+      - id: c
+        text: "Synchronisation: they wait for each other and fire together"
+        why: Synchronisation is one transition waiting for tokens in two input places.
+    why: >-
+      Both transitions compete for the single token. Whichever fires consumes it,
+      and the other is no longer enabled.
+
+  - id: agai-an8yw6
+    type: order
+    difficulty: medium
+    level: apply
+    topics: [Petri Net]
+    section: "Reachability graphs and design-time analysis"
+    prompt: >-
+      Marking {p0}; t0 moves the token from p0 into p1 and p2, t1 consumes from
+      p1, t2 consumes from p2. Put the markings in order when t0, t1 and t2 fire
+      in that sequence.
+    items:
+      - id: a
+        text: "{p0}"
+      - id: b
+        text: "{p1, p2}"
+      - id: c
+        text: "{p2}"
+      - id: d
+        text: "∅"
+    why: >-
+      t0 splits the token into p1 and p2, t1 empties p1, and t2 empties p2. Firing
+      t2 before t1 would pass through {p1} instead.
+
+  - id: agai-vqewpx
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Petri Net]
+    section: "Reachability graphs and design-time analysis"
+    statement: >-
+      When two transitions in a Petri net do not compete for tokens, firing them
+      in either order reaches the same marking.
+    answer: true
+    why: >-
+      That is how concurrency shows in a reachability graph: a diamond whose two
+      paths meet in the same marking.
+
+  - id: agai-5yn6gs
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Petri Net]
+    section: "Reachability graphs and design-time analysis"
+    prompt: Why is a reachability graph a labelled transition system?
+    options:
+      - id: a
+        text: Each place carries the name of the agent responsible for it
+        why: Responsibilities are assigned to agents as duties; the graph's states are markings.
+      - id: b
+        text: It records every transition sequence observed in an event log
+        why: Traces come from the log; the reachability graph is derived from the model.
+      - id: c
+        text: Its states are markings and its edges carry the fired transition
+        correct: true
+    why: >-
+      Each edge from M to M' is labelled with the transition whose firing turns M
+      into M', which makes the graph a labelled transition system.
+
+  - id: agai-scwbb6
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Norms attached to the process]
+    section: "Norms attached to the process"
+    prompt: Under normative control, what happens to a transition when its attached policy fails?
+    options:
+      - id: a
+        text: It fires anyway and a violation is written to the log
+        why: The policy acts at runtime, before firing, so a failed check stops the transition.
+      - id: b
+        text: The scheduler hands it to a different agent
+        why: Normative control decides whether a transition may fire, regardless of which agent runs it.
+      - id: c
+        text: Its firing is rejected and the tokens stay put
+        correct: true
+    why: >-
+      Policies attached to the execution model affect the runtime: a passing
+      policy lets the transition complete, a failing one rejects it.
+
+  - id: agai-d8d35h
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: ["Worked example: API cost monitoring"]
+    section: "Worked example: API cost monitoring"
+    prompt: >-
+      A report agent and a billing agent share a one-token database lock, used by
+      both Produce report and Stop service, and nothing returns it. Impact is
+      high. Which firing order violates the billing agent's duty?
+    options:
+      - id: a
+        text: Create query, High impact, Produce report
+        correct: true
+      - id: b
+        text: Create query, High impact, Stop service
+        why: Stop service takes the lock, so the billing duty is met; the report agent's duty is the one at risk.
+      - id: c
+        text: Create query, Low impact, Produce report
+        why: With low impact there is nothing to stop, so both duties are met.
+    why: >-
+      Produce report consumes the lock and never returns it, so Stop service is
+      never enabled: the service is never stopped.
+
+  - id: agai-z6t5w4
+    type: single
+    difficulty: medium
+    level: understand
+    topics: ["Worked example: API cost monitoring"]
+    section: "Worked example: API cost monitoring"
+    prompt: What fixes the API cost monitoring net?
+    options:
+      - id: a
+        text: Remove the branch for low-impact costs
+        why: The violation happens on the high-impact path, which stays.
+      - id: b
+        text: Return the database lock after each agent finishes
+        correct: true
+      - id: c
+        text: Put a second token in the database lock from the start
+        why: Two tokens would let both agents hold the lock at once, so it would no longer protect the database.
+    why: >-
+      We never returned the lock. With a transition putting it back, whichever
+      agent goes first releases it for the other.
+
+  - id: agai-66nrta
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Petri Net]
+    section: "Worked example: API cost monitoring"
+    statement: >-
+      The blocked state of the API cost monitoring net can only be found after the
+      agents have run the process.
+    answer: false
+    why: >-
+      Design-time analysis finds it in the reachability graph: a marking with no
+      enabled transition while the billing duty is still open.
+
+  - id: agai-dnq7vx
+    type: match
+    difficulty: medium
+    level: apply
+    topics: [Conformance Checking]
+    section: "Conformance checking"
+    prompt: >-
+      The model is Compose, Notify, Pin. A logged case is Compose, Preview,
+      Notify. Name the move each step gets in the alignment.
+    targets:
+      - Match
+      - Log-only move
+      - Model-only move
+    pairs:
+      - id: a
+        text: Compose
+        target: Match
+      - id: b
+        text: Preview
+        target: Log-only move
+      - id: c
+        text: Notify
+        target: Match
+      - id: d
+        text: Pin
+        target: Model-only move
+    why: >-
+      Preview happened where the model allows nothing, and Pin is required by the
+      model but never happened.
+
+  - id: agai-w5pxnm
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [Conformance Checking]
+    section: "Normative monitoring, ex-ante and ex-post"
+    prompt: Checking observed execution traces for states that break the norms is ___ normative monitoring.
+    options:
+      - id: a
+        text: ex-ante
+        why: Ex-ante monitoring explores the model's reachable states at design time.
+      - id: b
+        text: ex-post
+        correct: true
+      - id: c
+        text: design-time
+        why: Design time is the same as ex-ante, before anything runs.
+    why: >-
+      Ex-post monitoring works on what agents actually did; ex-ante monitoring
+      explores the model before running.
+
+  - id: agai-k5v2sp
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Conformance Checking]
+    section: "Normative monitoring, ex-ante and ex-post"
+    prompt: >-
+      A duty says a service must be deployed. A virtual machine is allocated from
+      a fixed capacity, then released before deployment, and no capacity is left.
+      What is the state of the duty?
+    options:
+      - id: a
+        text: Met, since a machine was allocated for it
+        why: The duty is to deploy the service, which never happened.
+      - id: b
+        text: Lifted, since the machine no longer exists
+        why: Releasing the machine does not end the duty; it still holds.
+      - id: c
+        text: Still active but impossible to meet
+        correct: true
+    why: >-
+      Without replacement capacity the service can never be deployed, an
+      undesirable state normative monitoring can find before or after running.
+
+  - id: agai-53unms
+    type: match
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Memory split by lifetime"
+    prompt: Name the Paprika memory component each item belongs to.
+    targets:
+      - Working memory
+      - Episodic memory
+      - Semantic memory
+    pairs:
+      - id: a
+        text: A session instantiated when a token reaches a task
+        target: Working memory
+      - id: b
+        text: The chain of markings a process instance passed through
+        target: Episodic memory
+      - id: c
+        text: File A belongs to R&D and is owned by Bob
+        target: Semantic memory
+      - id: d
+        text: Which firing consumed token τ0 and produced token τ1
+        target: Episodic memory
+    why: >-
+      Working memory lives within one transition, episodic memory is the marking
+      chain with its firings, and semantic memory is curated in the knowledge
+      base.
+
+  - id: agai-5gw9ke
+    type: multi
+    difficulty: easy
+    level: remember
+    topics: [Agent Memory]
+    section: "Memory split by lifetime"
+    prompt: Which kinds of memory in Paprika are long-term?
+    options:
+      - id: a
+        text: Episodic memory in the marking chain
+        correct: true
+      - id: b
+        text: Semantic memory attached to token data
+        correct: true
+      - id: c
+        text: Working memory of an agent's session
+        why: Working memory lives only within one transition.
+      - id: d
+        text: The context of the LLM call running the current task
+        why: That context is working memory, dropped when the task ends.
+    why: >-
+      The marking chain and the knowledge base outlive individual tasks; each
+      agent session is short-term.
+
+  - id: agai-6qz9qy
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Memory split by lifetime"
+    prompt: Why do more granular tasks help the agents in Paprika?
+    options:
+      - id: a
+        text: Shorter sessions avoid context rot
+        correct: true
+      - id: b
+        text: Agents keep their context across more tasks
+        why: Working memory is dropped after each transition, whatever the task size.
+      - id: c
+        text: The marking chain gets shorter
+        why: Finer tasks add markings to the chain.
+    why: >-
+      Each task gets a fresh session, so its context stays short, and recall gets
+      worse as the number of tokens in a context grows.
+
+  - id: agai-qzr5pj
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Tool Calling]
+    section: "Traceability through the lowest interface"
+    prompt: >-
+      Amy can be notified by a messaging agent through a direct notify tool or by
+      an outreach agent through a broadcast tool. Why does Paprika record the same
+      side effect either way?
+    options:
+      - id: a
+        text: The scheduler hands every Notify task to the messaging agent
+        why: Either agent can be selected; the outreach agent was chosen in the example.
+      - id: b
+        text: A broadcast with one recipient sends nothing at all
+        why: Broadcast runs lookup and post for every recipient, so Amy still gets the message.
+      - id: c
+        text: Both tools reduce to the same primitive operations, lookup and post
+        correct: true
+    why: >-
+      Tools rely on other tools down to the lowest abstraction. Controlling that
+      interface records the same side effect: msg is appended to Amy's chat.
+
+  - id: agai-98jp6b
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Tool Calling]
+    section: "Traceability through the lowest interface"
+    statement: >-
+      If the lowest interface that every tool relies on is controlled, every side
+      effect the agents produce can be tracked.
+    answer: true
+    why: >-
+      Task-level tools bottom out in primitive operations such as network I/O,
+      file I/O and the clock, so every side effect passes through them.
+
+  - id: agai-4bnb29
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Asynchronous execution]
+    section: "Asynchronous execution"
+    prompt: In Paprika's Notify subnet, which transition fires when the agent reports an event?
+    options:
+      - id: a
+        text: Dispatch
+        why: Dispatch is a runtime transition, fired by the runtime itself.
+      - id: b
+        text: Complete
+        correct: true
+      - id: c
+        text: Requeue
+        why: Requeue is a runtime transition after the decision to retry.
+    why: >-
+      External transitions such as accept, complete and fail fire on agent events;
+      internal ones such as dispatch, requeue and quarantine are fired by the
+      runtime.
+
+  - id: agai-r7hv82
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "What kind of system Paprika is"
+    prompt: Which describe Paprika?
+    options:
+      - id: a
+        text: A centralised topology
+        correct: true
+      - id: b
+        text: Parallel task execution
+        correct: true
+      - id: c
+        text: A multi-agent system
+        correct: true
+      - id: d
+        text: A workflow that adapts within an instance to intermediate results
+        why: The workflow is static per instance; that limit is what raises the question of adaptivity.
+      - id: e
+        text: Fully autonomous agents
+        why: Its agents do the tasks the process hands them, so they are not fully autonomous.
+    why: >-
+      The scheduler makes it centralised, concurrent branches run in parallel, and
+      each instance follows a fixed model.
+
+  - id: agai-3sqftg
+    type: match
+    difficulty: medium
+    level: apply
+    topics: [Why adapt]
+    section: "Why adapt"
+    prompt: Name the reason to adapt that each situation shows.
+    targets:
+      - Goals change
+      - Values change
+      - Norms change
+      - Environment changes
+    pairs:
+      - id: a
+        text: A new recipe arrives in Overcooked
+        target: Goals change
+      - id: b
+        text: A for-profit firm commits to sustainability alongside profit
+        target: Values change
+      - id: c
+        text: Inferring emotions from biometric data becomes banned in schools
+        target: Norms change
+      - id: d
+        text: The robot carrying parcels to the loading dock goes offline
+        target: Environment changes
+    why: >-
+      Objectives shift, secondary values are added, laws such as the EU AI Act
+      change norms, and infrastructure fails, which processes should outlive.
+
+  - id: agai-3atx2p
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [What to adapt]
+    section: "What to adapt"
+    prompt: Which are things that can be adapted in a multi-agent system?
+    options:
+      - id: a
+        text: The process model
+        correct: true
+      - id: b
+        text: The agent population
+        correct: true
+      - id: c
+        text: The assignment of responsibilities
+        correct: true
+      - id: d
+        text: The norms imposed by law
+        why: Legal norms are an exogenous reason to adapt, outside the organisation's control.
+    why: >-
+      The model should keep describing realistic scenarios, agents differ in
+      capabilities, and responsibilities should match those capabilities.
+
+  - id: agai-yce2cd
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [What to adapt]
+    section: "What to adapt"
+    prompt: >-
+      In the API cost monitoring example, a new agent that operates the
+      infrastructure takes over Stop service. Which further change keeps
+      responsibilities commensurate with capabilities?
+    options:
+      - id: a
+        text: Give the stop-service duty to that new agent
+        correct: true
+      - id: b
+        text: Leave the stop-service duty with the billing agent
+        why: The billing agent can no longer stop the service, so it would hold a duty it cannot carry out.
+      - id: c
+        text: Give the stop-service duty to the report agent
+        why: The report agent cannot stop the service either.
+    why: >-
+      The duty "if high impact, eventually stop service" moves from the billing
+      agent to the control plane agent, which has the capability.
+
+  - id: agai-gduat3
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [What to adapt]
+    section: "What to adapt"
+    statement: >-
+      With autonomous agents, the process model should be kept as a descriptive
+      model that matches realistic scenarios.
+    answer: true
+    why: >-
+      The model then describes what agents actually do and is revised when it
+      stops matching, as the lock fix revised the API cost monitoring net.
