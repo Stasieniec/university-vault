@@ -87,7 +87,7 @@ questions:
         text: A payments agent and a shipment agent coordinate freely
         why: A swarm leaves the agents to coordinate among themselves.
       - id: c
-        text: A Petri net sets which task follows which
+        text: A fixed workflow sets which task follows which
         correct: true
     why: >-
       Fine design granularity fixes in advance which task follows which, so how
@@ -132,8 +132,8 @@ questions:
         text: The sequence of activities performed for one case
         correct: true
     why: >-
-      Each case leaves a trace, such as acdeh for one compensation request, and
-      process mining discovers a model from many traces.
+      Each case leaves a trace, such as register, examine, check ticket, decide,
+      reject, and process mining discovers a model from many traces.
 
   - id: agai-gzhxht
     type: single
@@ -168,7 +168,7 @@ questions:
     options:
       - id: a
         text: "Parallelisation: both fire, each with its own copy of the token"
-        why: Parallelisation is one transition producing into two places, and firing never copies a token.
+        why: Parallelisation is one transition producing into two places; two transitions sharing one token cannot both fire.
       - id: b
         text: "Selection: firing one disables the other"
         correct: true
@@ -247,12 +247,12 @@ questions:
     options:
       - id: a
         text: It fires anyway and a violation is written to the log
-        why: The policy acts at runtime, before firing, so a failed check stops the transition.
+        why: The policy is checked at runtime, before firing, so a failed check stops the transition.
       - id: b
         text: The scheduler hands it to a different agent
         why: Normative control decides whether a transition may fire, regardless of which agent runs it.
       - id: c
-        text: Its firing is rejected and the tokens stay put
+        text: It is rejected and does not fire
         correct: true
     why: >-
       Policies attached to the execution model affect the runtime: a passing
@@ -405,7 +405,7 @@ questions:
       - Semantic memory
     pairs:
       - id: a
-        text: A session instantiated when a token reaches a task
+        text: A session instantiated when a task becomes enabled
         target: Working memory
       - id: b
         text: The chain of markings a process instance passed through
@@ -544,14 +544,14 @@ questions:
         text: A multi-agent system
         correct: true
       - id: d
-        text: A workflow that adapts within an instance to intermediate results
-        why: The workflow is static per instance; that limit is what raises the question of adaptivity.
+        text: A process model that can be changed while an instance is running
+        why: "The workflow is static per instance: execution paths are predefined, and that limit raises the question of adaptivity."
       - id: e
         text: Fully autonomous agents
         why: Its agents do the tasks the process hands them, so they are not fully autonomous.
     why: >-
       The scheduler makes it centralised, concurrent branches run in parallel, and
-      each instance follows a fixed model.
+      each instance follows a fixed model with predefined paths.
 
   - id: agai-3sqftg
     type: match
@@ -641,5 +641,4 @@ questions:
       model that matches realistic scenarios.
     answer: true
     why: >-
-      The model then describes what agents actually do and is revised when it
-      stops matching, as the lock fix revised the API cost monitoring net.
+      The model should describe what agents actually do in realistic scenarios.

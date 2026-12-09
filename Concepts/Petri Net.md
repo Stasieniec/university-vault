@@ -41,8 +41,8 @@ where:
 
 - **Four primitives:** chain (sequence), synchronisation (one transition waits for tokens from two places), parallelisation (one transition starts two branches), selection (two transitions compete for one token, firing one disables the other).
 - **Concurrency in the reachability graph:** two independent transitions form a diamond, firing in either order to the same marking. From $\{p_0\}$, $t_0$ gives $\{p_1, p_2\}$, then $t_1$ and $t_2$ in either order reach $\emptyset$.
-- **Design-time analysis:** search the reachability graph for undesirable states before running, such as a marking where nothing can fire while a duty is still open (the API cost monitoring example of AGAI-L13b, where a database lock is never returned).
-- **Normative control:** policies attached to the execution model decide at runtime whether a transition may fire.
+- **Design-time analysis:** search the reachability graph for undesirable states before running. (Added here: how it would catch the API cost monitoring problem of AGAI-L13b. A duty "eventually X" is violated when a reachable marking has no outgoing edges and X never happened on the way; there, whichever agent takes the never-returned database lock first leaves the other agent's duty open in a stuck marking.)
+- **Normative control:** policies attached to the execution model decide at runtime whether a transition may fire; if a policy fails, the transition is rejected.
 - **Tokens can carry data:** in Paprika a token holds data such as (@amy, msg) and references to knowledge-base entries; the chain of markings serves as the process's episodic memory.
 - **Process discovery:** a Petri net can be discovered from an event log of traces (van der Aalst); checking a log against the net is [[Conformance Checking]].
 

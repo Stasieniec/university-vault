@@ -13,8 +13,8 @@ status: complete
 > [!definition] Conformance checking
 > Using a process model to identify **deviations from expected behaviour** in an event log. An **alignment** pairs each trace with a run of the model; each step is a **match** (in both), a **log-only move** (happened, but not allowed by the model at that point) or a **model-only move** (required by the model, but missing from the log).
 
-> [!definition] Normative monitoring
-> Using process models to explore the operational space and detect **undesirable states under the norms**. It can happen at design time (**ex-ante**), on the model's reachable states, or against observed **execution traces** (**ex-post**).
+> [!definition] Normative monitoring (a related use of process models)
+> Using process models to explore the operational space and detect **undesirable states under the norms**: the norms say which states are acceptable, the process which states can be reached. It can happen at design time (**ex-ante**), on the model's reachable states, or against observed **execution traces** (**ex-post**).
 
 ## Intuition
 
@@ -25,7 +25,7 @@ status: complete
 
 No formula in the course. The worked alignment, with ≫ for "no step here" (the usual process-mining symbol):
 
-| | | | | |
+| | Step 1 | Step 2 | Step 3 | Step 4 |
 |---|---|---|---|---|
 | **Log** | Compose | Preview | Notify | ≫ |
 | **Model** | Compose | ≫ | Notify | Pin |
@@ -35,9 +35,9 @@ No formula in the course. The worked alignment, with ≫ for "no step here" (the
 
 ## Key Properties / Variants
 
-- **Ex-ante against ex-post:** design-time exploration of reachable states finds problems before they happen; checking execution traces finds what actually went wrong.
-- **Normative example:** a duty to deploy a service on a fixed-capacity VM. Deploying meets it; releasing the VM first leaves the duty active with no capacity, so it becomes impossible.
-- **For autonomous agents:** the process model becomes a descriptive model that should match realistic scenarios, so that monitoring stays meaningful.
+- **Ex-ante against ex-post:** design-time exploration of reachable states finds problems before they happen; checking execution traces finds what actually went wrong. (Added here: conformance checking asks "did the trace follow the model?", ex-post normative monitoring asks "did the trace meet the duties?".)
+- **Normative example:** a duty to deploy a service on a fixed-capacity VM. Deploying meets it; releasing the VM first leaves the duty active with no replacement capacity, so it becomes impossible.
+- **For autonomous agents:** the process model becomes a descriptive model that should match realistic scenarios, describing what agents actually do.
 
 ## Connections
 
