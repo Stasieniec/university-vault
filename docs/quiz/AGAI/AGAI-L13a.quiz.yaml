@@ -1,18 +1,17 @@
-# Lecture 13 part I (coding agents): the definition of a coding agent and
-# "ReAct where the environment is software and bash are the tools"; what is not
-# a coding agent (code completion, static workflows, AlphaCode's pipeline and
+# Lecture 13 part I (coding agents). The bank follows the note as rescoped for
+# the final exam (2026-12-09): the definition of a coding agent and "ReAct where
+# the environment is software and bash are the tools"; what is not a coding
+# agent (code completion, static workflows, AlphaCode's pipeline and
 # clustering, Agentless's pipeline and its point about fixed-pipeline
 # baselines); why code is a key area for LLMs and the naturalness of software;
 # SWE-agent and the Agent-Computer Interface; mini-swe-agent's loop (query,
 # parse, execute), its single bash tool, execution in fresh subprocesses, the
 # append-only message history, what the prompt's workflow does and does not
 # control; what Claude Code, Codex and OpenCode add.
-# Source: the lecture note named below. Deliberately avoided: the timeline's
-# years beyond SWE-bench's shift to solving issues, the compiler book and
-# 1950s languages, the tutorial's 30-second timeout and the 100+ providers of
-# LiteLLM, the exact wording of the mini.yaml prompt, AlphaCode's filtering on
-# example tests (outside the course material), and code-level detail that
-# belongs to the Lab 5 bank.
+# Source: the lecture note named below. Deliberately avoided: the timeline and
+# version dates, the compiler meaning of code generation, the tutorial's
+# timeout and LiteLLM, the exact wording of the mini.yaml prompt, and
+# code-level detail that belongs to the Lab 5 bank.
 course: AGAI
 lecture: AGAI-L13a
 title: "L13a Coding agents"
@@ -55,7 +54,7 @@ questions:
         why: Tests are run through the tools; they are part of the software environment.
       - id: b
         text: compiler passes
-        why: Compiler phases belong to the older, compiler meaning of code generation.
+        why: The definition names bash commands as the tools the agent acts with.
       - id: c
         text: bash commands
         correct: true
@@ -244,7 +243,7 @@ questions:
     difficulty: easy
     level: remember
     topics: [Coding Agent]
-    section: "Before 2020: software is natural"
+    section: "Why code became a key area for LLMs"
     statement: >-
       "On the Naturalness of Software" found that code is even more regular than
       natural language.
@@ -482,7 +481,7 @@ questions:
     level: remember
     topics: [Tool Calling]
     section: "The loop"
-    statement: Since mini-swe-agent v2, native tool calling is its default way of returning the command.
+    statement: mini-swe-agent now uses native tool calling by default to return the command.
     answer: true
     why: >-
       With native tool calling the command comes back in a structured field, so
