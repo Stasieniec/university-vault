@@ -149,8 +149,8 @@ questions:
     section: "Agentless"
     prompt: >-
       A paper credits its autonomous coding agent's high SWE-bench score to the
-      agent choosing its own steps. Which comparison would the Agentless authors
-      ask for first?
+      agent choosing its own steps. Following the point of Agentless, which
+      comparison should come first?
     options:
       - id: a
         text: The same agent run with a larger language model
@@ -250,9 +250,8 @@ questions:
       natural language.
     answer: true
     why: >-
-      People use simple, repetitive sentences despite the freedom of language,
-      and code is more regular still, so statistical language models can
-      predict it.
+      People use far simpler sentences than the language allows, and code is
+      more regular still, so statistical language models can predict it.
 
   - id: agai-vkddj7
     type: single
@@ -439,7 +438,7 @@ questions:
     options:
       - id: a
         text: The harness failed to enforce its own workflow
-        why: The harness has no control over which actions are chosen; there is nothing to enforce.
+        why: Nothing in the loop enforces the workflow; it is only a suggestion in the prompt.
       - id: b
         text: The workflow is a suggestion; the model picks each action
         correct: true
