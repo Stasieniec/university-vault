@@ -3,9 +3,8 @@
 # of Lab 3), context engineering and Claude Code's techniques, the five steps of
 # tool use, tool documentation, tool definition, Toolformer, the tool calling
 # flow, MCP, planning (the Paris hotel), and ReAct on the Carlo Rovelli question.
-# Source: the lecture note named below. Nothing here is keyed on the parts the
-# note labels as outside the lecture (Toolformer's loss formula, Lookup's
-# behaviour, cost of long prompts).
+# Source: the lecture note named below. The bank follows the note as rescoped
+# for the final exam (2026-12-09); every active question is answerable from it.
 course: AGAI
 lecture: AGAI-L08
 title: "L08 Tools, memory and planning"
@@ -178,9 +177,8 @@ questions:
         text: Needs someone to decide which facts count as relevant
         target: Note-taking
     why: >-
-      Truncation cuts at a token limit, trimming keeps the system prompt plus the
-      last N turns, summarisation lets the LLM compress, and notes need
-      maintenance.
+      Truncation cuts at a token limit and trimming removes what is judged less
+      useful. Summarisation lets the LLM compress, and notes need maintenance.
 
   - id: agai-fqwj2d
     type: truefalse
@@ -188,11 +186,11 @@ questions:
     level: understand
     topics: [Agent Memory]
     section: "Short-term memory: the growing prompt"
-    statement: Trimming keeps the system prompt plus the last N turns, so relevant facts from older turns can still be lost.
+    statement: Lab 3's trimming keeps the system prompt plus the last N steps, so relevant facts from older steps can still be lost.
     answer: true
     why: >-
-      Trimming always keeps the instructions and cuts the rest by age. A door the
-      agent saw ten steps ago is forgotten.
+      This trimming always keeps the instructions and cuts the rest by age. A
+      door the agent saw ten steps ago is forgotten.
 
   - id: agai-jhubu2
     type: truefalse

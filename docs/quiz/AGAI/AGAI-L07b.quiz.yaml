@@ -4,8 +4,9 @@
 # plan-and-solve, self-refine, self-consistency, best-of-N, tree of thoughts)
 # with their LLM call counts, reasoning teachers, DeepSeek-R1's RL formulation
 # and GRPO, and the open challenges.
-# Source: the lecture note named below. Nothing here is keyed on material the
-# note labels as outside the course (GRPO's exact formula, R1's later stages).
+# Source: the lecture note named below. The bank follows the note as rescoped
+# for the final exam (2026-12-09): every active question is answerable from its
+# body, and nothing is keyed on material the note labels as outside the course.
 course: AGAI
 lecture: AGAI-L07b
 title: "L07 Reasoning in LLMs"
@@ -94,8 +95,8 @@ questions:
         text: A large LLM picks up a new task from instructions or a few examples in its prompt.
         correct: true
     why: >-
-      Brown et al. (2020) showed that a sufficiently large model can pick up a
-      task from what is in its input alone, an early sign that performance can
+      A sufficiently large model can pick up a task from what is in its input
+      alone, with no change to its weights: an early sign that performance can
       improve at inference time.
 
   - id: agai-xt767d
@@ -107,8 +108,8 @@ questions:
     statement: In Snell et al.'s results, a larger generation budget at test time raised accuracy for every method.
     answer: true
     why: >-
-      Accuracy on competition maths climbed steadily as the budget doubled, for
-      every method. Spending compute at inference scales too.
+      Accuracy climbed steadily as the generation budget grew, for every
+      method. Spending compute at inference scales too.
 
   - id: agai-2a3bcp
     type: match

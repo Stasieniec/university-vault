@@ -77,10 +77,8 @@ So more context can mean worse answers.
 
 ## Long-term memory: a store outside the model
 
-Long-term memory saves information to a database and retrieves it later, in another session.
-
 > [!example] Long-term memory in the Coin House
-> The agent works in the same house every day. At the end of each day it writes records to an external store: the door map, the rooms where coins were seen, and a short lesson written by the LLM ("look in the kitchen first"). Next morning it retrieves the records most similar to a query about the house and adds them to its system prompt, so it walks straight to the right rooms.
+> The agent works in the same house every day. Each evening it writes records to an external store: the door map, the rooms where coins were seen, and a short lesson written by the LLM ("look in the kitchen first"). Next morning it retrieves the most similar records into its system prompt and walks straight to the right rooms.
 
 The door map and coin rooms are semantic memory. The lesson sits in two places: the four-type list puts stored lessons under procedural memory, while Lab 3 (and Reflexion, [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]]) calls such reflections episodic.
 
@@ -168,7 +166,7 @@ You have access to the following tools:
    Searches the internet for information
 ```
 
-The model writes its call as free text, which our code must find and parse. Every part can go wrong: no JSON, a tool that does not exist, a missing argument.
+The model writes its call as free text (for example a JSON object), which our code must find and parse. Every part can go wrong: no JSON, a tool that does not exist, a missing argument.
 
 **Native function (tool) calling.** Define each tool as a **JSON schema** (its name, description, and parameters with their types and descriptions) and pass it to the LLM API as a separate argument (`tools=...`). The model answers with a structured tool-call object instead of free text. Lab 3 used this. A model's output, for a weather tool:
 
@@ -220,14 +218,14 @@ Step 4 resends *all prior messages* because the model has no memory between the 
 
 ## MCP: one standard connection between applications and tools
 
-The integration problem: with $N$ LLM applications and $M$ tools, if every application writes its own integration for every tool, that is $N \times M$ pieces of glue code. An assistant that reaches Google Calendar, Slack, Teams and GitHub would need to learn each API's authentication and request format.
+With $N$ LLM applications and $M$ tools, if every application writes its own integration for every tool, that is $N \times M$ integrations, each with its own authentication and request format (Google Calendar, Slack, Teams, GitHub...).
 
 The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] is an open standard for how an LLM connects to tools, called the "USB-C port of AI" (one connector that fits every device). Each tool provider writes one **MCP server**, each application implements MCP once, and any application can use any server: $N + M$ instead of $N \times M$.
 
 The roles:
 
 - **MCP host**: the AI application. It contains the **AI model** (decides which tool to use) and an **MCP client** (talks MCP).
-- **MCP server**: a program that exposes tools (such as `send_slack_message` or `get_calendar_events`) in front of an external API. (In Lab 3, with the FastMCP library, a tool is a documented Python function with an `@mcp.tool` decorator.)
+- **MCP server**: a program that exposes tools (such as `send_slack_message` or `get_calendar_events`) in front of an external API. (With the FastMCP library, a server's tool is a documented Python function with an `@mcp.tool` decorator.)
 
 One request:
 
@@ -242,7 +240,7 @@ This is protocol-based tool discovery: the host learns which tools exist by aski
 
 ## Planning: putting reasoning, memory and tools together
 
-With reasoning ([[Chain-of-Thought Prompting|chain-of-thought]], see [[AGAI-L07b - Reasoning in LLMs|Lecture 7]]), memory and tools in place, the agent still has to decide which tools to use and which information to retrieve, in which order.
+With reasoning ([[Chain-of-Thought Prompting|chain-of-thought]], [[AGAI-L07b - Reasoning in LLMs|Lecture 7]]), memory and tools in place, the agent still has to decide what to use in which order.
 
 > [!definition] Planning
 > Deciding what to do, which tools and information are needed, and in what order, to achieve a goal.
@@ -250,7 +248,7 @@ With reasoning ([[Chain-of-Thought Prompting|chain-of-thought]], see [[AGAI-L07b
 > [!example] Book a hotel in Paris for at most 20 euros a night
 > A plan: (1) retrieve the user's budget and preferences from memory, (2) search for hotels in Paris, (3) retrieve prices, locations and ratings, (4) compare against the preferences, (5) present the best options, (6) book after the user's authorisation.
 
-Why is a plan hard to build up front? The agent does not know what its actions will return. Running the task:
+A plan is hard to build up front because the agent does not know what its actions will return:
 
 | Stage | Agent's activity |
 |---|---|
@@ -304,14 +302,14 @@ Correct. The thoughts decompose the question and pick the next action; the obser
 
 ## What to be able to answer
 
-- The four memory types and their agent versions; short-term against long-term memory.
-- Why the full history is a problem (context window, context rot); truncation, trimming, summarisation and note-taking with an advantage and a risk each.
-- Long-term memory's advantages and disadvantages (Coin House renovation); context engineering and Claude Code's three techniques.
-- Why an LLM can only show the intent to use a tool; the five steps of tool use; what good tool documentation looks like.
-- The three ways to define a tool; what a tool-call object contains; the five-step tool calling flow.
+- The four memory types; short-term against long-term memory.
+- Context window and context rot; the four short-term strategies with an advantage and a risk each.
+- Long-term memory's pros and cons; context engineering; Claude Code's three techniques.
+- Why an LLM only shows intent; the five steps of tool use; good tool documentation.
+- The three ways to define a tool; the tool calling flow.
 - Toolformer's four steps and why its data is self-supervised.
-- The N × M problem; MCP host, client and server; the MCP flow.
-- Planning and why plans break; ReAct's loop; standard, reason-only, act-only and ReAct on the Rovelli question.
+- N × M against N + M; MCP host, client and server; the MCP flow.
+- Planning and why plans break; ReAct against standard, reason-only and act-only.
 
 Full model answers are in the exam questions below.
 
@@ -373,9 +371,6 @@ Full model answers are in the exam questions below.
 > [!card]- What is memory, for an agent?
 > Information that can be retained or retrieved to guide decisions.
 
-> [!card]- Why must an LLM agent's memory be engineered?
-> The model sees only the messages sent with each call; it remembers nothing between calls.
-
 > [!card]- What is working memory, as implemented in an LLM agent?
 > The chat history continuously fed back to the LLM.
 
@@ -397,23 +392,14 @@ Full model answers are in the exam questions below.
 > [!card]- What is context rot?
 > As tokens in the context window increase, the model's ability to recall information from it decreases.
 
-> [!card]- Why is keeping the whole conversation in the prompt a problem even when it fits?
-> Context rot: recall from the context drops as it grows.
-
 > [!card]- What does truncation do to short-term memory?
 > Cuts all content beyond a fixed token limit.
 
 > [!card]- Which short-term memory strategy selectively removes content judged less useful, for example keeping only N messages?
 > Trimming.
 
-> [!card]- Why can truncation be worse than trimming?
-> Truncation drops content indiscriminately, including the system prompt; trimming keeps what is judged useful.
-
 > [!card]- What does trimming require that truncation does not?
 > Deciding what is relevant enough to keep.
-
-> [!card]- What is the main risk of summarising the history with the LLM?
-> Details are lost, and the summary can introduce errors.
 
 > [!card]- What does note-taking store as short-term memory?
 > Structured notes: important facts, decisions, progress and constraints.
@@ -430,20 +416,11 @@ Full model answers are in the exam questions below.
 > [!card]- How is context engineering defined?
 > Curating what goes into the limited context window from the evolving universe of possible information.
 
-> [!card]- What does good context engineering aim for, in Anthropic's words?
-> The smallest set of high-signal tokens that maximise the likelihood of the desired outcome.
-
 > [!card]- How does context engineering differ from prompt engineering?
 > Prompt engineering writes one prompt for one query; context engineering curates the context at every turn of an agent.
 
 > [!card]- What is compaction in Claude Code?
 > Summarising a long conversation so the agent continues from the summary.
-
-> [!card]- What is Claude Code's Auto Memory?
-> Persistent Markdown files that keep memory across sessions.
-
-> [!card]- What is a tool for an AI agent?
-> A function the agent can call, such as web search, a calculator or a code interpreter.
 
 > [!card]- Why does tool use need human support?
 > An LLM only produces text, so it can only show the intent to use a tool.
@@ -466,9 +443,6 @@ Full model answers are in the exam questions below.
 > [!card]- What is protocol-based tool discovery?
 > Tools offered through standardised interfaces, discovered at run time, as in MCP.
 
-> [!card]- In a native tool-call object, in what form are the arguments?
-> A JSON string the application must parse.
-
 > [!card]- What are the two ways an LLM can come to select the right tool?
 > Infer it from the tool's name and description, or be trained for tool calling.
 
@@ -487,23 +461,14 @@ Full model answers are in the exam questions below.
 > [!card]- Why does the second request in the tool calling flow include all prior messages?
 > The model has no memory between requests.
 
-> [!card]- What integration problem does MCP address?
-> N applications and M tools would need N × M separate integrations.
-
 > [!card]- How does MCP turn N × M integrations into N + M?
 > Each application implements MCP once and each tool provider writes one server.
 
 > [!card]- What is MCP often compared to?
 > A USB-C port for AI: one connector that fits every device.
 
-> [!card]- What is an MCP server?
-> A program that exposes a service's functionality, such as Slack's, through MCP.
-
 > [!card]- In MCP, what does the host contain?
 > The AI model, which decides which tool to use, and the MCP client.
-
-> [!card]- Which MCP request asks a server which tools it has?
-> tools/list.
 
 > [!card]- How is planning defined for an agent?
 > Deciding what to do, which tools and information are needed, and in what order to reach a goal.
@@ -516,9 +481,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- Name the three steps of the ReAct loop.
 > Thought, Action, Observation.
-
-> [!card]- In ReAct, what does the Thought step contribute?
-> Multi-step reasoning, as in chain-of-thought.
 
 > [!card]- In ReAct, what does the Observation step contribute?
 > The tool's output, added to the model's context.
@@ -538,12 +500,6 @@ Full model answers are in the exam questions below.
 > [!card]- True or false: trimming drops older messages purely because they exceed a fixed token limit.
 > **False.** That is truncation; trimming removes what is judged less useful.
 
-> [!card]- True or false: with native tool calling, the model executes the function and returns its result.
-> **False.** The model returns a tool call; the application executes it.
-
-> [!card]- True or false: Toolformer needs humans to label which tool calls are useful.
-> **False.** It filters calls by whether their results lower the loss on following text.
-
 > [!card]- True or false: long-term memory in an external store can be updated without retraining the LLM.
 > **True.** The store is separate from the model's weights.
 
@@ -552,9 +508,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- Multiple selection: which are disadvantages of summarisation as short-term memory? (A) Loses details (B) Can introduce errors (C) Cannot handle long histories (D) Removes the system prompt
 > **A and B.** Summaries handle long histories; dropping the system prompt is truncation's risk.
-
-> [!card]- Multiple selection: which are steps of Toolformer? (A) Sample candidate API calls in text (B) Execute them with the real tools (C) Ask humans to rank them (D) Fine-tune on text with the kept calls
-> **A, B and D.** C is wrong: filtering uses the model's loss.
 
 > [!card]- Multiple selection: which components appear in the MCP flow? (A) MCP host (B) MCP client (C) MCP server (D) A reward model
 > **A, B and C.** There is no reward model in MCP.

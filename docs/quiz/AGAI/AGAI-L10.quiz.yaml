@@ -1,12 +1,14 @@
 # Lecture 10: planning on the Paris hotel, ReAct against reason-only and
-# act-only (the Rovelli question), ReAct in 2023 and today, Reflexion (modules,
-# memories, verbal RL, its three examples), MCP (roles, capabilities, JSON-RPC),
-# reasons for multi-agent systems, orchestration dimensions, CAMEL, MetaGPT,
-# A2A (Agent Card, task states, the four phases), MCP and A2A together, and the
-# harness and its gate.
-# Source: the lecture note named below. Nothing here is keyed on the note's own
-# worked answers (CAMEL and MetaGPT placed on the dimensions, rule in the prompt
-# against rule in the gate), and nothing points at an Assignment 2 design.
+# act-only, ReAct at first and today, Reflexion (modules, memories, verbal RL,
+# internal and external feedback), MCP (roles, capabilities, JSON-RPC), reasons
+# for multi-agent systems, orchestration dimensions, CAMEL, MetaGPT, A2A (Agent
+# Card, task states, the four phases), MCP against A2A, and the harness and its
+# gate.
+# Source: the lecture note named below. The bank follows the note as rescoped
+# for the final exam (2026-12-09); questions on material the note no longer
+# covers (the Assignment 2 scoring) are retired. Nothing here is keyed on the
+# note's own worked answers (CAMEL and MetaGPT placed on the dimensions, rule
+# in the prompt against rule in the gate).
 course: AGAI
 lecture: AGAI-L10
 title: "L10 ReAct, Reflexion, MCP and multi-agent systems"
@@ -97,7 +99,7 @@ questions:
         correct: true
       - id: b
         text: Access to a search tool on Wikipedia
-        why: Act-only already calls Search and Lookup on Wikipedia.
+        why: Act-only already calls Wikipedia search tools.
       - id: c
         text: Observations that bring tool results into context
         why: Act-only receives observations too. It has no plan for what to do with them.
@@ -304,7 +306,7 @@ questions:
         why: That restates the failure signal without a specific lesson the actor can use.
     why: >-
       Reflexion's value is turning a bare failure signal into a specific lesson,
-      here that order matters, which the next version then checks.
+      here that the order of the parentheses matters as well as their counts.
 
   - id: agai-62ywgp
     type: single
@@ -769,6 +771,7 @@ questions:
       hands the decision to the person the assistant works for.
 
   - id: agai-sunmmv
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember

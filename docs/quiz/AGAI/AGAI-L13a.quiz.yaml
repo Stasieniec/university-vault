@@ -431,8 +431,9 @@ questions:
     topics: [Coding Agent, ReAct]
     section: "Reasoning: the prompt suggests, the model decides"
     prompt: >-
-      mini-swe-agent's prompt recommends six steps, starting with a script that
-      reproduces the issue. A run skips the script and edits the file at once.
+      mini-swe-agent's prompt recommends six steps, including a script that
+      reproduces the issue before any edit. A run skips the script and edits
+      the file at once.
       What does this show?
     options:
       - id: a

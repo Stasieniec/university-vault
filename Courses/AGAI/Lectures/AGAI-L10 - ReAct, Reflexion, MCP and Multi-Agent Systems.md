@@ -351,9 +351,6 @@ Full model answers are in the exam questions below.
 > [!card]- What is open-loop planning?
 > Writing a plan once without acting or checking it against the world.
 
-> [!card]- What goes wrong with actions but no plan, on a hotel booking?
-> It books the first search result without checking it fits the request.
-
 > [!card]- Why does reason-only prompting fail on a multi-hop question?
 > The needed fact is not in its context, so it makes one up.
 
@@ -363,17 +360,14 @@ Full model answers are in the exam questions below.
 > [!card]- What do the Thoughts contribute in ReAct?
 > They decompose the goal and track what is still missing.
 
-> [!card]- What do the Observations contribute in ReAct?
-> Real facts from tools, replacing guessed ones.
-
 > [!card]- How was ReAct implemented in the original paper?
 > Few-shot prompting: an instruction, action descriptions and example traces.
 
 > [!card]- Why does a few-shot ReAct prompt need clear tool descriptions?
 > The model knows a tool only from its description and inputs.
 
-> [!card]- What plumbing did prompt-based ReAct code do by hand?
-> Parse the output, check for the Action keyword, call a Wikipedia API wrapper.
+> [!card]- How does native tool calling differ from prompt-based ReAct?
+> The API returns structured tool calls, so no hand parsing of text.
 
 > [!card]- Name the four ways ReAct is used in practice today.
 > Toolformer, native tool calling, SFT and RL (DeepSeek-R1, GRPO), the harness.
@@ -390,17 +384,14 @@ Full model answers are in the exam questions below.
 > [!card]- What does Reflexion's self-reflection module do?
 > Turns feedback into natural-language lessons and stores them in episodic memory.
 
-> [!card]- What can judge an outcome as Reflexion's evaluator?
-> Exact match, heuristics, a human or an LLM.
-
 > [!card]- In Reflexion, what is short-term and what is long-term memory?
 > Short-term: the current trajectory. Long-term: the stored reflections (experience).
 
+> [!card]- How does Reflexion's actor use the stored reflections?
+> It reads them at the start of each new trial.
+
 > [!card]- Why is Reflexion called verbal reinforcement learning?
 > It improves from feedback over trials, but the update is text in memory, weights fixed.
-
-> [!card]- When does Reflexion's trial loop stop?
-> When the evaluator passes the attempt or the maximum number of trials is reached.
 
 > [!card]- In Reflexion, what distinguishes internal from external feedback?
 > Internal comes from the evaluator; external comes from the environment, such as a reward.
@@ -408,23 +399,17 @@ Full model answers are in the exam questions below.
 > [!card]- What does the Model Context Protocol standardise?
 > How an LLM connects to tools.
 
-> [!card]- What was the problem before MCP?
-> Every application needed custom integration code for every service.
+> [!card]- Why does MCP cut integration work?
+> Service code sits behind each server; the host speaks one protocol to all.
 
-> [!card]- What is the MCP host?
-> The AI application, containing the model and the MCP clients.
-
-> [!card]- How many servers does one MCP client talk to?
-> One; typically a host creates one client per server.
+> [!card]- How does an MCP client differ from an MCP server?
+> The client is a connection inside the host; the server exposes and executes capabilities.
 
 > [!card]- Name the three capabilities an MCP server can expose.
 > Tools, resources, prompts.
 
 > [!card]- Which MCP method lists the tools a server offers?
 > tools/list.
-
-> [!card]- Which MCP method runs a tool?
-> tools/call.
 
 > [!card]- What message format does MCP use?
 > JSON-RPC 2.0: requests with method and params, responses with result or error.
@@ -438,23 +423,14 @@ Full model answers are in the exam questions below.
 > [!card]- What question does the topology dimension of orchestration answer?
 > Who has authority to assign tasks, coordinate and control execution.
 
-> [!card]- What question does the adaptivity dimension of orchestration answer?
-> How the execution plan is determined: predefined or adapted to intermediate results.
-
-> [!card]- What are the disadvantages of centralised orchestration?
-> Bottlenecks and a single point of failure.
+> [!card]- Why is static orchestration easier to debug than dynamic?
+> Its execution paths are predefined, so runs are predictable and reproducible.
 
 > [!card]- What are the disadvantages of decentralised orchestration?
 > Complex coordination and consistency problems.
 
-> [!card]- What is the cost of parallel execution in a multi-agent system?
-> Synchronisation and aggregation overhead.
-
 > [!card]- What question motivated CAMEL?
 > Can agent-agent communication replace human feedback?
-
-> [!card]- How do CAMEL's agents become specialised?
-> They role-play assigned roles, such as AI user and AI assistant.
 
 > [!card]- What fixes the roles and flow of work in MetaGPT?
 > SOPs: the standardised operating procedures of a software team.
@@ -480,9 +456,6 @@ Full model answers are in the exam questions below.
 > [!card]- Which A2A task state lets the remote agent ask the client a question?
 > Input-required.
 
-> [!card]- What are the four phases of an A2A exchange?
-> Discovery, authentication, task communication, task execution.
-
 > [!card]- How does A2A differ from MCP in what it connects?
 > MCP connects an agent to its tools; A2A connects agents to other agents.
 
@@ -504,12 +477,6 @@ Full model answers are in the exam questions below.
 > [!card]- True or false: Reflexion updates the actor model's weights after every failed trial.
 > **False.** Only the memory of reflections is updated; weights stay fixed.
 
-> [!card]- True or false: An MCP host typically creates one client per server it connects to.
-> **True.** A client is a connection to a single server.
-
-> [!card]- True or false: Dynamic orchestration is easier to debug than static orchestration.
-> **False.** Static orchestration is predictable and easier to debug.
-
 > [!card]- True or false: In A2A, the client sees the remote agent's private reasoning.
 > **False.** The remote agent is opaque: the client sees only its card and answers.
 
@@ -521,9 +488,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- Multiple selection: which are advantages of a centralised topology? (a) easier coordination (b) resilience (c) easier monitoring (d) no single point of failure
 > (a), (c).
-
-> [!card]- Multiple selection: which belong to an A2A Agent Card? (a) capabilities (b) communication endpoint (c) security requirements (d) the agent's private reasoning
-> (a), (b), (c).
 
 ## Links
 

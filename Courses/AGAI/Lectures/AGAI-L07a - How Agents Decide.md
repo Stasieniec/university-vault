@@ -45,7 +45,7 @@ On the classical view (Aristotle), thinking rationally means following irrefutab
 > [!definition] Rational agent (Russell and Norvig)
 > "A **rational agent** is one that acts so as to achieve the best outcome, or when there is uncertainty, the best expected outcome."
 
-Logic handles the first half of this definition. Probability and utility handle the "when there is uncertainty" clause.
+Logic handles the first half; probability and utility handle the uncertainty clause.
 
 ## Knowledge-based agents
 
@@ -162,18 +162,18 @@ So an agent **decides depending on the probabilistic predictions about action ou
 
 ### Probabilistic inference
 
-Where do the probabilistic predictions come from? The symbolic picture stays, with one change: **the knowledge base is a probability distribution** (over possible worlds), and the inference engine uses **Bayes' rule and other rules of probability to compute queries**.
+The predictions come from a symbolic picture with one change: **the knowledge base is a probability distribution** (over possible worlds), and the inference engine uses **Bayes' rule and other rules of probability to compute queries**.
 
 ## Taking stock: how symbolic agents decide
 
-- Symbolic AI agents **decide what to do through reasoning**. They are **rational** by reasoning logically, and **reasoning in symbolic AI is inference in a knowledge base**.
-- The two challenges of deciding this way:
-  - **representing the environment sufficiently well to reason about it** (frame, qualification, grounding);
-  - **finding efficient inference algorithms that result in workable plans** (model checking against theorem proving).
+Symbolic AI agents **decide what to do through reasoning**: they are rational by reasoning logically, and **reasoning in symbolic AI is inference in a knowledge base**. The two challenges:
+
+- **representing the environment sufficiently well to reason about it** (frame, qualification, grounding);
+- **finding efficient inference algorithms that result in workable plans** (model checking against theorem proving).
 
 ## Subsymbolic agents
 
-**Are rational agents always symbolic AI agents?** No. An AI agent is still the perceive-act box of [[Intelligent Agent|Russell and Norvig]]: percepts come in through sensors, actions go out through actuators, and something in between decides. That something can be **symbolic** or **subsymbolic**.
+**Are rational agents always symbolic AI agents?** No. An AI agent is the perceive-act box of [[Intelligent Agent|Russell and Norvig]] (sensors in, actuators out), and what decides in between can be **symbolic** or **subsymbolic**.
 
 > [!definition] Subsymbolic AI agents (Onnes)
 > - **Represent knowledge implicitly** by **learning from experience or data**: information is encoded in numerical parameters or distributed patterns, which are adjusted to improve performance.
@@ -193,37 +193,35 @@ Each approach is strong where the other is weak:
 | | Symbolic | Subsymbolic |
 |---|---|---|
 | Knowledge | explicit, in a KB | implicit, learned |
-| Decides by | inference in the KB | output of a learned function |
-| Strengths | strong **reasoning**, **interpretable** | **generalises well**, **less knowledge engineering** |
-| Weakness | **fragile in new settings** | **hard to interpret** |
-| Grounding | open (sensors? learning rules?) | via percepts, not trivial |
+| Decides by | inference | learned function |
+| Strengths | strong reasoning, interpretable | generalises, less engineering |
+| Weakness | fragile in new settings | hard to interpret |
+| Grounding | open question | via percepts, not trivial |
 
-Why symbolic agents are fragile (an explanation from outside the course material): their axioms cover only what the designer anticipated, and a new situation leaves the inference engine with nothing to work from.
+Why symbolic agents are fragile (outside the course material): their axioms cover only what the designer anticipated.
 
-The obvious move is a **hybrid agent** combining the two. Onnes asks: **are LLMs the step we needed to combine symbolic and subsymbolic approaches?** She leaves it open. Arguments either way (outside the course material): for, an LLM is subsymbolic inside (learned parameters) but works with symbols outside (language, code, reasoning written as text); against, its reasoning has none of the guarantees of an inference engine, and it is as hard to interpret as any neural network.
+("Less engineering" means less knowledge engineering: less hand-writing of axioms.) The obvious move is a **hybrid agent** combining the two. Onnes asks: **are LLMs the step we needed to combine symbolic and subsymbolic approaches?** She leaves it open. Arguments either way (outside the course material): for, an LLM is subsymbolic inside (learned parameters) but works with symbols outside (language, code, written reasoning); against, its reasoning has none of the guarantees of an inference engine, and it is as hard to interpret as any neural network.
 
 ## Agentic AI: AI agents in a multi-agent setting?
 
-Onnes ends by asking whether **agentic AI could be AI agents in a multi-agent setting**: several AI agents around an orchestrator, each an agent in Russell and Norvig's sense. She leaves the agent box (sensors, program, actuators, environment) blank as an exercise. One way to fill it in for an LLM-based agent (outside the course material):
+Onnes ends by asking whether **agentic AI could be AI agents in a multi-agent setting**: several AI agents around an orchestrator, each an agent in Russell and Norvig's sense. She leaves the agent box blank as an exercise. One way to fill it in for an LLM-based agent (outside the course material):
 
-- **Sensors:** text that reaches it: user messages, tool results, messages from the orchestrator and other agents.
-- **Agent program:** the LLM plus its harness (prompt, memory, planning, guardrails).
+- **Sensors:** incoming text (user, tool results, other agents).
+- **Agent program:** the LLM plus its harness (prompt, memory, planning).
 - **Actuators:** tool calls, generated text, messages to other agents.
-- **Environment:** the user, tools and files, and **the other agents**, which it cannot fully observe or predict.
+- **Environment:** the user, tools, and **the other agents**.
 
-If agentic AI is a [[Multi-Agent System|multi-agent system]], the key question from the start applies: what dynamics emerge between the agents? How each one decides (symbolically, subsymbolically or as a hybrid) is what lets us hypothesise about them. A reading of her opening question that fits this framing (not hers): the single AI agent is the building block and agentic AI is several of them with an orchestrator, so the two are not opposites.
+If agentic AI is a [[Multi-Agent System|multi-agent system]], the key question from the start applies: what dynamics emerge between the agents? How each one decides is what lets us hypothesise about them. A reading of her opening question that fits (not hers): the single AI agent is the building block of agentic AI, so the two are not opposites.
 
 ## What to be able to answer
 
-- Why how individual agents decide matters for multi-agent dynamics; the autonomous agent against the agentic workflow.
-- A knowledge-based agent: KB against inference engine, what each holds, why they are separated, the three things it enables.
-- Syntax, semantics, entailment; the definition of entailment; why a KB does or does not entail a sentence.
-- Model checking against theorem proving, and why proofs can be more efficient.
-- The three steps of planning by inference.
-- The knowledge representation challenge; the frame and qualification problems and how they differ; belief state; grounding.
+- Why individual decisions matter for multi-agent dynamics; autonomous agent against agentic workflow.
+- KB against inference engine: what each holds, why they are separated, the three promises.
+- Syntax, semantics, entailment; why a KB does or does not entail a sentence.
+- Model checking against theorem proving; the three steps of planning by inference.
+- The knowledge representation challenge; frame against qualification problem; belief state; grounding.
 - The two sources of uncertainty; decision theory; the MEU principle; why beliefs alone can change a decision.
-- Subsymbolic agents; symbolic against subsymbolic strengths and weaknesses; whether LLMs are hybrids.
-- Agentic AI as AI agents in a multi-agent setting.
+- Symbolic against subsymbolic agents; whether LLMs are hybrids; agentic AI as a multi-agent setting.
 
 Full model answers are in the exam questions below.
 
@@ -268,7 +266,7 @@ Full model answers are in the exam questions below.
 > [!exam]- Onnes asks whether agentic AI is "AI agents in a multi-agent setting". (a) Describe one LLM-based agent in an agentic AI system in terms of sensors, agent program, actuators and environment. (b) Why does this framing matter for the key question of multi-agent systems? (c) Are the autonomous agent and the agentic workflow two opposite approaches?
 > **Key points:** sensors: incoming text; program: LLM plus harness; actuators: tool calls, text, messages; environment: users, tools and the other agents; key question: what dynamics emerge, and knowing how each agent decides helps hypothesise about them; autonomous agent: agents govern the workflow (one AI agent with tools); agentic workflow: the workflow governs the agents (several agents around an orchestrator); Onnes leaves it open, one reading: agentic AI is built from AI agents.
 >
-> (a) Sensors: the text that reaches the agent (user messages, tool results, messages from the orchestrator and other agents). Agent program: the LLM with its harness (prompt, memory, planning, guardrails). Actuators: tool calls, generated text and messages to other agents. Environment: the user, tools and files, and the other agents.
+> (a) Onnes leaves the parts blank; one defensible filling: sensors are the incoming text (user messages, tool results, messages from other agents); the agent program is the LLM with its harness (prompt, memory, planning); actuators are tool calls, generated text and messages to other agents; the environment is the user, the tools and the other agents.
 >
 > (b) If agentic AI is a multi-agent system, its key question applies: what dynamics can emerge between agents? Knowing how each agent decides, by logical inference, by expected utility or by a learned function, helps form hypotheses about those dynamics.
 >
@@ -291,9 +289,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- Give Russell and Norvig's definition of a rational agent.
 > One that acts to achieve the best outcome or, under uncertainty, the best expected outcome.
-
-> [!card]- On the logical view, what is a rational decision?
-> A conclusion about what to do that follows from given premises.
 
 > [!card]- Why separate the knowledge base from the inference engine?
 > The same domain-independent engine works for any domain; only knowledge and goals change.
@@ -337,9 +332,6 @@ Full model answers are in the exam questions below.
 > [!card]- How do the frame problem and the qualification problem differ?
 > Frame: what an action leaves unchanged. Qualification: the exceptions to what an action does.
 
-> [!card]- Why does the qualification problem persist however careful the designer is?
-> The exceptions to a rule about actions never run out.
-
 > [!card]- Define a belief state, in Onnes's wording.
 > A representation of the set of all possible current states of the world.
 
@@ -348,9 +340,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- What question does the grounding problem ask?
 > How do we know what is in the agent's KB is true in the real world?
-
-> [!card]- Which two candidate links between mind and world does Onnes raise for grounding?
-> The agent's sensors and learning rules.
 
 > [!card]- Name the two sources of uncertainty an agent must handle.
 > Partial observability and nondeterminism.
@@ -399,9 +388,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- What are the strengths of subsymbolic agents?
 > They generalise well and need less knowledge engineering.
-
-> [!card]- What is the weakness of subsymbolic agents?
-> They are hard to interpret.
 
 > [!card]- What open question does Onnes ask about LLMs and hybrid agents?
 > Are LLMs the step needed to combine symbolic and subsymbolic approaches?

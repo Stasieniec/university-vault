@@ -91,7 +91,7 @@ Agentless asks: **do we actually need an autonomous coding agent to solve reposi
 2. **Generate patches:** propose candidate fixes.
 3. **Select** the best patch.
 
-Its point is about evaluation, and it does not say agents are useless. Agentless is a proof of concept that **before attributing performance to agentic autonomy, we should compare against a strong, simple, fixed LLM pipeline**. If a fixed pipeline scores about as well as an agent on a benchmark such as [[SWE-bench]], the agent's score shows what the model can do and says little about the value of letting it choose its own steps (the caution about leaderboards from [[AGAI-L11 - Agentic AI Evaluation|Lecture 11]]).
+Its point is about evaluation. In the lecture's reading it does not say agents are useless: Agentless is a proof of concept that **before attributing performance to agentic autonomy, we should compare against a strong, simple, fixed LLM pipeline**. If a fixed pipeline scores about as well as an agent on a benchmark such as [[SWE-bench]], the agent's score shows what the model can do and says little about the value of letting it choose its own steps (the caution about leaderboards from [[AGAI-L11 - Agentic AI Evaluation|Lecture 11]]).
 
 | System | Who picks the next step | Model reads feedback? |
 |---|---|---|
@@ -112,9 +112,9 @@ Why language models handle code well at all comes from **"On the Naturalness of 
 
 ## SWE-agent and the Agent-Computer Interface
 
-[[SWE-bench]] (a benchmark of real GitHub issues) changed the task from *generate code* to *solve an issue in a real repository*. SWE-agent starts from the observation that **code generation alone is insufficient for real GitHub issues**: real software engineering means finding the relevant code, understanding its context, editing files, running tests and iterating. Can an LLM work with a computer like that?
+[[SWE-bench]] (a benchmark of real GitHub issues, the first widely adopted coding agent benchmark) changed the task from *generate code* to *solve an issue in a real repository*. SWE-agent starts from the observation that **code generation alone is insufficient for real GitHub issues**: real software engineering means finding the relevant code, understanding its context, editing files, running tests and iterating. Can an LLM work with a computer like that?
 
-Its answer is the **Agent-Computer Interface (ACI)**: a layer between the LM agent and the computer, designed for a language model the way a user interface is designed for a person.
+Its answer is the **Agent-Computer Interface (ACI)**: a layer between the LM (language model) agent and the computer, designed for a language model the way a user interface is designed for a person.
 
 ```
              LM-friendly commands
@@ -133,11 +133,11 @@ Modern LLMs are increasingly capable of using **standard developer tools directl
 
 - about **100 lines** of core agent code;
 - **bash** as the main computer interface;
-- minimal abstractions and scaffolding;
+- minimal abstractions and scaffolding (code built around the model);
 - a simple action-observation loop;
 - easier to understand, modify, debug and research, with strong performance despite the simplicity.
 
-It is the course's example because it is simple, fully open source and competitive on leaderboards; Claude Code, Codex, OpenCode and SWE-agent are complex or tied to one provider's models.
+It is a good agent to take apart because it is simple, fully open source, competitive on leaderboards and able to run different models. Codex is a black box, Claude Code is complex, both are tied to their provider's models, and OpenCode and SWE-agent are complex.
 
 ### The loop
 
@@ -170,15 +170,20 @@ while True:
 
 - **Query (the model):** sends the message list to an LLM API and returns the reply text.
 - **Parse:** the model writes some explanation, then its command inside markers (triple backticks, or tags such as `<bash_action>ls</bash_action>`), and a regular expression pulls it out. With native [[Tool Calling|tool calling]] the API returns the command in a structured field, so nothing needs parsing; mini-swe-agent now uses that by default.
-- **Execute (the environment):** runs the command in a shell and returns what it printed, errors included.
+- **Execute (the environment):** runs the command in a shell (Python's `subprocess` module, with a timeout) and returns what it printed, errors included.
 
 The real mini-swe-agent ends when the model runs `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`, and step and cost limits stop runaway runs. [[AGAI-Lab05 - Coding Agents and Exam Revision|Lab 5]] covers its classes, ending conditions and prompt variants.
 
 ### Tools: everything is a shell command
 
-mini-swe-agent deliberately exposes **a single tool, bash**. There are no dedicated `read_file`, `edit_file`, `search` or `run_tests` tools. Everything is a shell command: inspecting (`cat`, `grep`, `find`), editing (`sed`, heredocs, Python scripts), testing (`pytest`) and git (`git diff`).
+mini-swe-agent deliberately exposes **a single tool, bash**. There are no dedicated `read_file`, `edit_file`, `search` or `run_tests` tools. Everything is a shell command:
 
-**Execution:** each command runs **independently in a new subprocess** (a fresh shell). Its stdout and stderr (normal and error output) and its **return code** (0 for success, anything else for failure) become the observation. (From mini-swe-agent's own prompt:) because every command starts a fresh shell, a `cd` in one command is gone by the next, so commands chain it themselves (`cd /path && ls`). Changes to files persist, since they live on disk.
+- **inspect:** `cat` (print a file), `grep` (search text in files), `find` (find files);
+- **edit:** `sed` (rewrite lines), heredocs (shell syntax that writes multi-line text into a file), Python scripts;
+- **test:** `pytest` (Python's test runner), build commands;
+- **git:** `git diff`, `git status`.
+
+**Execution:** each command runs **independently in a new subprocess** (a fresh shell). Its stdout and stderr (normal and error output) and its **return code** (0 for success, anything else for failure) become the observation. (From mini-swe-agent's own prompt, outside the course material:) because every command starts a fresh shell, a `cd` in one command is gone by the next, so commands chain it themselves (`cd /path && ls`). Changes to files persist, since they live on disk.
 
 ### Memory: the message list is the trajectory
 
@@ -192,7 +197,16 @@ In [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]]'s terms this is the growi
 
 ### Reasoning: the prompt suggests, the model decides
 
-The loop is **software-defined** (written in code), but what happens inside it is not. The prompt gives the model a role, the task and a **recommended workflow**: analyse the codebase, write a script that reproduces the issue, edit the source, verify by rerunning the script, test edge cases, submit. It also asks for step-by-step reasoning text with every response.
+The loop is **software-defined** (written in code), but what happens inside it is not. The initial prompt gives the model a role ("a helpful assistant that can interact with a computer"), the task, and a **recommended workflow**:
+
+1. analyse the codebase by finding and reading relevant files;
+2. create a script that reproduces the issue;
+3. edit the source code to resolve it;
+4. verify the fix by running the script again;
+5. test edge cases;
+6. submit with `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`, after which the agent cannot continue.
+
+It also explicitly encourages reasoning: the workflow should be done step by step, and every response should include reasoning text explaining what the model is doing.
 
 The workflow is only a suggestion. Neither the prompt nor the loop decides **which actions the model selects or how many cycles it runs** (apart from the step and cost limits): the LLM chooses each next action from the accumulated trajectory, and may skip, repeat or reorder steps. That is the difference from the static workflow above, whose four steps are enforced by code.
 
@@ -201,7 +215,7 @@ The workflow is only a suggestion. Neither the prompt nor the loop decides **whi
 Production coding agents put more into the [[Agent Harness|harness]] (the software around the model: the loop, tools, memory and checks). They differ from mini-swe-agent in three places:
 
 - **Tools:** **multiple semantically distinct tools**. Claude Code separates file operations, search, shell execution, web access, code intelligence, and orchestration such as creating **subagents** (other agent instances it hands a subtask to).
-- **Memory:** they **actively manage context** as trajectories grow. Claude Code automatically compacts long conversations and keeps persistent project-level memory; OpenCode replaces older context with structured summaries while keeping the recent conversation.
+- **Memory:** they **actively manage context** as trajectories grow. Claude Code automatically compacts long conversations (replaces older parts with a summary, the summarisation strategy of [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]]) and keeps persistent project-level memory; OpenCode also compacts, replacing older context with structured summaries while keeping the recent conversation.
 - **The loop:** the same loop, plus subagent delegation, **permission and security checks** before actions run (Lecture 10's gate: code that sees every tool call and allows, blocks or asks), and retry and error handling.
 
 | | mini-swe-agent | Claude Code, Codex, OpenCode |
@@ -218,7 +232,7 @@ So mini-swe-agent is **not fundamentally a different kind of agent**. It strips 
 - AlphaCode's four steps and why it clusters; Agentless's three steps and its point about baselines.
 - Why code is a key area for LLMs; the naturalness of software.
 - SWE-agent's motivation and the Agent-Computer Interface; why mini-swe-agent can drop it.
-- mini-swe-agent's loop (query, parse, execute), its single tool, how commands run, its memory, and what the prompt does and does not control.
+- mini-swe-agent's loop (query, parse, execute), its single tool, how commands run, its memory, what its prompt contains and what it does and does not control.
 - What Claude Code, Codex and OpenCode add to the same loop.
 
 Full model answers are in the exam questions below.
@@ -237,7 +251,14 @@ Full model answers are in the exam questions below.
 >
 > (a) Instead of giving an LLM a shell and letting it decide, Agentless runs a fixed pipeline: localise where the bug is, generate candidate patches, select the best patch. The LLM fills each step; it never chooses which step comes next.
 >
-> (b) A high score alone does not show that the agent's autonomy is what helps. The same model in a strong, simple, fixed pipeline might score about as well, in which case the score reflects the model's ability more than the agentic design. Agentless is a proof of concept that before attributing performance to agentic autonomy, one should compare against such a pipeline. It does not say agents are useless: the comparison may well show the agent ahead.
+> (b) A high score alone does not show that the agent's autonomy is what helps. The same model in a strong, simple, fixed pipeline might score about as well, in which case the score reflects the model's ability more than the agentic design. Agentless is a proof of concept that before attributing performance to agentic autonomy, one should compare against such a pipeline. In the lecture's reading it does not say agents are useless: the comparison may well show the agent ahead.
+
+> [!exam]- (a) Give two reasons why code became a key investment area for LLMs. (b) What did "On the Naturalness of Software" find, and why does it matter for language models of code?
+> **Key points:** knowledge work can be expressed as code (software engineering, research, data analysis, visualisation); code can be verified automatically, ideal to train; code is very regular, even more so than natural language; regular means predictable, which language models capture.
+>
+> (a) Much knowledge work can be expressed as code (software engineering, research, data analysis, visualisation), so a good code model does far more than programming. And code can be verified automatically, by running it or its tests, which gives a training signal without human graders: ideal to train on.
+>
+> (b) Natural language allows immense freedom, yet people use far simpler sentences than Shakespeare's. Hindle et al. asked whether software is the same and found that code is also very regular, even more so than natural language. Regular text is predictable, and statistical language models are built to learn predictable patterns, so code is a natural fit for them.
 
 > [!exam]- (a) What problem did SWE-agent address, and what is its Agent-Computer Interface? (b) Why does mini-swe-agent manage without one?
 > **Key points:** code generation alone is insufficient for real GitHub issues: find relevant code, understand context, edit, run tests, iterate; ACI: layer between LM agent and computer with LM-friendly commands (navigate, search, view, edit lines) and LM-friendly feedback; modern LLMs can use standard developer tools directly, so bash suffices; about 100 lines, as performant.
@@ -287,6 +308,9 @@ Full model answers are in the exam questions below.
 > [!card]- What are the four steps of AlphaCode's pipeline?
 > Pretrain and fine-tune, generate many programs, cluster by output, select from different clusters.
 
+> [!card]- How does AlphaCode form its clusters?
+> Programs producing similar outputs are grouped into behavioural clusters.
+
 > [!card]- Why does AlphaCode select programs from different clusters?
 > So the few submissions cover different behaviours instead of copies of one solution.
 
@@ -295,6 +319,9 @@ Full model answers are in the exam questions below.
 
 > [!card]- What are the three steps of Agentless?
 > Localise the bug, generate patches, select the best patch.
+
+> [!card]- What question does Agentless ask?
+> Do we need an autonomous agent to solve repository-level software engineering problems?
 
 > [!card]- What is the lesson of Agentless for evaluating coding agents?
 > Compare against a strong, simple, fixed LLM pipeline before crediting agentic autonomy.
@@ -311,6 +338,9 @@ Full model answers are in the exam questions below.
 > [!card]- Why does the regularity of code suit language models?
 > Regular text is predictable, and statistical language models learn predictable patterns well.
 
+> [!card]- What did SWE-bench change about the coding task?
+> It moved from generating code to solving an issue in a real repository.
+
 > [!card]- Why did SWE-agent argue code generation is not enough for GitHub issues?
 > Real engineering needs finding code, understanding context, editing, running tests, iterating.
 
@@ -320,20 +350,35 @@ Full model answers are in the exam questions below.
 > [!card]- Why could mini-swe-agent drop SWE-agent's custom interface?
 > Modern LLMs can use standard developer tools, such as bash, directly.
 
+> [!card]- What makes mini-swe-agent minimal?
+> About 100 lines of core code, bash only, minimal scaffolding, a simple action-observation loop.
+
 > [!card]- What are the three calls inside a coding agent's loop, as in mini-swe-agent?
 > Query the model, parse the action, execute it.
 
 > [!card]- Why does native tool calling make the parse step unnecessary?
 > The API returns the command in a structured field instead of free text.
 
+> [!card]- How does mini-swe-agent execute each command?
+> Independently, in a new subprocess (a fresh shell).
+
 > [!card]- Why does a `cd` in one mini-swe-agent command not carry over to the next?
 > Each command runs in a fresh shell; only changes on disk persist.
+
+> [!card]- What is mini-swe-agent's memory?
+> An append-only message list, resent in full at every call.
 
 > [!card]- How do trajectory and memory relate in mini-swe-agent?
 > They are the same: the message history is the trajectory.
 
+> [!card]- What does mini-swe-agent's initial prompt give the model?
+> A role, the task and a recommended workflow, plus a request for reasoning.
+
 > [!card]- Does mini-swe-agent's recommended workflow fix the order of its actions?
 > No. It is a suggestion in the prompt; the LLM picks each action and how many cycles to run.
+
+> [!card]- How do Claude Code and OpenCode manage long trajectories?
+> Automatic compaction into summaries; Claude Code also keeps persistent project memory.
 
 > [!card]- What do Claude Code, Codex and OpenCode add to the basic loop?
 > Distinct tools, subagent delegation, context management, permission and security checks, retries.

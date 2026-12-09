@@ -5,10 +5,11 @@
 # (decision theory, maximum expected utility, probabilistic inference),
 # subsymbolic and hybrid agents, and agentic AI as AI agents in a multi-agent
 # setting.
-# Source: the lecture note named below. Nothing here is keyed on material the
-# note labels as from outside the lecture (the umbrella numbers, the filled-in
-# agent parts, the arguments about LLMs as hybrids, the reading of the
-# autonomous agent against agentic workflow question).
+# Source: the lecture note named below. The bank follows the note as rescoped
+# for the final exam (2026-12-09). Nothing here is keyed on material the note
+# labels as from outside the course material (the umbrella numbers, the
+# filled-in agent parts, the arguments about LLMs as hybrids, the reading of
+# the autonomous agent against agentic workflow question).
 course: AGAI
 lecture: AGAI-L07a
 title: "L07a How agents decide"
@@ -716,9 +717,9 @@ questions:
     topics: ["Hybrid agents", Knowledge-Based Agent, "Subsymbolic agents"]
     section: "Hybrid agents"
     prompt: >-
-      A carefully built knowledge-based robot cannot derive any usable plan in a
-      an unfamiliar kitchen layout its designers never described, while a robot with a learned
-      controller copes. Which contrast does this show?
+      A carefully built knowledge-based robot cannot derive any usable plan in
+      an unfamiliar kitchen layout its designers never described, while a robot
+      with a learned controller copes. Which contrast does this show?
     options:
       - id: a
         text: Symbolic agents are interpretable; subsymbolic ones are hard to interpret.

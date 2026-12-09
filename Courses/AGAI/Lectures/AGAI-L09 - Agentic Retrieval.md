@@ -34,29 +34,27 @@ A [[Large Language Models (LLM)|large language model]] answering from its parame
 > [!definition] [[Retrieval-Augmented Generation|Retrieval-augmented generation (RAG)]]
 > A language model that uses an external datastore at test time. In its simplest form $y \sim p_\theta\big(\cdot \mid x, \mathcal{R}(x)\big)$.
 
-Here $x$ is the question, $\mathcal{R}(x)$ the passages retrieved for it and $p_\theta$ the language model. A RAG design answers three questions: what the query is and when to retrieve, what to retrieve, and how to use it. In [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]]'s terms the datastore is an external long-term memory ([[Agent Memory]]).
+Here $x$ is the question, $\mathcal{R}(x)$ the passages retrieved for it and $p_\theta$ the language model. A RAG design answers three questions: what the query is and when to retrieve, what to retrieve, and how to use it. The datastore is an external long-term memory ([[Agent Memory]], Lecture 8).
 
-Today's RAG is **retrieve, prepend, generate**: passages go in the prompt and the model is unchanged. It is simple, cheap and usually good enough. Retrieval is **hybrid, then rerank**. [[Dense Retrieval]] (matching embedding vectors) captures meaning but misses exact terms such as names and codes, which sparse retrieval with [[BM25]] (term matching) handles. A [[Cross-Encoder]] then reranks the top candidates ([[Neural Reranking]]): it reads query and passage together, which is accurate but too slow to run over the whole corpus.
+Today's RAG is **retrieve, prepend, generate**: passages go in the prompt and the model is unchanged, which is simple, cheap and usually good enough. Retrieval is **hybrid, then rerank**. [[Dense Retrieval]] (matching embedding vectors) captures meaning but misses exact terms such as names and codes, which sparse retrieval with [[BM25]] (term matching) handles. A [[Cross-Encoder]] then reranks the top candidates ([[Neural Reranking]]): it reads query and passage together, which is accurate but too slow for the whole corpus.
 
 Inside the context, two things go wrong:
 
-- **Lost in the middle:** models use the start and end of the context and largely ignore the middle. With the answer passage in the middle of a long context, accuracy can fall to the level of using no documents at all.
+- **Lost in the middle:** models use the start and end of the context and largely ignore the middle. An answer passage in the middle can be used no better than having no documents.
 - **Distractors:** passages similar to the question that do not answer it hurt more than unrelated filler.
 
 So with large context windows the bottleneck moves from *fitting* passages in to *filtering* them.
 
 ## Static retrieval fails on multi-hop questions
 
-A **multi-hop** question needs several facts, each found by its own retrieval (a **hop**). "Which EU neighbours of Germany don't use the euro?" needs two lists, intersected in working memory with [[Chain-of-Thought Prompting|chain-of-thought]] reasoning. A single query built from the whole question rarely brings back both. Standard RAG assumes the answer is in the retrieved documents, so it usually fails here, and multi-hop benchmarks show a marked drop. The underlying gap: **who decides when to search?** In RAG a prompt engineer does; Kanoulas wants the model to learn it.
+A **multi-hop** question needs several facts, each found by its own retrieval (a **hop**). "Which EU neighbours of Germany don't use the euro?" needs two lists, intersected in working memory with [[Chain-of-Thought Prompting|chain-of-thought]] reasoning, and one query built from the whole question rarely brings back both. Standard RAG assumes the answer is in the retrieved documents, so it usually fails here. The underlying gap: **who decides when to search?** In RAG a prompt engineer does; Kanoulas wants the model to learn it.
 
 Two families of fixes exist:
 
-- **Adaptive retrieval** decides per question how much to retrieve: for example by classifying the question's complexity and routing complex ones through several retrieval steps (Adaptive-RAG), or with a learned retrieve token ([[Self-RAG]], trained to emit special tokens that trigger retrieval, on labels from a separate critic model).
+- **Adaptive retrieval** decides per question how much to retrieve: by classifying the question's complexity and routing complex ones through several retrieval steps (Adaptive-RAG), or with a learned retrieve token ([[Self-RAG]], trained to emit special tokens that trigger retrieval, on labels from a separate critic model).
 - **Iterative or agentic retrieval** interleaves retrieval and reasoning and lets the model decide when to retrieve again ([[SEARCH-R1]]).
 
-Retrieving more often helps. In-context RALM prepends fresh passages every few tokens, with no training. Completing "World Cup 2022 was the last with...", a first retrieval lets the model write "32 teams before the increase"; retrieving again on that longer text finds that 2026 expands to 48 teams. Passages retrieved for the text so far explain what comes next.
-
-But every round costs. Generation (the LLM call) dominates the cost per query, and agentic loops multiply the number of LLM calls. Five precise passages beat twenty mediocre ones on cost and quality.
+Retrieving more often helps. **In-context RALM** prepends fresh passages every few tokens, with no training: after writing "World Cup 2022 was the last with 32 teams", retrieving again on that text finds that 2026 expands to 48. Passages retrieved for the text so far explain what comes next. But every round costs: generation (the LLM call) dominates the cost per query, and agentic loops multiply it. Five precise passages beat twenty mediocre ones.
 
 | Approach | When it retrieves | How that is set |
 |---|---|---|
@@ -71,7 +69,7 @@ The goal ([[Agentic Search]]): reason about what is unknown, search, synthesise,
 
 1. **Prompt it** ([[ReAct]], Lecture 8): no training; the model follows the loop because the prompt says so.
 2. **Imitate it** ([[Supervised Fine-Tuning (SFT)|SFT]]): minimise $-\log \pi_\theta(y^* \mid x)$ on demonstrated trajectories $y^*$. Performance is capped by the demonstrations, and labelled search paths are expensive to scale.
-3. **Learn it from outcomes** ([[Reinforcement Learning|RL]]): maximise $\mathbb{E}_{y \sim \pi_\theta}[R(x, y)]$ by trial and error. It needs only a **verifiable outcome reward** (exact match of the final answer) and can discover strategies nobody annotated, such as backtracking and self-verification.
+3. **Learn it from outcomes** ([[Reinforcement Learning|RL]]): maximise $\mathbb{E}_{y \sim \pi_\theta}[R(x, y)]$ by trial and error. It needs only a **verifiable outcome reward** (exact match of the final answer) and can discover strategies nobody annotated, such as self-verification.
 
 > [!intuition] Why RL for search
 > SFT teaches the **syntax** of calling a search engine. RL teaches its **utility**: when a search is worth the cost, when to reformulate, when the retrieved text is relevant.
@@ -85,13 +83,13 @@ The goal ([[Agentic Search]]): reason about what is unknown, search, synthesise,
 > - **Reward:** sparse, $+1$ for a correct final answer, $0$ otherwise.
 > - **Discount $\gamma$:** typically 1 (episodic).
 
-This is text generation as RL from [[AGAI-L06a - From Deep MARL to Reasoning|Lecture 6]] and [[AGAI-L07b - Reasoning in LLMs|Lecture 7]], except that retrieved passages enter the state and part of the transition belongs to the search engine.
+This is text generation as RL ([[AGAI-L06a - From Deep MARL to Reasoning|Lecture 6]], [[AGAI-L07b - Reasoning in LLMs|Lecture 7]]), except that retrieved passages enter the state and part of the transition belongs to the search engine.
 
-**Policy gradient recap.** [[REINFORCE]] moves every token's probability with the whole output's reward, which has high variance. A [[Baseline]] $b$ reduces the variance without bias: use the advantage $A = R - b$ (better or worse than expected). In [[Advantage Actor-Critic (A2C)|A2C]] a learned critic $V_\phi$ supplies $b$, and [[PPO]] also clips the ratio $\pi_\theta/\pi_{\text{old}}$ so one update cannot move the policy too far.
+**Recap.** [[REINFORCE]] moves every token's probability with the whole output's reward, which has high variance. Subtracting a [[Baseline]] $b$, so using the advantage $A = R - b$ (better or worse than expected), reduces variance without bias. A learned critic $V_\phi$ can supply $b$ ([[Advantage Actor-Critic (A2C)|A2C]]), and [[PPO]] also clips how far one update can move the policy.
 
 ## DeepSeek-R1: pure RL can teach reasoning
 
-**R1-Zero** (see [[AGAI-L07b - Reasoning in LLMs|Lecture 7]]) applied [[GRPO]] with no SFT to a **base** LLM (pretrained on text only; an **instruct** model is also fine-tuned to follow instructions), on tasks with verifiable answers (maths, code). **Chain-of-thought** reasoning, **self-correction** ("Wait, let me rethink that") and **length scaling** (accuracy and response length growing together) emerged without supervision.
+**R1-Zero** applied [[GRPO]] with no SFT to a **base** LLM (pretrained on text only; an **instruct** model is also fine-tuned to follow instructions), on tasks with verifiable answers such as maths and code. **Chain-of-thought** reasoning, **self-correction** ("Wait, let me rethink that") and **length scaling** (accuracy and response length growing together) emerged without supervision.
 
 Its outputs were hard to read, so **[[DeepSeek-R1]]** uses four stages:
 
@@ -104,7 +102,7 @@ But R1 reasons only from **parametric memory** (its weights): it cannot reach an
 
 ## SEARCH-R1: training the ReAct loop
 
-ReAct runs Thought → Action → Observation, driven by a prompt. SEARCH-R1 **trains** the loop: the search engine is part of the RL environment, the reward is outcome-only, and retrieved tokens are masked from the loss. The search corpus is Wikipedia. The tags are `<think>` (Thought), `<search>` (Action) and `<information>` (Observation):
+ReAct runs Thought → Action → Observation, driven by a prompt. SEARCH-R1 **trains** the loop: the search engine (over Wikipedia) is part of the RL environment, the reward is outcome-only, and retrieved tokens are masked from the loss. The tags are `<think>` (Thought), `<search>` (Action) and `<information>` (Observation):
 
 ```
 <think> I need the founder of company X </think>
@@ -117,11 +115,7 @@ ReAct runs Thought → Action → Observation, driven by a prompt. SEARCH-R1 **t
 <answer> Alice, in 1998. </answer>
 ```
 
-A rollout is built token by token from two sources:
-
-$$y_t \sim \begin{cases} p_\theta(\cdot \mid x, y_{<t}) & \text{if the model writes } y_t \\ \mathcal{R}(\text{last query}) & \text{if } y_t \text{ is inside } \texttt{<information>} \end{cases}$$
-
-The model $p_\theta$ is the policy (also written $\pi_\theta$) and $\mathcal{R}$ the search engine. The model reads retrieved passages but never assigns a probability to them. $p_\theta(\cdot \mid x; \mathcal{R})$ means the model's output interleaved with search results.
+A rollout mixes two sources: tokens the model writes, sampled from the policy $p_\theta$ (also written $\pi_\theta$), and tokens inside `<information>`, which the search engine $\mathcal{R}$ returns for the last query. The model reads retrieved passages but never assigns them a probability. $p_\theta(\cdot \mid x; \mathcal{R})$ denotes this interleaved output.
 
 > [!formula] SEARCH-R1 objective
 > $$\max_{p_\theta}\; \mathbb{E}_{x \sim \mathcal{D},\, y \sim p_\theta(\cdot \mid x; \mathcal{R})}\big[r_\phi(x, y)\big] - \beta\, \mathbb{D}_{\text{KL}}\big[p_\theta(y \mid x; \mathcal{R}) \,\|\, p_{\text{ref}}(y \mid x; \mathcal{R})\big]$$
@@ -129,15 +123,15 @@ The model $p_\theta$ is the policy (also written $\pi_\theta$) and $\mathcal{R}$
 - $x \sim \mathcal{D}$: a training question; $y$: a rollout, searching as it goes; $r_\phi(x, y)$: 1 if the final answer exactly matches the gold answer, else 0.
 - $p_{\text{ref}}$: a frozen copy of the model from before RL. The KL term measures how far the policy has moved from it, at price $\beta$.
 
-In words: favour rollouts ending in a correct answer without forgetting how to write. It is DeepSeek-R1's objective with $\mathcal{R}$ in the rollout, optimised with PPO or GRPO.
+In words: favour rollouts ending in a correct answer without forgetting how to write. It is DeepSeek-R1's objective with the search engine in the rollout, optimised with PPO or GRPO.
 
 ### Retrieved-token loss masking
 
-If gradients flowed through retrieved tokens, the model would be rewarded or punished for text it did not write. It would waste capacity trying to predict Wikipedia, which is useless and destabilises training. An indicator drops those tokens from the loss:
+If gradients flowed through retrieved tokens, the model would be rewarded or punished for text it did not write, wasting capacity on predicting Wikipedia and destabilising training. An indicator drops those tokens from the loss:
 
 $$\mathcal{L}_{\text{RL}} = -\sum_{t=1}^{T} \underbrace{\mathbb{I}(y_t \in \mathcal{Y}_{\text{model}})}_{1 \text{ if generated, } 0 \text{ if retrieved}} \cdot \log \pi_\theta(y_t \mid x, y_{<t})$$
 
-The mask also applies to the KL term. Gradients then flow only through the model's decisions: when and what to search, and how to use what came back. Self-RAG already masked retrieved passages; SEARCH-R1 reuses the idea. Masking was the largest single gain in the ablations, strongest on multi-hop questions; without it a 3B model's training reward collapsed.
+The mask also applies to the KL term. Gradients then flow only through the model's decisions: when and what to search, and how to use what came back. Masking was the largest single gain in the ablations, strongest on multi-hop questions; without it a 3B model's training reward collapsed.
 
 ### Rollout, template and reward
 
@@ -159,19 +153,19 @@ while b < B:
 return y      // no <answer> within budget: reward 0
 ```
 
-The budget stops endless search loops while still allowing multi-hop reasoning; this is the [[Tool Calling|tool-calling]] flow of Lecture 8 with one tool. The system prompt prescribes only the tags; reasoning content and search strategy are left for RL. The reward is binary exact match, $r_\phi = \text{EM}(a_{\text{pred}}, a_{\text{gold}}) \in \{0, 1\}$, with no process rewards (rewards for intermediate steps such as individual queries) and no format penalty. From this alone the model learns the tags, **query reformulation** after a failed search, and **self-verification** by an extra retrieval.
+The budget stops endless search loops while still allowing multi-hop reasoning; this is the [[Tool Calling|tool-calling]] loop of Lecture 8 with one tool. The template prescribes only the tags; reasoning content and search strategy are left for RL. The reward is binary exact match, $r_\phi = \text{EM}(a_{\text{pred}}, a_{\text{gold}}) \in \{0, 1\}$, with no process rewards (rewards for intermediate steps such as individual queries) and no format penalty. From this alone the model learns the tags, **query reformulation** after a failed search, and **self-verification** by an extra retrieval.
 
 ## PPO and GRPO with a search engine
 
-REINFORCE must throw away each batch of rollouts after one update, which is wasteful when generating a batch takes minutes. PPO reuses the batch with an [[Importance Sampling|importance-sampling]] ratio and keeps steps safe by clipping:
+REINFORCE throws away each batch of rollouts after one update, wasteful when a batch takes minutes to generate. PPO reuses the batch with an [[Importance Sampling|importance-sampling]] ratio and keeps steps safe by clipping:
 
 > [!formula] PPO in SEARCH-R1
 > $$\mathcal{J}_{\text{PPO}}(\theta) = \mathbb{E}\Bigg[\frac{1}{\sum_t \mathbb{I}(y_t)} \sum_{t:\, \mathbb{I}(y_t)=1} \min\Big(r_t(\theta)\, A_t,\; \text{clip}\big(r_t(\theta), 1-\epsilon, 1+\epsilon\big)\, A_t\Big)\Bigg]$$
 > $$r_t(\theta) = \frac{p_\theta(y_t \mid x, y_{<t}; \mathcal{R})}{p_{\text{old}}(y_t \mid x, y_{<t}; \mathcal{R})}$$
 
 - **Ratio $r_t$:** how much likelier token $y_t$ is now than under $p_{\text{old}}$, the snapshot that generated the rollout.
-- **Advantage $A_t$:** a second LLM, the value model $V_\phi(s_t)$, predicts the final reward from the context so far. With the reward only at the end and $\gamma = \lambda = 1$ in [[Generalized Advantage Estimation]], $A_t = R - V_\phi(s_t)$, with $R$ the exact-match score combined with the KL penalty. Because $s_t$ contains the retrieved passages, $V_\phi$ knows whether the search went well.
-- **Clip and min:** with $\epsilon = 0.2$, once a good token is 20% likelier (or a bad one 20% less likely), pushing further gains nothing, so one batch moves the policy only a little.
+- **Advantage $A_t$:** a second LLM, the value model $V_\phi(s_t)$, predicts the final reward from the context so far. With the reward only at the end and $\gamma = \lambda = 1$ in [[Generalized Advantage Estimation]], $A_t = R - V_\phi(s_t)$, where $R$ is the exact-match score combined with the KL penalty. Because $s_t$ contains the retrieved passages, $V_\phi$ knows whether the search went well.
+- **Clip and min:** with $\epsilon = 0.2$, once a token's probability has moved 20% in the advantage's direction, pushing further gains nothing, so one batch moves the policy only a little.
 - **Mask:** average only over tokens the model wrote.
 
 PPO holds four model copies: policy, value model, reference and rollout snapshot.
@@ -180,17 +174,17 @@ PPO holds four model copies: policy, value model, reference and rollout snapshot
 
 $$\hat{A}_{i,t} = \frac{r_i - \text{mean}(\{r_j\})}{\text{std}(\{r_j\})}$$
 
-Every token of rollout $i$ gets the same advantage, in the same clipped, masked loss. The KL penalty sits elsewhere: PPO folds it into the reward before computing the advantage, GRPO subtracts it explicitly in the loss. GRPO needs three copies (less memory) and no critic warm-up. But its baseline is one number per question, the same for every token, and blind to what was retrieved.
+Every token of rollout $i$ gets the same advantage, in the same clipped, masked loss. PPO folds the KL penalty into the reward before computing the advantage; GRPO subtracts it explicitly in the loss. GRPO needs three copies (less memory) and no critic warm-up. But its baseline is one number per question, the same for every token, and blind to what was retrieved.
 
 ## SEARCH-R1 against baselines, and how training behaves
 
-**Main results.** SEARCH-R1 beats every baseline on average, both in-domain (datasets it trained on) and out-of-domain (unseen datasets), so it is not overfitting. The baselines were direct answering, plain RAG, prompted interleaving of retrieval and reasoning (IRCoT), SFT without search, R1-style RL without search, and rejection sampling (fine-tuning on its own successful trajectories), the strongest. SFT and R1 without search both trail untrained plain RAG: access to retrieval matters more than training without it.
+**Main results.** SEARCH-R1 beats every baseline on average, both in-domain (datasets it trained on) and out-of-domain (unseen datasets), so it is not overfitting. Among the baselines, SFT and R1-style RL without search both trail untrained plain RAG: access to retrieval matters more than training without it.
 
-**Base against instruct.** Instruct models start with higher training reward and converge faster, but their final training reward ends level with the base models'. On the 7B test results the base model came out ahead, and base models often write better queries, which Kanoulas puts down to broader, less filtered world knowledge.
+**Base against instruct.** Instruct models start with higher training reward and converge faster, but end level with base models. On the 7B test results the base model came out ahead, and base models often write better queries (Kanoulas: broader, less filtered world knowledge).
 
-**PPO against GRPO.** GRPO converges faster everywhere, since PPO's value model needs warm-up, but its reward collapses in long runs while PPO stays stable. Final rewards are comparable, so PPO is preferred for its lower variance and more stable updates. Kanoulas' own hypothesis: rollouts of one question retrieve different evidence, so a higher reward may mean better reasoning or luckier evidence. GRPO's group mean never sees the passages to tell them apart, while PPO's $V_\phi(s_t)$ does. On group size, 5 rollouts converge fastest then collapse; a group of 1, which reduces GRPO to plain REINFORCE, is slowest but stable and generalises best out of domain.
+**PPO against GRPO.** GRPO converges faster, since PPO's value model needs warm-up, but its reward collapses in long runs while PPO stays stable. Final rewards are comparable, so PPO is preferred. Kanoulas' own hypothesis: rollouts of one question retrieve different evidence, so a higher reward may mean better reasoning or luckier evidence. GRPO's group mean never sees the passages to tell them apart; PPO's $V_\phi(s_t)$ does. Larger groups converge faster but collapse; a group of 1 (plain REINFORCE) is slowest but stable.
 
-**Training dynamics.** Early on, response length drops sharply as the model sheds filler and adapts to the tags; then length grows with reward and the model searches more. Unconstrained, it over-searches simple questions (the **search explosion**). In SEARCH-R1 the budget $B$ and the KL penalty cap this; the format reward from the follow-up study (below) also helps.
+**Training dynamics.** Early on, response length drops sharply as the model sheds filler and adapts to the tags; then length grows with reward and the model searches more. Unconstrained, it over-searches simple questions (the **search explosion**). In SEARCH-R1 the budget $B$ and the KL penalty cap this; the format reward (below) also helps.
 
 **Passages per search.** Top-1 trains stably but has low recall (the share of relevant passages retrieved). Top-5 converges fastest, then reward declines: too much noisy context, the distractor problem again. Top-3 balances recall against precision (the share of retrieved passages that are relevant) and tests best.
 
@@ -202,11 +196,11 @@ A follow-up empirical study varies the reward, the backbone LLM, the search engi
 
 $$r_\phi(x, y) = \begin{cases} 1 & \text{correct answer, correct format} \\ 1 - \lambda_f & \text{correct answer, wrong format} \\ \lambda_f & \text{wrong answer, correct format} \\ 0 & \text{wrong answer, wrong format} \end{cases}$$
 
-A larger $\lambda_f$ speeds convergence by steering the model to well-formed tags early. The final score peaks at a moderate $\lambda_f$: too large and the model fits format over content. It helps base models most, since they lack instruction-following habits.
+A larger $\lambda_f$ speeds convergence by steering the model to well-formed tags early, but too large and the model fits format over content, so a moderate value scores best. It helps base models most, since they lack instruction-following habits.
 
-**Intermediate retrieval reward.** For a wrong answer in the correct format, give $\lambda_f + \lambda_r$ instead of $\lambda_f$ if the retrieved documents contain the gold answer. A larger $\lambda_r$ raises *training* reward but lowers the *final* score in almost all settings. Because $\lambda_r$ is paid when the answer is wrong, the agent can collect it by retrieving the answer without answering correctly. The outcome reward already suffices, and the extra reward over-constrains trajectories towards forced retrievals over flexible multi-step reasoning. The study recommends outcome plus format reward, without intermediate rewards.
+**Intermediate retrieval reward.** For a wrong answer in the correct format, give $\lambda_f + \lambda_r$ instead of $\lambda_f$ if the retrieved documents contain the gold answer. It raises *training* reward but lowers the *final* score in almost all settings: because it is paid when the answer is wrong, the agent can collect it by retrieving the answer without answering correctly. The outcome reward already suffices, and the extra reward pushes trajectories towards forced retrievals over flexible multi-step reasoning. Recommendation: outcome plus format reward, no intermediate rewards.
 
-**Backbone.** A reasoning-specialised model (DeepSeek-R1-Distill) trains worse than a general-purpose one (Qwen2.5): its weak instruction following means it barely learns the `<search>` format early. With GRPO it collapses: with no correct answers every rollout scores 0, so the standard deviation is 0 (implementations add a small constant), every advantage is 0 and nothing is learned. With PPO it recovers slowly; the study says only that the value function provides stability before the model has learned to search. The study recommends a general-purpose base model. Larger models help with diminishing returns, since a search agent leans on external knowledge and depends less on parametric capacity.
+**Backbone.** A reasoning-specialised model (DeepSeek-R1-Distill) trains worse than a general-purpose one: its weak instruction following means it barely learns the `<search>` format early. With GRPO it collapses: with no correct answers every rollout scores 0, the standard deviation is 0 (implementations add a small constant), every advantage is 0 and nothing is learned. With PPO it recovers slowly, the value function giving stability before the model has learned to search. So start from a general-purpose base model. Larger models help with diminishing returns, since a search agent leans on external knowledge more than on its parameters.
 
 **Search engine.** The training retriever shapes the agent's habits:
 
@@ -214,9 +208,9 @@ A larger $\lambda_f$ speeds convergence by steering the model to well-formed tag
 - **BM25:** it becomes a *verbose searcher*, issuing many queries to make up for poor precision.
 - **E5** (a dense embedding model): it becomes an *efficient searcher*, with few precise queries and the best results.
 
-So the retriever is part of the agent's thinking loop, and a weak one can neutralise a well-trained policy. At inference the learned *strategy* transfers: a BM25-trained agent works well with E5 or Google Search, so a stronger retriever at deployment is a free gain. The study's recipe: train with exact dense retrieval, deploy the strongest retriever.
+So a weak retriever can neutralise a well-trained policy. At inference the learned *strategy* transfers: a BM25-trained agent works well with E5 or Google Search, so a stronger retriever at deployment is a free gain. Recipe: train with exact dense retrieval, deploy the strongest retriever.
 
-**Data.** One training question gives no search behaviour (PPO) or collapse (GRPO); ten give unstable training (too little diversity); about **100** give stable search behaviour; more adds multi-hop and out-of-domain performance, with diminishing returns. Pure reasoning RL can work with tiny datasets; a search agent must learn to reason *and* use a tool, interleaved, which takes more.
+**Data.** One training question gives no search behaviour (PPO) or collapse (GRPO); ten give unstable training; about **100** give stable search behaviour; more adds multi-hop and out-of-domain performance, with diminishing returns. Pure reasoning RL can work with tiny datasets, but a search agent must learn to reason *and* use a tool, interleaved, which takes more.
 
 ## When to use RAG and when agentic search
 
@@ -229,33 +223,28 @@ So the retriever is part of the agent's thinking loop, and a weak one can neutra
 | Backbone | instruct LLM | RL-tuned base LLM |
 | Reward | none | verifiable outcome |
 
-Kanoulas calls RAG (or a plain LLM) "System 1" and agentic search "System 2" (outside the course: Kahneman's terms for fast and slow thinking). RAG suits low-latency factoid lookups, single-hop questions and cost-sensitive uses. Agentic search suits multi-hop, medical, legal and technical questions where accuracy matters more than latency. A lightweight router can choose between them. Behind this is a scaling shift: performance now also scales with inference compute, more thinking tokens and search calls ([[Test-Time Compute Scaling]]), so the bottleneck moves from scarce training data to the inference budget.
+Kanoulas calls RAG (or a plain LLM) "System 1" and agentic search "System 2" (outside the course: Kahneman's terms for fast and slow thinking). RAG suits low-latency, single-hop, cost-sensitive lookups; agentic search suits multi-hop, medical, legal and technical questions where accuracy matters more than latency. A lightweight router can choose between them. Performance now also scales with inference compute, more thinking tokens and search calls ([[Test-Time Compute Scaling]]).
 
 ## From ranking documents to ranking agents
 
-Kanoulas expects an ecosystem of many **knowledge agents**, each with its own knowledge base, retriever and LLM, and a **user agent** that answers questions by consulting them. The user agent keeps a belief about each agent's expertise and weighs cost and latency. The retrieval question changes from which documents to read to **which agents to ask**.
+Kanoulas expects an ecosystem of many **knowledge agents**, each with its own knowledge base, retriever and LLM, and a **user agent** that answers questions by consulting them, keeping a belief about each one's expertise and weighing cost and latency. The retrieval question changes from which documents to read to **which agents to ask**.
 
-**Knowledge agent ranking**: given a question and $M$ knowledge agents, rank the agents by how well each would answer. The TREC **Million LLM track** (a shared evaluation task) studies this and calls the agents **experts**. Each expert has its own retriever over one domain of English Wikipedia; all share one generator that answers only from retrieved evidence or says "I don't know". Systems get a discovery set with every expert's answers but no gold answers (so expertise must be inferred without knowing which answers are right) and a small development set with graded labels. They rank the experts for new questions, scored by [[NDCG|nDCG@10]]: a ranking score over the top 10 that uses graded labels and gives more credit for highly relevant items near the top.
+**Knowledge agent ranking**: given a question and $M$ knowledge agents, rank the agents by how well each would answer. The TREC **Million LLM track** (a shared evaluation task) studies this, calling the agents **experts**: each searches one domain of Wikipedia, and a shared generator answers only from retrieved evidence or says "I don't know". Systems see every expert's answers to a discovery set without gold answers (so expertise must be inferred), plus a small set with graded labels, and are scored by [[NDCG|nDCG@10]] (a ranking score over the top 10 that rewards highly relevant items near the top).
 
-Proposed for the next edition (not final): published costs (submit a ranking plus a cutoff, and pay for every expert above it), and judging experts as a complementary set. The individually best experts need not form the best set: collective coverage is rewarded and redundancy penalised.
+Proposed for the next edition (not final): consulting costs (submit a ranking plus a cutoff, and pay for every expert above it), and judging experts as a complementary set. The individually best experts need not form the best set: collective coverage is rewarded and redundancy penalised.
 
 ## Where search agents and retrievers go next
 
-In SEARCH-R1 the retriever never learns and never sees the agent's reasoning state. Two directions follow:
-
-- **The retriever as a reasoning collaborator.** **Trajectory-aware retrieval** conditions on the whole trajectory (task, earlier queries, evidence, failed attempts); a proactive retriever flags weak queries and suggests better ones.
-- **Retrieval as a capability of the agent.** Using evidence already in context, which reasoning models can lose after many intermediate steps (**lost in thought**), and **source-aware routing**: choosing where to retrieve from (context, private or shared memory, an external source).
-
-The open question: can the user agent's policy of whom to ask and when to stop paying be learned from outcome rewards, the way SEARCH-R1 learned when to search and what to ask?
+In SEARCH-R1 the retriever never learns and never sees the agent's reasoning. One direction makes the **retriever a reasoning collaborator**: **trajectory-aware retrieval** conditions on the whole trajectory (task, earlier queries, evidence, failed attempts). The other makes **retrieval a capability of the agent**: using evidence already in context, which reasoning models can lose after many intermediate steps (**lost in thought**), and **source-aware routing**, choosing where to retrieve from (context, private or shared memory, an external source). The open question: can the user agent's policy of whom to ask and when to stop paying be learned from outcome rewards, the way SEARCH-R1 learned when to search?
 
 ## What to be able to answer
 
 - The problems of a parametric-only LLM, what RAG is, and what goes wrong inside the context.
-- Why static RAG fails on multi-hop questions, and how RAG, in-context RALM, Self-RAG and SEARCH-R1 decide when to retrieve.
-- Prompting against SFT against RL for the search loop, and what DeepSeek-R1 showed and lacked.
+- Why static RAG fails on multi-hop questions; how RAG, in-context RALM, Self-RAG and SEARCH-R1 decide when to retrieve.
+- Prompting against SFT against RL for the search loop; what DeepSeek-R1 showed and lacked.
 - The search-agent MDP, SEARCH-R1's objective, loss masking, rollout and reward.
 - PPO against GRPO with search: advantage, KL placement, stability.
-- The follow-up study's findings on format and retrieval rewards, backbone, retriever and data.
+- The follow-up study on format and retrieval rewards, backbone, retriever and data.
 - When to use RAG and when agentic search; knowledge agent ranking.
 
 ## Exam questions

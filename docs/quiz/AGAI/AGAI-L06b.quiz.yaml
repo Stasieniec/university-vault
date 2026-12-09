@@ -3,8 +3,10 @@
 # agency, agent-based modelling, the theatrical view (EXEC, SELECT, MODIFY),
 # Bratman and BDI, intent and plan selection, the CAES model applied to a coding
 # agent, and AI agents against agentic AI.
-# Source: the lecture note named below. Nothing here is keyed on the note's own
-# worked answers (the weak-agency table, the EXEC/SELECT/MODIFY examples, the
+# Source: the lecture note named below, as rescoped for the final exam
+# (2026-12). The bank follows the rescoped note: every active question is
+# answerable from its body. Nothing here is keyed on the note's own worked
+# answers (the thermostat and chatbot readings, the Q-learning example, the
 # chatbot verdict), which the guest lecture left open.
 course: AGAI
 lecture: AGAI-L06b

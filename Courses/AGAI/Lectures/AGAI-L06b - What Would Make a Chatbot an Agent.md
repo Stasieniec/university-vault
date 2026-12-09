@@ -21,15 +21,15 @@ status: complete
 # AGAI-L06b: What Would Make a Chatbot an Agent
 
 > [!abstract] In short
-> Giovanni Sileno (UvA) asks whether a tool-using chatbot, marketed as "agentic AI", is an agent, and if not, what would make it one. Objects occupy space and events time; actors produce changes; agents are actors we ascribe intentions to (Dennett's intentional stance). Behaviour splits into executing a script, selecting it from a repertoire, and modifying it (EXEC, SELECT, MODIFY).
+> Giovanni Sileno (UvA) asks whether a tool-using chatbot, marketed as "agentic AI", is an agent, and what would make it one. Agents are actors we ascribe intentions to (Dennett's intentional stance). Behaviour splits into executing a script, selecting it and modifying it (EXEC, SELECT, MODIFY).
 >
-> Beliefs and desires are not enough: an agent also needs intentions, a settled commitment to a goal and a plan, reached by weighing choices and their side effects (Bratman, the BDI model). Sileno's CAES model (commitments, abilities, expectations, susceptibilities) regroups this more cleanly and maps onto the harness of a coding agent. Today's "AI agent" is an LLM plus a harness; "agentic AI" orchestrates several agents.
+> Beliefs and desires are not enough: an agent also needs intentions, a settled commitment reached by weighing choices and side effects (Bratman, BDI). Sileno's CAES model (commitments, abilities, expectations, susceptibilities) regroups this and maps onto a coding agent's harness. An "AI agent" is an LLM plus a harness; "agentic AI" orchestrates several agents.
 >
-> Feeds the final exam (format not yet published): component lists (weak agency, BDI, CAES), Dennett's stances, and short applications to a thermostat, a learning agent or a coding agent.
+> Feeds the final: component lists (weak agency, BDI, CAES), Dennett's stances, and short applications to a thermostat, a learning agent or a coding agent.
 
 ## The question: is a tool-using chatbot an agent?
 
-"Agent" means different things across disciplines: the rational agent of philosophy, political agency, the perceive-act loop of [[Intelligent Agent|Russell and Norvig]], a person acting on behalf of someone else. At the very least it works as a metaphor. Sileno's guiding question:
+"Agent" means different things across disciplines, from philosophy to the perceive-act loop of [[Intelligent Agent|Russell and Norvig]]; at the very least it is a metaphor. Sileno's guiding question:
 
 > Is a tool-using chatbot (commonly marketed as "Agentic AI") an agent? If not, what would make it one?
 
@@ -39,7 +39,7 @@ He answers it by building the notion of agent from the ground up.
 
 He starts from a common-sense ontology (an inventory of the basic kinds of things):
 
-- **Objects** are relatively persistent entities that occupy a position in space. Agents are objects too: an actor on a stage is also a body in a place.
+- **Objects** are relatively persistent entities that occupy a position in space (agents included).
 - **Events** are to time what objects are to space: **objects : space = events : time**. Events involve objects, because they produce changes on them.
 - **Actions** are events driven by agents; their completed forms are **acts**. Communication acts are **speech acts** (acts done by saying something, such as promising).
 
@@ -54,7 +54,7 @@ Daniel Dennett describes three ways of interpreting an entity (see [[Intentional
 > [!definition] Intentional stance (Dennett)
 > Interpreting entities as **agents**, ascribing them **beliefs, desires, intentions** and *enough rationality* to do what they *ought to do* given those beliefs and desires.
 
-We take this stance all the time: towards a child, a poker player (what does she think I'm holding?), a cat whose posture says "I'm scared", whole countries ("the EU fears..."). It is a choice of description, the same point as Russell and Norvig's in [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI|Lecture 1]]: "agent" is a tool for analysing systems.
+We take this stance all the time: towards a child, a poker player, a cat whose posture says "I'm scared", whole countries ("the EU fears..."). It is a choice of description, as in [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI|Lecture 1]]: "agent" is a tool for analysing systems.
 
 ## Objects, actors and agents
 
@@ -74,18 +74,16 @@ Allen Newell ("The Knowledge Level") gives the minimal structure of an agent:
 2. a **body of knowledge**, which works like a **memory**: what it knows, it keeps knowing;
 3. a **set of goals**, knowledge of states of affairs it strives to realise. Goals are kept structurally apart from the rest of its knowledge, so they enter its behaviour in a distinct way.
 
-Sileno reads this as a **body** that senses and acts plus a **mind** that controls the body using knowledge and goals. He then separates two notions:
+Sileno reads this as a **body** that senses and acts plus a **mind** that controls it. He separates two notions:
 
 - **Rationality** (compare [[Rational Agent]]) refers to **explicit reasons** weighed when taking a decision. It hints at verbalisation.
 - **Intelligence**, "executing the correct action in a situation", generalises rationality and needs no verbalisation.
 
-So his minimal artificial *intelligent* agent is a **body** sensing and acting in an environment, plus a **mind** controlling it that depends on some form of **memory** and some form of **purpose**, possibly implicit. Functionally, memory maps at least to **beliefs** and purpose to **desires**.
-
-Sileno leaves open whether an LLM chatbot meets this. On our reading it arguably does: tools as body, context as memory, the prompt as implicit purpose. Whether beliefs and desires are enough is the question of the intentions section below.
+So his minimal artificial *intelligent* agent is a **body** sensing and acting in an environment, plus a **mind** controlling it that depends on some form of **memory** and some form of **purpose**, possibly implicit. Functionally, memory maps at least to **beliefs** and purpose to **desires**. Whether beliefs and desires are enough comes up under intentions below.
 
 ## Which things are agents?
 
-Sileno lists cases without verdicts (an ant, a clock, a pen, a heart, a thermostat, a program, a robotic arm) and gives Wooldridge and Jennings' criteria:
+Sileno lists cases without verdicts (an ant, a clock, a heart, a thermostat, a program) and gives Wooldridge and Jennings' criteria:
 
 > [!definition] Weak agency (Wooldridge and Jennings)
 > - **Reactivity:** perceives and responds to changes in its environment.
@@ -102,7 +100,7 @@ Applied to the two cases that matter most (our reading, not Sileno's verdicts):
 
 **Agent-based modelling (ABM)** studies a system by simulating its interacting agents (see [[Agent-Based Modelling]]). There are two main ways to specify their behaviour:
 
-- **Cellular automata**, generally as **if-then rules**: each cell on a grid updates its state from its neighbours' states. In Rule 22, a cell becomes 1 if exactly one cell in its three-cell neighbourhood is 1. Simple local rules give complex global patterns. **Agent-oriented programming**, for example of BDI agents, is a more expressive approach in the same arena: rules over beliefs, desires and intentions.
+- **Cellular automata**, generally as **if-then rules**: each cell on a grid updates its state from its neighbours' states. In Rule 22, a cell becomes 1 if exactly one cell in its three-cell neighbourhood is 1. **Agent-oriented programming**, for example of BDI agents, is a more expressive approach in the same arena: rules over beliefs, desires and intentions.
 - **Equations**, possibly differential (ODE or PDE), traditionally more associated with economics.
 
 For **spreading dynamics** (how a disease or rumour spreads), the **topology** of who can interact with whom matters, which brings in **network science**.
@@ -122,7 +120,7 @@ Game theory has two traditional approaches (see [[AGAI-L02 - Game Theory and Pop
 
 ## A theatrical view of agency
 
-Sileno separates the aspects of behaviour with a theatre metaphor:
+A theatre metaphor separates three aspects of behaviour:
 
 1. At a given time, the agent's behaviour follows a definite **script**: **EXEC** (the actor performs).
 2. So at an earlier point the script was **selected**: **SELECT** (the director picks the play). SELECT presupposes a **repertoire** of scripts.
@@ -146,10 +144,10 @@ flowchart LR
 
 Learning is feedback from the effects of execution, as in the learning agent of [[Agent Program|Russell and Norvig]]. Learning at the **SELECT** level asks which available script is most effective. Learning at the **MODIFY** level asks how to create or rewrite a script to be more effective.
 
-Sileno poses three questions for any agent (EXEC: what script runs now? SELECT: how is it chosen? MODIFY: how is it rewritten over time?) and leaves the answers open. One worked case (our answer):
+Sileno asks these three questions of example agents and leaves the answers open. One worked case (our answer):
 
 > [!example] A Q-learning agent on a grid world, acting epsilon-greedily
-> **EXEC:** the move made in the current cell. **SELECT:** [[Epsilon-Greedy Policy|epsilon-greedy]]: with probability $1-\varepsilon$ the move with the highest Q-value, otherwise a random one of the four. **MODIFY:** the [[Q-Learning]] update, which rewrites Q-values from rewards and so changes what SELECT prefers; once the policy is only applied, MODIFY is off. With single moves as scripts, Q-learning is learning at the SELECT level; with the whole policy as the script, each update is a MODIFY. The update and epsilon-greedy rules are the hard-coded ground.
+> **EXEC:** the move made in the current cell. **SELECT:** [[Epsilon-Greedy Policy|epsilon-greedy]]: with probability $1-\varepsilon$ the move with the highest Q-value, otherwise a random one of the four. **MODIFY:** the [[Q-Learning]] update, which rewrites Q-values from rewards and so changes what SELECT prefers; once the policy is only applied, MODIFY is off. The update and epsilon-greedy rules are the hard-coded ground.
 
 ## What today's "AI agents" are
 
@@ -169,7 +167,7 @@ flowchart LR
 
 $$\text{AI agent} \approx \underbrace{\text{LLM}}_{\text{the "brain"}} + \underbrace{\text{planning} + \text{memory} + \text{tool use} + \text{guardrails} + \dots}_{\text{the harness, or scaffolding}}$$
 
-This is the [[LLM Agent]] of Lecture 1, with everything around the model called the **harness**. Sileno's point: research on agents and multi-agent systems long predates LLMs (for example BDI agents programmed in AgentSpeak), the "agentic AI" discourse mostly overlooks it, and its architectural insights show how to use the new technology well.
+This is the [[LLM Agent]] of Lecture 1, with everything around the model called the **harness**. Sileno's point: agent research long predates LLMs, the "agentic AI" discourse mostly overlooks it, and its architectural insights show how to use LLMs well.
 
 ## Intentions: what beliefs and desires miss
 
@@ -177,9 +175,9 @@ This is the [[LLM Agent]] of Lecture 1, with everything around the model called 
 
 Is a belief-desire architecture enough? Michael Bratman:
 
-> "Suppose I have a **fleeting craving** for a chocolate bar, one which induces a fleetingly **predominant desire** to eat one for dessert. [..] I notice this desire and judge [..] that it will lead me so to act. But then I **stop and reflect**, **recall** my dieting plans, and **resolve** to skip dessert. [..] I am inclined to say **I had no such intention**, for I was never appropriately settled in favor of such a dessert."
+> "Suppose I have a **fleeting craving** for a chocolate bar, one which induces a fleetingly **predominant desire** to eat one for dessert. [..] But then I **stop and reflect**, **recall** my dieting plans, and **resolve** to skip dessert. [..] I am inclined to say **I had no such intention**, for I was never appropriately settled in favor of such a dessert."
 
-On a desire-belief account, an intention is a predominant desire plus a belief that it will lead to action, so the craving would count as one. Bratman denies it: he was never *settled* on the dessert. Intention is a distinct mental state, **being settled on (committed to) a course of action**, and his earlier dieting plans are what overrode the desire.
+On a desire-belief account, an intention is a predominant desire plus a belief that it will lead to action (he briefly judged it would), so the craving would count as one. Bratman denies it: he was never *settled* on the dessert. Intention is a distinct mental state, **being settled on (committed to) a course of action**, and his earlier dieting plans are what overrode the desire.
 
 ### The BDI model
 
@@ -193,7 +191,7 @@ In symbolic AI, multi-agent systems and philosophy of action, beliefs, desires a
 > [!example] Toothache
 > **Belief:** "my tooth has a cavity". **Desire:** "I want my tooth to be cured". **Intention:** "I am going to my dentist".
 
-Committing to a conduct brings more than the desired outcome: the dentist also brings the drill and the bill. **Intention includes side effects besides the intent or goal.** Hence Sileno's architectural claim: an architecture that misses **intention deliberation** misses an (offline or online) **evaluation and weighing of possible choices**. He leaves open when this is critical; on our reading, when side effects are costly or irreversible, as for an agent that can delete files or spend money.
+Committing to a conduct brings more than the desired outcome: the dentist also brings the drill and the bill. **Intention includes side effects besides the intent or goal.** Hence Sileno's architectural claim: an architecture that misses **intention deliberation** misses an (offline or online) **evaluation and weighing of possible choices**. (On our reading this is critical when side effects are costly or irreversible, as for an agent that can delete files.)
 
 ### Intent selection and plan selection
 
@@ -268,7 +266,7 @@ Sileno maps the components onto the coding agent harness above:
 > 4. Choose an available debugging skill (**A**).
 > 5. And around again: a **problem-solving cycle**.
 
-Some of this mapping can be done already, but it relies either on **low-level constructs**, for which there is no sufficiently interoperable declarative language yet, or on **higher-level directives**, where we don't know how the LLM will interpret them. (Our illustration: a guardrail coded as a file-permission check is precise but system-specific; written in the prompt as "don't edit unrelated files", it is left to the model's reading.)
+Some of this mapping can be done already, but it relies either on **low-level constructs**, for which there is no sufficiently interoperable declarative language yet, or on **higher-level directives**, where we don't know how the LLM will interpret them.
 
 ## Agentic AI
 
@@ -284,17 +282,16 @@ His closing claim: "If we are seeking to create 'rational' agents, we cannot but
 
 ### Back to the question
 
-Sileno gives no verdict. Putting his pieces together (our reading): a tool-using chatbot meets the minimal bar for an intelligent agent (a body of sorts, memory, an implicit purpose), and we can take the intentional stance towards it. As a rational, intentional agent it lacks an architectural place for deliberation: explicit commitments, intent and plan selection that weigh choices and side effects, and susceptibilities that decide what it attends to. A harness built along CAES lines would supply them.
+Sileno gives no verdict. Putting his pieces together (our reading): a tool-using chatbot meets the minimal bar for an intelligent agent (tools as body, context as memory, the prompt as implicit purpose), and we can take the intentional stance towards it. As a rational, intentional agent it lacks a place for deliberation: explicit commitments, intent and plan selection that weigh choices and side effects, and susceptibilities that decide what it attends to. A harness built along CAES lines would supply them.
 
 ## What to be able to answer
 
-- Dennett's three stances with an example each; objects, actors and agents; why agency is ascribed.
-- Newell's three parts of an agent; rationality against intelligence.
-- The four weak-agency characteristics, applied to a thermostat and a chatbot.
-- EXEC, SELECT, MODIFY, and learning at the SELECT and MODIFY levels, applied to a Q-learning agent.
-- Why Bratman's chocolate shows intentions are needed; the three BDI levels; side effects; intent against plan selection; belief revision.
-- The four CAES components, what each takes over from BDI, the coding-agent mapping, the failing-test cycle and the limits of the mapping.
-- AI agent against agentic AI; agentic workflow against autonomous agent; whether a chatbot is an agent.
+- Dennett's stances; objects, actors, agents; Newell's agent; rationality against intelligence.
+- Weak agency, applied to a thermostat and a chatbot.
+- EXEC, SELECT, MODIFY and learning, applied to a Q-learning agent.
+- Bratman's chocolate; the BDI levels; side effects; intent and plan selection; belief revision.
+- CAES components and their BDI origins; the coding agent and failing test; the limits.
+- AI agent against agentic AI; workflow against autonomous agent; is a chatbot an agent?
 - The two ways to specify agents in ABM; classic against evolutionary game theory.
 
 Full model answers are in the exam questions below.
@@ -355,9 +352,6 @@ Full model answers are in the exam questions below.
 > [!card]- Complete the analogy: objects : space = ?
 > Events : time.
 
-> [!card]- How does Dennett's design stance interpret an entity?
-> By what it is supposed, or designed, to do.
-
 > [!card]- Why does a broken clock show the limit of the design stance?
 > Design predictions hold only while it works; once broken, only the physical stance explains it.
 
@@ -376,9 +370,6 @@ Full model answers are in the exam questions below.
 > [!card]- How does Sileno distinguish rationality from intelligence?
 > Rationality weighs explicit, verbalisable reasons; intelligence, doing the correct action in a situation, needs no verbalisation.
 
-> [!card]- In Sileno's minimal intelligent agent, what do memory and purpose map to?
-> Memory to beliefs, purpose to desires.
-
 > [!card]- Name Wooldridge and Jennings' four characteristics of weak agency.
 > Reactivity, proactivity, autonomy, social ability.
 
@@ -394,14 +385,8 @@ Full model answers are in the exam questions below.
 > [!card]- How does agent-oriented programming of BDI agents relate to cellular automata in agent-based modelling?
 > It is more expressive, but in the same arena of rule-based behaviour.
 
-> [!card]- How do classic and evolutionary game theory differ in their agents' rationality?
-> Classic: perfectly rational. Evolutionary: bounded, possibly non-rational.
-
 > [!card]- In Sileno's theatrical view of agency, what do EXEC, SELECT and MODIFY stand for?
 > Executing a script, selecting it from a repertoire, creating or adapting it.
-
-> [!card]- Where does the EXEC-SELECT-MODIFY regress end, given that SELECT and MODIFY are scripts too?
-> In some hard-coded ground.
 
 > [!card]- What question does learning at the SELECT level ask?
 > Which of the available scripts is most effective?
@@ -448,9 +433,6 @@ Full model answers are in the exam questions below.
 > [!card]- Which CAES component has no counterpart in BDI?
 > Susceptibilities.
 
-> [!card]- In a coding agent, which CAES component covers watchers, interrupts and escalation routing?
-> Susceptibilities.
-
 > [!card]- In the CAES failing-test cycle, what is the order of components?
 > Susceptibilities, expectations, commitments, abilities, then around again.
 
@@ -459,9 +441,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- What is an AI agent in the common definition Sileno calls "strictly speaking wrong"?
 > An autonomous system where an LLM decides what to do next, which tools to use, and when the task is complete.
-
-> [!card]- What is the harness, or scaffolding, of an AI agent?
-> Everything around the LLM: planning, memory, tool use, guardrails.
 
 > [!card]- How does agentic AI differ from an AI agent?
 > An AI agent is one agent with its tools; agentic AI coordinates several agents around an orchestrator.

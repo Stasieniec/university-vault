@@ -32,19 +32,13 @@ An LLM reasons when it **generates thoughts (or steps) before reaching the final
 
 > A bat and a ball cost €1.10 together. The bat costs €1 more than the ball. How much does the ball cost?
 
-A **direct answer** gives only the result ("The ball costs €0.05"). An **answer with reasoning** writes the working first: let $x$ be the ball's price, so $x + (x + 1) = 1.10$, $2x = 0.10$, $x = €0.05$. Reasoning costs **more tokens** and buys a **higher-quality response**. (Outside the course material: the intuitive answer, €0.10, is wrong, since it makes the total €1.20.)
-
-Why writing the steps helps (outside the course material): every step the model writes becomes part of the context the next token is predicted from, so the final answer can lean on the intermediate results instead of being produced in one go.
+A **direct answer** gives only the result ("The ball costs €0.05"). An **answer with reasoning** writes the working first: let $x$ be the ball's price, so $x + (x + 1) = 1.10$, $2x = 0.10$, $x = €0.05$. Reasoning costs **more tokens** and buys a **higher-quality response**. (Outside the course material: the tempting answer, €0.10, is wrong.)
 
 [[AGAI-L06a - From Deep MARL to Reasoning#From RL to agentic AI|Lecture 6a]] named two modes of thinking: **System 1**, fast and intuitive (immediate action), and **System 2**, slow and deliberate (such as search). A plain LLM is System 1 only, producing the next token without deliberation. The methods below add something closer to System 2.
 
 ## Scaling laws hit diminishing returns
 
-**[[Scaling Laws]]** (Kaplan et al.) study how increasing **model size**, **training data** and **computational resources** affects model performance. Test loss falls as a **power law** in each of the three, a straight line on log-log axes:
-
-$$L(X) = \left(\frac{X}{X_c}\right)^{-\alpha_X}, \qquad X \in \{C, D, N\}$$
-
-where $L$ is the test loss (lower is better), $C$ the training compute, $D$ the dataset size in tokens, $N$ the number of parameters, and $X_c$ and $\alpha_X$ fitted constants, the exponent $\alpha_X$ being small.
+**[[Scaling Laws]]** (Kaplan et al.) study how increasing **model size**, **training data** and **computational resources** affects model performance. Test loss $L$ falls as a **power law** in each of the three, $L \propto X^{-\alpha}$ with a small exponent $\alpha$: a straight line on log-log axes.
 
 Two consequences:
 
@@ -56,7 +50,7 @@ Ever larger models become very expensive. Hence the question: **could we get mor
 ### Signs that inference-time compute helps
 
 - **[[In-Context Learning|In-context learning]]** (shown with GPT-3): a sufficiently large LLM learns a new task just from instructions or a **few** examples in its input, with no change to its weights. What goes into the prompt already improves performance.
-- **Scaling laws hold at inference time too** ([[Test-Time Compute Scaling]], Snell et al.): giving an LLM **additional computation at test time** yields better responses, and spending it well can be more effective than scaling model parameters. On competition maths problems, accuracy climbs steadily for every method as the generation budget (how many samples or revisions are allowed) grows, and choosing among samples with a **verifier** beats a plain **majority vote**.
+- **Scaling laws hold at inference time too** ([[Test-Time Compute Scaling]], Snell et al.): giving an LLM **additional computation at test time** yields better responses, and spending it well can be more effective than scaling model parameters. Accuracy climbs steadily for every method as the generation budget (how many samples or revisions are allowed) grows.
 
 ### Train-time and test-time compute
 
@@ -65,7 +59,7 @@ This gives two budgets to spend:
 - **Train-time compute:** a better *model*, through more or better training.
 - **Test-time compute** (inference-time compute): a better *answer* from the same weights, through more computation when the question is asked: thinking longer, sampling more, searching.
 
-Reasoning models use both. OpenAI's **o1** is trained with RL to produce a long chain of thought before answering, and OpenAI reports that it improves with more RL (train-time compute) and with more time spent thinking (test-time compute). **[[DeepSeek-R1]]** does the same openly. Its authors write that the key to unlocking reasoning is **hard reasoning questions, a reliable verifier and sufficient computational resources for RL**, and that behaviours such as **self-verification and reflection** seemed to **emerge organically** during RL.
+Reasoning models use both. OpenAI reports that **o1**, trained with RL to think in a long chain before answering, improves with more RL (train-time) and with more thinking time (test-time). **[[DeepSeek-R1]]** does the same openly. Its authors write that the key to unlocking reasoning is **hard reasoning questions, a reliable verifier and sufficient computational resources for RL**, and that behaviours such as **self-verification and reflection** seemed to **emerge organically** during RL.
 
 ## How to enable or improve reasoning
 
@@ -78,8 +72,7 @@ Methods act either at **inference time**, with the weights frozen, or at **train
 **[[Chain-of-Thought Prompting|Chain-of-thought (CoT) prompting]]** (Wei et al.) adds a **few demonstrations of reasoning steps** to the prompt. The model imitates the format, writes its own steps for the new question, and solves more multi-step problems.
 
 > [!example] Few-shot CoT
-> **Prompt:** "Q: Roger has 5 tennis balls. He buys 2 more cans of tennis balls. Each can has 3 tennis balls. How many tennis balls does he have now? A: Roger started with 5 balls. 2 cans of 3 tennis balls each is 6 tennis balls. 5 + 6 = 11. The answer is 11. Q: The cafeteria had 23 apples. If they used 20 to make lunch and bought 6 more, how many apples do they have?"
-> **Model output, in the same style:** "... 23 - 20 = 3 ... 3 + 6 = 9. The answer is 9."
+> The prompt holds one solved question with its working ("Roger started with 5 balls. 2 cans of 3 tennis balls each is 6 tennis balls. 5 + 6 = 11. The answer is 11."), then the new question about 23 apples, 20 used and 6 bought. The model answers in the same style: "23 - 20 = 3 ... 3 + 6 = 9. The answer is 9."
 
 **LLM calls: 1.** The cost is a longer prompt and the human effort of writing good demonstrations.
 
@@ -152,8 +145,6 @@ Self-consistency and best-of-N judge only **finished** answers. **[[Tree of Thou
 - It **selects promising branches** to continue.
 - It can **backtrack** if a branch does not lead to a solution.
 
-So CoT writes one chain, self-consistency runs several chains independently and votes at the end, and tree of thoughts branches at every step, scores the partial chains, prunes the bad ones and follows the good ones.
-
 It resembles tree search in games: AlphaGo's guided [[Monte Carlo Tree Search (MCTS)|MCTS]] ([[AGAI-L06a - From Deep MARL to Reasoning#AlphaGo: search guided by two networks|Lecture 6a]]), where a policy network proposes promising moves and a value network scores positions. The LLM as generator plays the policy network, the LLM as evaluator the value network.
 
 **LLM calls: many:** a generation and an evaluation call for every candidate step, more with backtracking.
@@ -203,7 +194,7 @@ Instead of giving training examples, **let the model generate solutions, evaluat
 > - $a_t$: the next token (the **action space is the token vocabulary**)
 > - **reward**: **accuracy + format**
 
-Reading the pieces (worked here): the next state is the current one with the chosen token appended. An episode is one complete response, ending at the end-of-sequence token or a length limit, so the horizon is finite. The reward arrives only once the response is finished, so it is sparse. (Outside the course material: accuracy is a rule-based check, such as whether the final maths answer matches the reference; format checks that the reasoning sits between `<think>` tags before the answer.)
+Reading the pieces (worked here): the next state is the current one with the chosen token appended. An episode is one complete response, ending at the end-of-sequence token or a length limit, so the horizon is finite. The reward arrives only once the response is finished, so it is sparse.
 
 The weights are adjusted with a [[Policy Gradient Methods|policy gradient]] method, which makes high-reward responses more likely. Such methods compare each response's reward with a **baseline**, the reward it was expected to get, and push up only what beats it.
 
@@ -212,8 +203,6 @@ The weights are adjusted with a [[Policy Gradient Methods|policy gradient]] meth
 
 > [!example] One GRPO group (worked here)
 > Four sampled answers to one maths question get rewards 1, 0, 0, 1. Compared within the group, the two correct chains are better than the rest and are reinforced token by token; the two wrong ones are pushed down. If all four had been correct, nothing would stand out, so no response would be pushed up or down. This suggests why **hard** questions matter: the model must sometimes fail for the comparison to carry a signal.
->
-> (Outside the course material: GRPO uses the group's mean reward as the baseline and divides by the group's standard deviation, so here the four get +1, -1, -1, +1.)
 
 In the RL-only version, **DeepSeek-R1-Zero**, nobody tells the model how to reason; only outcomes are rewarded. Behaviours that raise the chance of a correct answer, such as checking its own work and reconsidering a step, get reinforced. That is how self-verification and reflection "emerged organically".
 
@@ -222,8 +211,6 @@ In the RL-only version, **DeepSeek-R1-Zero**, nobody tells the model how to reas
 **Gemma 4 e4b** has **configurable thinking modes**: Ollama (a tool for running models locally) switches its thinking **on and off at runtime**. Lab 3 turns it off, so the prompting techniques are measured on a model that is not reasoning by itself.
 
 ## What is still hard
-
-Challenges of reasoning models:
 
 - **Reliability:** getting the correct answer **systematically**, and not only on a good sample.
 - **Sensitivity to the prompt:** small wording changes still change results; prompting is "still magic".
@@ -305,9 +292,6 @@ Full model answers are in the exam questions below.
 > [!card]- What does making an LLM reason cost?
 > More tokens.
 
-> [!card]- Why is a plain LLM System 1 thinking?
-> It produces the next token immediately, without deliberation.
-
 > [!card]- Which three resources do scaling laws vary?
 > Model size, training data, training compute.
 
@@ -329,9 +313,6 @@ Full model answers are in the exam questions below.
 > [!card]- How do train-time and test-time compute differ?
 > Train-time buys a better model; test-time buys a better answer at inference.
 
-> [!card]- According to OpenAI, what does o1's performance improve with?
-> More RL (train-time compute) and more thinking time (test-time compute).
-
 > [!card]- What three things do the DeepSeek-R1 authors say unlock reasoning?
 > Hard reasoning questions, a reliable verifier, sufficient compute for RL.
 
@@ -343,9 +324,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- How does zero-shot CoT differ from few-shot CoT?
 > No demonstrations: only an instruction to think step by step.
-
-> [!card]- What phrase triggers zero-shot chain-of-thought?
-> "Let's think step by step."
 
 > [!card]- What are the two stages of zero-shot CoT?
 > Generate the reasoning; then extract the final answer ("The answer is").
@@ -359,9 +337,6 @@ Full model answers are in the exam questions below.
 > [!card]- Why does writing a plan first reduce skipped steps?
 > The plan lists every subtask up front.
 
-> [!card]- What are the two steps of plan-and-solve?
-> Develop a plan, then execute it.
-
 > [!card]- What are the steps of self-refine?
 > Initial answer, feedback by the same LLM, improve with the feedback, repeat until stopping.
 
@@ -373,9 +348,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- What idea is self-consistency based on?
 > Answers reached by several independent reasoning paths are more likely correct.
-
-> [!card]- How does self-consistency choose its final answer?
-> Majority vote over the sampled paths' final answers.
 
 > [!card]- How many LLM calls does self-consistency with $K$ samples make?
 > $K$; the vote is done in code.
@@ -395,29 +367,14 @@ Full model answers are in the exam questions below.
 > [!card]- Why can best-of-N find a correct answer that self-consistency misses?
 > A verifier can pick a correct minority answer that a vote discards.
 
-> [!card]- What limits the quality of best-of-N?
-> The quality of its verifier.
-
 > [!card]- What does tree of thoughts evaluate that self-consistency and best-of-N do not?
 > Intermediate reasoning steps (partial solutions).
 
 > [!card]- What are the four steps of tree of thoughts?
 > Generate several next steps, evaluate them, select promising branches, backtrack from dead ends.
 
-> [!card]- In the analogy between tree of thoughts and AlphaGo's MCTS, what plays the policy network?
-> The LLM proposing next thoughts.
-
 > [!card]- In the analogy between tree of thoughts and AlphaGo's MCTS, what plays the value network?
 > The LLM scoring partial solutions.
-
-> [!card]- Why does tree of thoughts need many LLM calls?
-> A generation and an evaluation call for every candidate step, plus backtracking.
-
-> [!card]- What does supervised fine-tuning for reasoning train on?
-> High-quality reasoning examples with step-by-step explanations.
-
-> [!card]- What are the two sources of reasoning examples for SFT?
-> Human-annotated data (costly) and larger LLMs.
 
 > [!card]- How does the reasoning-teachers method work?
 > A large teacher answers questions with zero-shot CoT; a small student is fine-tuned on its samples.
@@ -439,9 +396,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- What kind of MDP is reasoning training in DeepSeek-R1?
 > Finite-horizon, episodic, with sparse rewards.
-
-> [!card]- Why are DeepSeek-R1's rewards sparse?
-> The reward comes only once the whole response is finished.
 
 > [!card]- What is a critic in PPO?
 > A second network trained to predict the expected reward from a state.
@@ -479,9 +433,6 @@ Full model answers are in the exam questions below.
 > [!card]- True or false: in DeepSeek-R1's RL, the reward arrives after every token.
 > **False.** It arrives at the end of the response, so it is sparse.
 
-> [!card]- True or false: scaling laws predict constant returns from more parameters.
-> **False.** They predict diminishing marginal returns.
-
 > [!card]- Multiple selection: which methods sample several complete answers and then pick one? (A) Self-consistency (B) Best-of-N (C) Plan-and-solve (D) Few-shot CoT
 > **A and B.** C and D produce a single chain.
 
@@ -499,4 +450,4 @@ Full model answers are in the exam questions below.
 - **Concepts:** [[Chain-of-Thought Prompting]], [[In-Context Learning]], [[Scaling Laws]], [[Test-Time Compute Scaling]], [[Self-Refine]], [[Self-Consistency]], [[Tree of Thoughts]], [[Supervised Fine-Tuning (SFT)]], [[DeepSeek-R1]], [[GRPO]], [[PPO]], [[Policy Gradient Methods]], [[Markov Decision Process]], [[Monte Carlo Tree Search (MCTS)]], [[Large Language Models (LLM)]], [[LLM Agent]]
 - **Source:** Agentic Artificial Intelligence, Lecture 7 (part 2), "Reasoning", Fernando Santos, MSc AI, UvA, 17 November 2026
 - **Papers cited:** J. Kaplan et al., "Scaling laws for neural language models", arXiv:2001.08361 (2020). T. Brown et al., "Language models are few-shot learners", NeurIPS 2020. C. Snell, J. Lee, K. Xu and A. Kumar, "Scaling LLM test-time compute optimally can be more effective than scaling model parameters", arXiv:2408.03314 (2024). OpenAI, "Learning to reason with LLMs" (12 September 2024). D. Guo et al., "DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning", *Nature* 645, 633-638 (2025). J. Wei et al., "Chain-of-thought prompting elicits reasoning in large language models", NeurIPS 2022. T. Kojima et al., "Large language models are zero-shot reasoners", NeurIPS 2022. L. Wang et al., "Plan-and-solve prompting: Improving zero-shot chain-of-thought reasoning by large language models", ACL 2023. A. Madaan et al., "Self-refine: Iterative refinement with self-feedback", NeurIPS 2023. X. Wang et al., "Self-consistency improves chain of thought reasoning in language models", ICLR 2023. S. Yao et al., "Tree of thoughts: Deliberate problem solving with large language models", NeurIPS 2023. N. Ho et al., "Large language models are reasoning teachers", ACL 2023.
-- **Background:** best-of-N with a trained verifier goes back to K. Cobbe et al., "Training verifiers to solve math word problems", arXiv:2110.14168 (2021). J. Huang et al., "Large language models cannot self-correct reasoning yet", ICLR 2024. Z. Shao et al., "DeepSeekMath: Pushing the limits of mathematical reasoning in open language models", arXiv:2402.03300 (2024), which introduced GRPO.
+- **Background:** best-of-N with a trained verifier goes back to K. Cobbe et al., "Training verifiers to solve math word problems", arXiv:2110.14168 (2021). Z. Shao et al., "DeepSeekMath: Pushing the limits of mathematical reasoning in open language models", arXiv:2402.03300 (2024), which introduced GRPO.
