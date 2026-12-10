@@ -1,12 +1,14 @@
-# Lecture 7b: reasoning in LLMs (Fernando Santos). What reasoning is, scaling
-# laws and diminishing returns, train-time against test-time compute, the
-# inference-time techniques (few-shot and zero-shot chain-of-thought,
-# plan-and-solve, self-refine, self-consistency, best-of-N, tree of thoughts)
-# with their LLM call counts, reasoning teachers, DeepSeek-R1's RL formulation
-# and GRPO, and the open challenges.
-# Source: the lecture note named below. The bank follows the note as rescoped
-# for the final exam (2026-12-09): every active question is answerable from its
-# body, and nothing is keyed on material the note labels as outside the course.
+# Lecture 7b: reasoning in LLMs (Fernando Santos). What reasoning is and why
+# writing steps first helps an autoregressive model, train-time against
+# test-time compute, the inference-time techniques (few-shot and zero-shot
+# chain-of-thought, plan-and-solve, Self-Refine, self-consistency, best-of-N,
+# Tree of Thoughts) with their LLM call counts, the findings of Wei et al.,
+# Madaan et al. and Yao et al., reasoning teachers, and DeepSeek-R1's RL with
+# its rule-based reward and GRPO.
+# Source: the lecture note named below. The bank follows the final's mock and
+# structure (2026-12-10): the mock's reasoning questions have equivalents here,
+# questions the final would not ask are retired, and every active question is
+# answerable from the note's body.
 course: AGAI
 lecture: AGAI-L07b
 title: "L07 Reasoning in LLMs"
@@ -37,6 +39,7 @@ questions:
       buys a higher-quality response.
 
   - id: agai-pqcw9d
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -78,6 +81,7 @@ questions:
       returns diminish.
 
   - id: agai-xvxu43
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -100,6 +104,7 @@ questions:
       at inference time.
 
   - id: agai-xt767d
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -229,7 +234,8 @@ questions:
         correct: true
     why: >-
       Zero-shot CoT makes calculation errors, skips steps and misunderstands the
-      question. Plan-and-solve first asks for a plan, then has the model execute it.
+      problem. Plan-and-solve first asks the model to understand the problem and
+      devise a plan, then to carry it out step by step, in the same single call.
 
   - id: agai-yjpdtq
     type: single
@@ -407,8 +413,8 @@ questions:
 
   - id: agai-acu8zd
     type: multi
-    difficulty: medium
-    level: understand
+    difficulty: hard
+    level: analyze
     topics: [Self-Consistency, Best-of-N]
     section: "Best-of-N"
     prompt: Which statements about self-consistency and best-of-N are true?
@@ -510,6 +516,7 @@ questions:
       and the LLM as evaluator scores the partial solutions.
 
   - id: agai-dp8z9m
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -537,7 +544,7 @@ questions:
 
   - id: agai-2wtguj
     type: match
-    difficulty: medium
+    difficulty: easy
     level: remember
     topics: ["The inference-time methods compared"]
     section: "The inference-time methods compared"
@@ -622,6 +629,7 @@ questions:
       form of knowledge distillation.
 
   - id: agai-8mpsdw
+    status: retired
     type: order
     difficulty: easy
     level: remember
@@ -735,8 +743,8 @@ questions:
         why: GRPO has no critic.
     why: >-
       With identical rewards no response is better or worse than its group, so
-      none is pushed up or down. This suggests why hard questions matter: the
-      model must sometimes fail for the comparison to carry a signal.
+      none is pushed up or down. A question the model always gets right
+      teaches it nothing.
 
   - id: agai-2jpm86
     type: multi
@@ -780,7 +788,7 @@ questions:
         text: Self-verification and reflection
         correct: true
     why: >-
-      Only outcomes were rewarded. Checking its own work and reconsidering a
+      Only the final answer's accuracy and the format were rewarded. Checking its own work and reconsidering a
       step raise the chance of a correct answer, so they were reinforced.
 
   - id: agai-99jg6w
@@ -822,8 +830,281 @@ questions:
         text: Producing too few tokens to explain an answer
         why: The challenge runs the other way. Reasoning models are sometimes too verbose.
       - id: d
-        text: Having no way to switch thinking off at runtime
-        why: Some models already allow it. Ollama switches Gemma 4 e4b's thinking on and off.
+        text: Needing a neural reward model to score every token
+        why: Not among the challenges. DeepSeek-R1 already trains with a rule-based reward on the final answer and format.
     why: >-
       The open challenges are reliability, sensitivity to the prompt, collecting
       better rewards (also at intermediate steps) and verbosity.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Chain-of-Thought Prompting]
+    section: "Zero-shot chain-of-thought"
+    prompt: >-
+      A prompt adds "Let's think step by step" to a question, and gives no
+      worked examples. Which technique is this?
+    options:
+      - id: a
+        text: Zero-shot chain-of-thought
+        correct: true
+      - id: b
+        text: Few-shot chain-of-thought
+        why: Few-shot CoT puts worked examples with their reasoning in the prompt. This prompt has none.
+      - id: c
+        text: Self-consistency
+        why: Self-consistency samples several answers and takes a majority vote. This is a single prompt.
+      - id: d
+        text: Plan-and-solve
+        why: Plan-and-solve asks the model to understand the problem and devise a plan first. "Step by step" alone asks for no plan.
+    why: >-
+      Kojima et al. found that "Let's think step by step", with no examples,
+      already improves reasoning: zero-shot chain-of-thought.
+
+  - id: new
+    type: multi
+    difficulty: hard
+    level: apply
+    topics: ["The inference-time methods compared"]
+    section: "The inference-time methods compared"
+    prompt: Which techniques need only one LLM call per question?
+    options:
+      - id: a
+        text: Plan-and-solve
+        correct: true
+      - id: b
+        text: Self-Refine
+        why: It drafts, then critiques and revises in further calls, 1 + 2R with separate calls.
+      - id: c
+        text: Few-shot chain-of-thought
+        correct: true
+      - id: d
+        text: Tree of Thoughts
+        why: It makes generation and evaluation calls at every step of its search.
+      - id: e
+        text: Self-consistency with K = 5 sampled answers
+        why: Each sampled answer is its own call, so 5 calls.
+    why: >-
+      A technique needs one call when a single prompt produces the whole answer,
+      reasoning included. Plan-and-solve plans and executes in the same call;
+      few-shot CoT is one prompt with demonstrations. Loops, samples and search
+      need several.
+
+  - id: new
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [DeepSeek-R1, GRPO]
+    section: "Reinforcement learning"
+    prompt: Which statements about the RL training of DeepSeek-R1 are correct?
+    options:
+      - id: a
+        text: The reward checks the accuracy of the final answer and the format of the output (the reasoning inside the required tags).
+        correct: true
+      - id: b
+        text: A neural reward model scores every intermediate reasoning step.
+        why: The reward is rule-based. For reasoning, DeepSeek-R1 uses no neural reward model, because RL would learn to exploit it.
+      - id: c
+        text: GRPO judges each sampled answer relative to other answers sampled for the same question, so no critic network is needed.
+        correct: true
+      - id: d
+        text: Each action of the policy is a complete answer, not a token.
+        why: Each action is the next token; the action space is the vocabulary. A complete answer is a whole episode.
+    why: >-
+      The policy is the LLM, the state the question plus the tokens so far, the
+      action the next token. A rule-based reward on accuracy and format arrives
+      at the end, and GRPO compares answers within a group instead of training
+      a critic.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Autoregressive Generation, Chain-of-Thought Prompting]
+    section: "Why writing the reasoning first helps"
+    prompt: >-
+      An LLM must end its answer with a route plan through a house of nine
+      rooms. Why does writing its reasoning before the plan help?
+    options:
+      - id: a
+        text: The intermediate state it writes is in the context, so each next token is an easy, local step.
+        correct: true
+      - id: b
+        text: Writing reasoning first updates the model's weights for the rest of the answer.
+        why: The weights stay frozen at inference. Only the context grows.
+      - id: c
+        text: The reasoning is sent to a verifier that corrects the plan before it is written.
+        why: Chain-of-thought uses no verifier. The model reads its own written steps.
+      - id: d
+        text: A longer answer makes the model sample with more randomness, which avoids errors.
+        why: Randomness has nothing to do with it. What helps is that the room, its doors and the route are written down.
+    why: >-
+      The model writes one token at a time from the prompt plus what it has
+      written. Without written steps it must track the room, its doors and the
+      route internally; with them, it only reads the state it just wrote.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: apply
+    topics: [Plan-and-solve]
+    section: "Plan-and-solve"
+    prompt: >-
+      In one prompt, an LLM is asked to say which room it is in and where its
+      coin is, then to list the rooms it will pass through, then to carry out
+      the moves one by one, checking each door, and to end with the plan. Which
+      technique is this?
+    options:
+      - id: a
+        text: Plan-and-solve
+        correct: true
+      - id: b
+        text: Self-Refine
+        why: Self-Refine critiques and revises a finished draft in further calls. This is one call that plans before solving.
+      - id: c
+        text: Few-shot chain-of-thought
+        why: Few-shot CoT gives worked examples. This prompt gives instructions to plan, and no examples.
+      - id: d
+        text: Tree of Thoughts
+        why: Tree of Thoughts branches, evaluates partial solutions and backtracks over many calls.
+    why: >-
+      Plan-and-solve asks the model to understand the problem and devise a plan,
+      then carry it out step by step, in a single call. It targets skipped
+      steps, calculation errors and misunderstanding the problem.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: apply
+    topics: [Self-Refine]
+    section: "Self-refine"
+    prompt: >-
+      An LLM writes a route plan. In a second call, the same LLM is asked to
+      check the plan move by move against the doors and to correct any mistake.
+      Which technique is this?
+    options:
+      - id: a
+        text: Self-Refine
+        correct: true
+      - id: b
+        text: Self-consistency
+        why: Self-consistency samples several independent answers and votes. Here one answer is critiqued and revised.
+      - id: c
+        text: Best-of-N
+        why: Best-of-N scores several samples with a verifier. Here the same LLM revises its own single answer.
+      - id: d
+        text: Plan-and-solve
+        why: Plan-and-solve plans before solving, in one call. Here a finished answer is checked afterwards.
+    why: >-
+      In Self-Refine one LLM improves its own output: it writes a draft,
+      critiques it, and revises it. Lab 3's version is exactly these two calls.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [Self-Refine]
+    section: "Self-refine"
+    prompt: Which statements about Self-Refine (Madaan et al., 2023) are correct?
+    options:
+      - id: a
+        text: One LLM generates the output, gives feedback on it and refines it.
+        correct: true
+      - id: b
+        text: It needs no supervised training data, no additional training and no reinforcement learning.
+        correct: true
+      - id: c
+        text: The model is fine-tuned on its own feedback between rounds.
+        why: The weights never change. The feedback only goes into the next prompt.
+      - id: d
+        text: A separate, larger model writes the feedback.
+        why: The same model critiques its own output, with different prompts.
+      - id: e
+        text: Its outputs were preferred over one-step generation by the same model.
+        correct: true
+    why: >-
+      Self-Refine is a prompting loop: draft, critique, revise, with one LLM in
+      every role. Across diverse tasks its outputs beat one-step generation, and
+      even GPT-4 improved at test time.
+
+  - id: new
+    type: multi
+    difficulty: easy
+    level: remember
+    topics: [Chain-of-Thought Prompting]
+    section: "Few-shot chain-of-thought"
+    prompt: Which statements about chain-of-thought prompting (Wei et al., 2022) are correct?
+    options:
+      - id: a
+        text: It adds a few demonstrations of reasoning steps to the prompt.
+        correct: true
+      - id: b
+        text: It requires fine-tuning the model on reasoning traces.
+        why: Prompting alone is enough; the weights do not change.
+      - id: c
+        text: Its gains appear in sufficiently large models.
+        correct: true
+      - id: d
+        text: It helps small models most, because they need the guidance.
+        why: The reverse. The ability emerges with scale, and small models gain little or nothing.
+      - id: e
+        text: It improved arithmetic, commonsense and symbolic reasoning tasks.
+        correct: true
+    why: >-
+      Wei et al. show that a few worked demonstrations in the prompt elicit
+      step-by-step reasoning, improving several kinds of reasoning tasks, and
+      that the ability emerges in sufficiently large models.
+
+  - id: new
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [Tree of Thoughts]
+    section: "Tree of thoughts"
+    prompt: Which statements about Tree of Thoughts (Yao et al., 2023) are correct?
+    options:
+      - id: a
+        text: It evaluates partial solutions during the search.
+        correct: true
+      - id: b
+        text: A separately trained value network scores each state.
+        why: The same pre-trained LLM evaluates the states, by a value or a vote. Nothing is trained.
+      - id: c
+        text: It can backtrack from a branch that does not lead to a solution.
+        correct: true
+      - id: d
+        text: It needs one LLM call per question.
+        why: It makes generation and evaluation calls at every step, many in total.
+      - id: e
+        text: Its search can be breadth-first or depth-first.
+        correct: true
+    why: >-
+      Tree of Thoughts splits the problem into thoughts, lets the LLM propose and
+      evaluate them, and searches breadth-first or depth-first with
+      backtracking. It beat chain-of-thought on tasks that need planning or
+      search, such as the Game of 24.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [DeepSeek-R1, Reward Hacking]
+    section: "Reinforcement learning"
+    prompt: Why does DeepSeek-R1's reasoning RL use a rule-based reward instead of a neural reward model?
+    options:
+      - id: a
+        text: In large-scale RL the policy learns to exploit a learned reward model.
+        correct: true
+      - id: b
+        text: A neural reward model cannot check whether a final answer is correct.
+        why: The stated reason is reward hacking, and the cost of retraining such a model.
+      - id: c
+        text: Rule-based rewards score every intermediate step, which a neural model cannot.
+        why: The rules check only the final answer and the format, at the end of the response.
+      - id: d
+        text: GRPO cannot use any reward that comes from a model.
+        why: GRPO only needs a reward per sampled answer to compare them. The choice of reward is separate.
+    why: >-
+      Large-scale RL tends to exploit a learned reward model (reward hacking).
+      Retraining one also costs a lot of compute, so the reasoning RL uses none. Accuracy and format can be checked by rules.

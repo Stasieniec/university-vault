@@ -1,10 +1,15 @@
-# Lab 5: mini-swe-agent, a minimal coding agent. Conceptual questions on the
-# agent loop and its exits, text-based against native tool calling, the
-# reasoning modes as chain-of-thought and plan-and-solve, full history,
-# trimming and notes written by code, the MCP requests a test server needs,
-# a developer and tester pair, and outcome, process and reliability in
-# evaluation. Scenario items reuse behaviour seen in the lab's runs; nothing
-# is keyed on run numbers or on the toy repository's specific bugs.
+# Lab 5: mini-swe-agent, a minimal coding agent. The bank follows the final's
+# mock and structure (2026-12-10): coding agents get two multiple-choice
+# questions and one open question, from Lecture 13a and this lab. Conceptual
+# questions on the agent loop and its exits, independent subprocesses and the
+# need for a container, text-based against native tool calling, the reasoning
+# modes as chain-of-thought and plan-and-solve, full history, trimming and
+# notes written by code, the MCP requests a test server needs, a developer and
+# tester pair, and outcome, process and reliability in evaluation (pass@k and
+# pass^k from observed attempts are in the Lecture 11 bank). Scenario items
+# reuse behaviour seen in the lab's runs; nothing is keyed on run numbers or on
+# the toy repository's specific bugs. Retired: the name of the native
+# tool-call field.
 # Source: the lab note named below.
 course: AGAI
 lecture: AGAI-Lab05
@@ -124,6 +129,7 @@ questions:
       to make one. A reply with no tool call has no action, so it is rejected.
 
   - id: agai-hehjyv
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -423,3 +429,17 @@ questions:
     why: >-
       Only process evaluation of the trajectories separates the two, and
       reliability needs several runs per agent.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: understand
+    topics: [Coding Agent]
+    section: "mini-swe-agent: model, environment, agent"
+    statement: >-
+      In mini-swe-agent's local environment, nothing enforces that the model's
+      commands stay inside the repository's folder.
+    answer: true
+    why: >-
+      Commands run directly on the machine, so real use runs them in a container
+      such as a Docker environment.

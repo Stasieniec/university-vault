@@ -1,8 +1,9 @@
 # Lab 4: agent loops and multi-agent systems in a smart home. Conceptual
 # questions on ReAct against open-loop planning, one ReAct step through MCP,
-# the ReAct agent as a LangGraph graph, multi-agent failures (roles,
-# negotiation, harness checks) and A2A. Nothing keyed on run results.
-# Source: the lab note named below.
+# multi-agent failures in MAST terms (roles, negotiation, harness checks) and
+# A2A. Nothing keyed on run results.
+# Source: the lab note named below. The bank follows the final's mock and
+# structure (2026-12-10): LangGraph implementation details are retired.
 course: AGAI
 lecture: AGAI-Lab04
 title: "Lab 4 Agent loops and multi-agent systems"
@@ -132,6 +133,7 @@ questions:
       are one-way.
 
   - id: agai-ct2g5d
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -155,6 +157,7 @@ questions:
       records exactly what the node did.
 
   - id: agai-b32p92
+    status: retired
     type: single
     difficulty: easy
     level: apply
@@ -401,3 +404,39 @@ questions:
       A function with one typed call and an immediate result is a tool. A peer
       with its own principal, multi-turn tasks, clarification and a lifecycle
       is an agent.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Multi-Agent System]
+    section: Negotiating shared time
+    prompt: >-
+      Two negotiating assistants agree on a schedule that breaks a deadline,
+      because neither ever stated its principal's deadlines. Which MAST
+      category does this fall in?
+    options:
+      - id: a
+        text: Inter-agent misalignment
+        correct: true
+      - id: b
+        text: System design issues
+        why: The roles and task were clear. The breakdown is in what the agents told each other.
+      - id: c
+        text: Task verification
+        why: Verification is about checking the final result. Here the information never flowed in the first place.
+    why: >-
+      A false agreement is task derailment together with information
+      withholding: a breakdown in the information flow between agents.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: understand
+    topics: [ReAct]
+    section: "Part I: the ReAct loop"
+    statement: An open-loop plan can correct a wrong move once it sees the move's result.
+    answer: false
+    why: >-
+      The plan is written before any call returns and executed blind, so it
+      never sees the consequences of its moves. ReAct reads each observation.

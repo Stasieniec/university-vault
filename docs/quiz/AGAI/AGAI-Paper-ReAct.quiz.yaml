@@ -1,10 +1,10 @@
 # Paper: Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models
-# (ICLR 2023). The augmented action space, dense and sparse thoughts, the
-# Wikipedia actions, baselines built by deleting parts of ReAct trajectories,
-# the back-off rules, the HotpotQA error analysis, fine-tuning, the Inner
-# Monologue ablation, editing thoughts, and the authors' claimed properties.
-# Source: the paper note named below. No benchmark scores are keyed; results
-# appear only as directions and comparisons.
+# (ICLR 2023). The augmented action space, dense and sparse thoughts, what
+# reason-only and act-only get wrong, the HotpotQA error analysis, the
+# back-off rules, fine-tuning, editing thoughts.
+# Source: the paper note named below. The bank follows the final's mock and
+# structure (2026-12-10): mechanism and headline findings, never benchmark
+# numbers; setup details (baselines, API, claimed properties) are retired.
 course: AGAI
 lecture: AGAI-Paper-ReAct
 title: "Paper: ReAct"
@@ -84,6 +84,7 @@ questions:
       object is) and otherwise just acts.
 
   - id: agai-936388
+    status: retired
     type: match
     difficulty: easy
     level: understand
@@ -110,6 +111,7 @@ questions:
       Standard answers directly.
 
   - id: agai-7jyrah
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -132,6 +134,7 @@ questions:
       must state in words what to look for next.
 
   - id: agai-xhdxq2
+    status: retired
     type: multi
     difficulty: easy
     level: remember
@@ -180,7 +183,7 @@ questions:
         why: Chain-of-thought performs no searches, so it cannot fail this way.
       - id: d
         text: Label ambiguity
-        why: Both methods fail this way at a similar rate.
+        why: Label ambiguity affects both methods. Hallucination is what separates them.
     why: >-
       Chain-of-thought reasons only from what is in its parameters, so it states
       made-up facts. ReAct's trajectories are grounded in retrieved text.
@@ -255,7 +258,7 @@ questions:
     options:
       - id: a
         text: Taking more samples improves any method
-        why: The combinations reach the result of 21 chain-of-thought samples with only 3 to 5, so sample count is not the explanation.
+        why: The combinations need fewer samples than self-consistency alone, so sample count is not the explanation.
       - id: b
         text: Retrieval removes every kind of reasoning error
         why: ReAct makes more reasoning errors than chain-of-thought, which is part of why combining helps.
@@ -295,7 +298,7 @@ questions:
     level: understand
     topics: [ReAct]
     section: "Fine-tuning: worst to prompt small models, best to train them"
-    statement: Prompted on the smallest PaLM model (8B), ReAct is the best of the four prompting methods.
+    statement: Prompted on a small model, ReAct is the best of the four prompting methods.
     answer: false
     why: >-
       Prompted, ReAct is the worst of the four on small models, since learning
@@ -303,6 +306,7 @@ questions:
       it becomes the best.
 
   - id: agai-v3vk7m
+    status: retired
     type: order
     difficulty: easy
     level: understand
@@ -321,6 +325,7 @@ questions:
       (3,000 of them) become the training data, as in STaR.
 
   - id: agai-z46rrw
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -345,6 +350,7 @@ questions:
       replace reasoning about the task.
 
   - id: agai-qkb636
+    status: retired
     type: multi
     difficulty: medium
     level: remember
@@ -408,10 +414,11 @@ questions:
     answer: true
     why: >-
       Learning to act in the open space of language needs a strong language
-      prior. A large pretrained model already has one, so PaLM-540B is simply
+      prior. A large pretrained model already has one, so it is simply
       prompted.
 
   - id: agai-p6m6c8
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -424,3 +431,60 @@ questions:
     why: >-
       Only ReAct, reading live Wikipedia during the task, found the up-to-date
       answer.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [ReAct, Chain-of-Thought Prompting]
+    section: "The problem: reasoning without acting, acting without reasoning"
+    prompt: Which weaknesses of chain-of-thought reasoning does ReAct target?
+    options:
+      - id: a
+        text: Fact hallucination, from reasoning over internal knowledge alone
+        correct: true
+      - id: b
+        text: Error propagation, where one wrong step carries through the chain
+        correct: true
+      - id: c
+        text: Too few reasoning steps on multi-hop questions
+        why: Chain-of-thought can write many steps. The trouble is that their facts are unchecked.
+      - id: d
+        text: The need to fine-tune the model on rationales
+        why: Chain-of-thought is a prompting technique, as is ReAct.
+    why: >-
+      Chain-of-thought is a closed box: it cannot check or update a fact, so a
+      made-up fact enters the chain and the rest builds on it.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [ReAct]
+    section: Why ReAct and CoT fail differently
+    prompt: What trade-off does the authors' comparison of ReAct and chain-of-thought failures show?
+    options:
+      - id: a
+        text: ReAct is grounded but rigid; chain-of-thought is flexible but hallucinates
+        correct: true
+      - id: b
+        text: ReAct is flexible but hallucinates; chain-of-thought is grounded but rigid
+        why: Reversed. Hallucination is chain-of-thought's main failure; reasoning errors and loops are ReAct's.
+      - id: c
+        text: ReAct is cheaper but less accurate on every task
+        why: The comparison is about kinds of failure. ReAct wins on FEVER and on the decision tasks.
+    why: >-
+      Interleaving observations grounds ReAct in retrieved facts but constrains
+      how it reasons, which is why combining the two methods works best.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: understand
+    topics: [ReAct, Reflexion]
+    section: Limits the authors report
+    statement: A ReAct agent that fails a task carries a lesson from the failure into its next episode.
+    answer: false
+    why: >-
+      Nothing carries over between episodes, so it can fail the same way
+      again. Reflexion adds that missing memory.

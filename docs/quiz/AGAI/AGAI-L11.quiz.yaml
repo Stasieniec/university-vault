@@ -1,15 +1,14 @@
-# Lecture 11: agentic AI evaluation. This bank follows the rescoped note
-# (December 2026, final-exam focus): what each benchmark tests and how it is
-# scored (SWE-bench, BFCL, WebArena, OSWorld, GAIA and GAIA 2, knowledge
-# benchmarks and saturation, LongMemEval and LoCoMo, AgentDojo, ExploitGym,
-# AgentBench), outcome against process against reliability (the Tokyo example,
-# pass@k and pass^k in direction), Chatbot Arena against LLM-as-a-judge, which
-# benchmarks use a judge, Cooperate or Collapse, LLM negotiation, MAST applied
-# to described failures, and the critiques (AI Agents That Matter, The
-# Leaderboard Illusion, HAL).
-# Source: the lecture note named below. Deliberately avoided: benchmark
-# percentages, counts, years and release details, any computation, and the
-# TRACE row, which the note describes in one line only.
+# Lecture 11: agentic AI evaluation. This bank follows the final's mock and
+# structure (2026-12-10): evaluation gets 2 multiple-choice questions (the mock
+# also had an open one). Covered: what each benchmark tests and how it is
+# scored, outcome against process against reliability, pass@k and pass^k
+# (definitions, direction, and computed from observed attempts as in the
+# mock's key), Chatbot Arena against LLM-as-a-judge, which benchmarks use a
+# judge, the multi-agent evaluations and MAST, and the findings of AI Agents
+# That Matter, The Leaderboard Illusion and HAL, including what to report
+# beyond accuracy. Avoided: benchmark percentages, counts and release details.
+# Source: the lecture note named below; every active question is answerable
+# from its body.
 course: AGAI
 lecture: AGAI-L11
 title: "L11 Agentic AI evaluation"
@@ -35,8 +34,8 @@ questions:
         text: A codebase and an issue; a patch that resolves the issue
         correct: true
     why: >-
-      SWE-bench gives a real codebase and a GitHub issue and scores the share of
-      issues the generated patches resolve.
+      SWE-bench gives a real codebase and a GitHub issue. A patch counts when it
+      passes the repository's tests, and the score is the share of issues resolved.
 
   - id: agai-8cqecc
     type: single
@@ -177,6 +176,7 @@ questions:
       noise.
 
   - id: agai-v6q2sm
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -656,8 +656,8 @@ questions:
     statement: In the Holistic Agent Leaderboard's experiments, higher reasoning effort raised accuracy in most comparisons.
     answer: false
     why: >-
-      Higher reasoning effort reduced accuracy in the majority of comparisons,
-      one of HAL's surprising findings.
+      In most of HAL's comparisons, higher reasoning effort gave equal or lower
+      accuracy, one of its surprising findings.
 
   - id: agai-jtuyym
     type: single
@@ -727,3 +727,248 @@ questions:
     why: >-
       The Leaderboard Illusion names best-of-N reporting, unequal data access and
       overfitting to the leaderboard; AI Agents That Matter adds unreported costs.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [SWE-bench, Agent Evaluation]
+    section: "Coding: SWE-bench"
+    prompt: >-
+      Which benchmark asks an agent to resolve real GitHub issues by producing
+      a patch that must pass the repository's tests?
+    options:
+      - id: a
+        text: SWE-bench
+        correct: true
+      - id: b
+        text: Humanity's Last Exam
+        why: HLE asks expert-written knowledge questions; it involves no repository or patch.
+      - id: c
+        text: GAIA
+        why: GAIA asks real-world questions needing browsing and tools, with short answers.
+      - id: d
+        text: OSWorld
+        why: OSWorld tests long computer-use workflows in an operating system.
+    why: >-
+      SWE-bench gives a codebase and a real issue; the patch is checked by the
+      repository's tests and the score is the issue resolution rate.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [Agent Evaluation, Why current evaluation is not settled]
+    section: Why current evaluation is not settled
+    prompt: Which problems with Chatbot Arena does "The Leaderboard Illusion" report?
+    options:
+      - id: a
+        text: Some providers test many private variants of a model and publish just the best score
+        correct: true
+      - id: b
+        text: Proprietary providers receive a much larger share of the prompts and votes than open-weight providers
+        correct: true
+      - id: c
+        text: The votes are cast by the model providers rather than by users
+        why: Crowdsourced users cast the votes. The problem is how providers test and how data is shared.
+      - id: d
+        text: Users see the names of the models before they vote
+        why: Both models stay anonymous until after the vote.
+    why: >-
+      The paper names selective score reporting (best-of-N), unequal access to
+      the arena's data, and overfitting to the leaderboard.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: apply
+    topics: [Agent Evaluation, "Reliability: pass@k and pass^k"]
+    section: "Reliability: pass@k and pass^k"
+    prompt: An agent fixes an issue in 1 of 4 attempts. What are its pass@4 and pass^4 on this issue?
+    options:
+      - id: a
+        text: pass@4 = 1 and pass^4 = 0
+        correct: true
+      - id: b
+        text: pass@4 = 0.25 and pass^4 = 0.25
+        why: 0.25 is the success rate per attempt. pass@4 asks whether any attempt succeeded, pass^4 whether all did.
+      - id: c
+        text: pass@4 = 0 and pass^4 = 1
+        why: Reversed. pass^k can never exceed pass@k.
+      - id: d
+        text: pass@4 = 1 and pass^4 = 0.25
+        why: pass^4 needs all four attempts to succeed, and three failed.
+    why: >-
+      At least one of the four attempts succeeded, so pass@4 = 1. Not all four
+      did, so pass^4 = 0.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Agent Evaluation, "Reliability: pass@k and pass^k"]
+    section: "Reliability: pass@k and pass^k"
+    prompt: >-
+      An agent runs 4 times on each of three tasks and succeeds 4, 1 and 0
+      times. What are pass@4 and pass^4, averaged over the tasks?
+    options:
+      - id: a
+        text: pass@4 = 2/3 and pass^4 = 1/3
+        correct: true
+      - id: b
+        text: pass@4 = 1/3 and pass^4 = 2/3
+        why: Reversed. pass^k can never exceed pass@k.
+      - id: c
+        text: pass@4 = 5/12 and pass^4 = 5/12
+        why: 5 of 12 is the success rate per attempt, which neither metric measures.
+      - id: d
+        text: pass@4 = 1 and pass^4 = 0
+        why: That holds for the task with 1 success in 4, not for the average over all three.
+    why: >-
+      Two tasks had at least one success (pass@4 of 1, 1, 0) and one had all
+      four (pass^4 of 1, 0, 0). Averaging gives 2/3 and 1/3.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Agent Evaluation, "Reliability: pass@k and pass^k"]
+    section: "Reliability: pass@k and pass^k"
+    prompt: >-
+      Your developers will run a coding agent once per issue and use whatever
+      it produces. Which number best predicts how often it helps them?
+    options:
+      - id: a
+        text: pass@4, measured over four attempts per issue
+        why: pass@4 counts an issue as solved if any of four tries works, but users get one try.
+      - id: b
+        text: pass@1, the success rate of a single attempt
+        correct: true
+      - id: c
+        text: The best score among several runs of the benchmark
+        why: The best of several noisy runs overestimates quality, the best-of-N bias.
+    why: >-
+      For deployment, reliability matters: a user gets one attempt, so pass@1
+      (or pass^k over repeated runs) is more relevant than pass@k.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [Agent Evaluation, Why current evaluation is not settled]
+    section: Why current evaluation is not settled
+    prompt: Which findings come from "AI Agents That Matter" or the Holistic Agent Leaderboard?
+    options:
+      - id: a
+        text: Simple baselines matched complex state-of-the-art agents at far lower cost
+        correct: true
+      - id: b
+        text: Some agents searched HuggingFace for benchmark answers instead of solving the tasks
+        correct: true
+      - id: c
+        text: Higher reasoning effort raised accuracy in most runs
+        why: In most of HAL's comparisons, higher reasoning effort gave equal or lower accuracy.
+      - id: d
+        text: Accuracy alone is enough to compare agents, since cost tracks accuracy
+        why: Both papers argue that cost must be reported with accuracy; cheap agents can match costly ones.
+    why: >-
+      AI Agents That Matter found cheap baselines as accurate as complex agents.
+      HAL's log analysis found agents looking up answers, and more reasoning
+      effort often did not raise accuracy.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Agent Evaluation, What to report beyond accuracy]
+    section: What to report beyond accuracy
+    prompt: Besides accuracy, what should an evaluation of an agent report?
+    options:
+      - id: a
+        text: The cost in tokens, money and time, alongside accuracy
+        correct: true
+      - id: b
+        text: Reliability over repeated runs, such as pass^k
+        correct: true
+      - id: c
+        text: The harness and settings used, such as the reasoning effort
+        correct: true
+      - id: d
+        text: The best of the variants that were tried, without the others
+        why: Publishing only the best variant inflates the score, the best-of-N bias.
+      - id: e
+        text: Results on the development tasks only, since held-out tasks add noise
+        why: Held-out tasks are what guard against overfitting to the benchmark.
+    why: >-
+      Cost with accuracy (a Pareto frontier), reliability and behaviour,
+      held-out tasks, and the harness all change how good an agent really is.
+
+  - id: new
+    type: multi
+    difficulty: hard
+    level: apply
+    topics: [Agent Evaluation, Why current evaluation is not settled]
+    section: Why current evaluation is not settled
+    prompt: >-
+      Agent A scores 80% at $10 per task, agent B 82% at $200, agent C 78% at
+      $15 and agent D 79% at $50. Which agents lie on the Pareto frontier of
+      accuracy and cost?
+    options:
+      - id: a
+        text: Agent A
+        correct: true
+      - id: b
+        text: Agent B
+        correct: true
+      - id: c
+        text: Agent C
+        why: A is both more accurate and cheaper than C, so C is dominated.
+      - id: d
+        text: Agent D
+        why: A is both more accurate and cheaper than D, so D is dominated.
+    why: >-
+      An agent is on the frontier if no other agent beats it on both accuracy
+      and cost. A is cheapest; B is most accurate; C and D lose to A on both.
+
+  - id: new
+    type: match
+    difficulty: easy
+    level: remember
+    topics: [Agent Evaluation, Which benchmark is which]
+    section: Which benchmark is which
+    prompt: Match each benchmark to what it tests.
+    targets:
+      - Real-world questions needing browsing and tools
+      - Long computer-use workflows in an operating system
+      - Expert-written questions at the frontier of knowledge
+      - Customer service through chat and API calls
+    pairs:
+      - id: a
+        text: GAIA
+        target: Real-world questions needing browsing and tools
+      - id: b
+        text: OSWorld
+        target: Long computer-use workflows in an operating system
+      - id: c
+        text: Humanity's Last Exam
+        target: Expert-written questions at the frontier of knowledge
+      - id: d
+        text: τ-bench
+        target: Customer service through chat and API calls
+    why: >-
+      GAIA tests assistance questions, OSWorld whole-OS workflows, HLE expert
+      knowledge, and τ-bench airline and retail customer service.
+
+  - id: new
+    type: truefalse
+    difficulty: medium
+    level: remember
+    topics: [Agent Evaluation, Why current evaluation is not settled]
+    statement: >-
+      The Leaderboard Illusion reports that open-weight models are removed from
+      Chatbot Arena more often than proprietary ones.
+    answer: true
+    section: Why current evaluation is not settled
+    why: >-
+      More open-weight models are removed, often silently, which adds to their
+      smaller share of data and makes the rankings less reliable.

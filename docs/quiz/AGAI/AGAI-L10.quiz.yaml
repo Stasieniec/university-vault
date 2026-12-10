@@ -1,14 +1,13 @@
-# Lecture 10: planning on the Paris hotel, ReAct against reason-only and
-# act-only, ReAct at first and today, Reflexion (modules, memories, verbal RL,
-# internal and external feedback), MCP (roles, capabilities, JSON-RPC), reasons
-# for multi-agent systems, orchestration dimensions, CAMEL, MetaGPT, A2A (Agent
-# Card, task states, the four phases), MCP against A2A, and the harness and its
-# gate.
-# Source: the lecture note named below. The bank follows the note as rescoped
-# for the final exam (2026-12-09); questions on material the note no longer
-# covers (the Assignment 2 scoring) are retired. Nothing here is keyed on the
-# note's own worked answers (CAMEL and MetaGPT placed on the dimensions, rule
-# in the prompt against rule in the gate).
+# Lecture 10: planning on the Paris hotel, ReAct (thought, action,
+# observation; re-planning; open-loop plan against ReAct; reason-only and
+# act-only), ReAct at first and today, Reflexion (modules, memories, verbal RL,
+# feedback, when it helps, limitations), MCP (roles, capabilities, JSON-RPC),
+# multi-agent systems (reasons, advantages, orchestration, CAMEL, MetaGPT),
+# MAST failure modes and which advantage each cancels, A2A (Agent Card, task
+# states, phases), MCP against A2A, and the harness and its gate.
+# Source: the lecture note named below. The bank follows the final's mock and
+# structure (2026-12-10): mock Q12 to Q14 and Q17 to Q19 have faithful
+# equivalents here, and questions the final would not ask are retired.
 course: AGAI
 lecture: AGAI-L10
 title: "L10 ReAct, Reflexion, MCP and multi-agent systems"
@@ -39,7 +38,7 @@ questions:
 
   - id: agai-h3u5xx
     type: single
-    difficulty: medium
+    difficulty: hard
     level: apply
     topics: [ReAct]
     section: "Planning: which tools, in what order"
@@ -507,7 +506,7 @@ questions:
 
   - id: agai-qrd8qn
     type: single
-    difficulty: medium
+    difficulty: hard
     level: apply
     topics: [Multi-Agent System]
     section: "Why many agents"
@@ -782,3 +781,299 @@ questions:
     why: >-
       Individual welfare is the blue agent's reward (effectiveness); social
       welfare adds the red agent's reward (safety).
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [ReAct, Chain-of-Thought Prompting]
+    section: "ReAct: reasoning and acting interleaved"
+    prompt: Why is reasoning-only prompting often worse than ReAct?
+    options:
+      - id: a
+        text: Its reasoning is not grounded in observations, so errors spread
+        correct: true
+      - id: b
+        text: It needs a reward model to check each of its reasoning steps
+        why: Neither method uses a reward model. Both are prompting techniques.
+      - id: c
+        text: It cannot write intermediate steps, only a final answer
+        why: Reasoning-only (chain-of-thought) does write intermediate steps. That is its point.
+      - id: d
+        text: It calls the search tool too often and runs out of steps
+        why: Reasoning-only calls no tools at all. That is why its facts go unchecked.
+    why: >-
+      Chain-of-thought reasons over its current context only. A missing fact
+      gets made up, and the rest of the chain builds on it.
+
+  - id: new
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [Reflexion]
+    section: "When Reflexion helps, and its limits"
+    prompt: Which are limitations of Reflexion?
+    options:
+      - id: a
+        text: It depends on the LLM diagnosing its own mistakes, so a wrong reflection misleads later trials
+        correct: true
+      - id: b
+        text: Its memory must fit in the context window, so few reflections are kept
+        correct: true
+      - id: c
+        text: It cannot be used without fine-tuning the actor
+        why: The actor's weights never change. Learning is text added to memory.
+      - id: d
+        text: It needs thousands of trials before the behaviour improves
+        why: Reflexion improves within a few trials. That is part of its appeal over RL.
+    why: >-
+      The lessons are written by the LLM itself and read from the prompt. A
+      wrong diagnosis stays in memory, and the context window bounds how many
+      lessons fit.
+
+  - id: new
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [ReAct]
+    section: "ReAct: reasoning and acting interleaved"
+    prompt: Which statements about ReAct are correct?
+    options:
+      - id: a
+        text: An observation that contradicts the plan can change the next thought, so the agent re-plans
+        correct: true
+      - id: b
+        text: A thought is written down but not executed; an action is executed and returns an observation
+        correct: true
+      - id: c
+        text: ReAct requires fine-tuning; prompting alone cannot produce it
+        why: ReAct is a prompting technique. A frozen model with a few example traces is enough.
+      - id: d
+        text: ReAct uses fewer tokens than an open-loop plan, because the plan is written once
+        why: The open-loop plan is the one written once. ReAct calls the model at every step with a growing history.
+      - id: e
+        text: ReAct writes the whole plan before the first action and never revises it
+        why: That is open-loop planning. ReAct plans one step at a time from the latest observation.
+    why: >-
+      Each thought reads the last observation, so surprises change the plan.
+      Thoughts only change the context; actions reach the world.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [ReAct]
+    section: "Open-loop plan or ReAct"
+    prompt: >-
+      An assistant can either write its whole plan once and execute it blind, or
+      run a ReAct loop. What does the ReAct loop cost compared with the plan?
+    options:
+      - id: a
+        text: More LLM calls and more tokens per task
+        correct: true
+      - id: b
+        text: The ability to recover from a failed tool call
+        why: Recovering from a failed call is what ReAct adds. The plan never reads the failure.
+      - id: c
+        text: A fine-tuning run on example traces first
+        why: Both are prompting. Neither needs training.
+    why: >-
+      ReAct buys feedback with one LLM call per step and a growing context. An
+      open-loop plan is cheaper and suffices only when every argument is known
+      in advance.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Reflexion]
+    section: "When Reflexion helps, and its limits"
+    prompt: >-
+      In which situation is Reflexion most likely to improve an agent?
+    options:
+      - id: a
+        text: The agent retries similar tasks, gets a failure signal, and runs on a strong model
+        correct: true
+      - id: b
+        text: The agent meets each task only once and never learns whether it succeeded
+        why: Without another try or a failure signal, there is nothing to reflect on and no next trial to use the lesson.
+      - id: c
+        text: The task needs wide, creative exploration on a small open model
+        why: Exploration-heavy tasks and weak models are where Reflexion did not help.
+    why: >-
+      Reflexion needs another try, an evaluator to say the attempt failed, and
+      a model strong enough to write a useful lesson.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "CAMEL and MetaGPT"
+    prompt: Which statements about CAMEL and MetaGPT are correct?
+    options:
+      - id: a
+        text: MetaGPT encodes standardised operating procedures; roles hand over structured documents
+        correct: true
+      - id: b
+        text: In CAMEL, an AI user and an AI assistant role-play, kept on track by inception prompts
+        correct: true
+      - id: c
+        text: CAMEL's two agents are trained together with RL before the role-play starts
+        why: CAMEL's agents are prompted LLMs. Nothing is trained.
+      - id: d
+        text: MetaGPT's agents coordinate only through free-form chat, without documents
+        why: The structured documents (requirements, design, tasks, code) are MetaGPT's point.
+      - id: e
+        text: In CAMEL, a central orchestrator assigns subtasks to parallel workers
+        why: CAMEL has two agents talking turn by turn, with no orchestrator.
+    why: >-
+      CAMEL replaces the prompting human with an AI user; MetaGPT copies a
+      software company's procedures, with each role passing a document on.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: remember
+    topics: ["Agent2Agent Protocol (A2A)"]
+    section: "Agent2Agent: a standard for talking to other agents"
+    prompt: How does an A2A client find out what a remote agent can do?
+    options:
+      - id: a
+        text: It reads the remote agent's source code and system prompt
+        why: The remote agent is opaque. Its code and prompt stay private.
+      - id: b
+        text: It calls tools/list on the remote agent
+        why: tools/list is how an MCP client discovers a server's tools.
+      - id: c
+        text: It sends test messages and infers the skills from the answers
+        why: The skills are published in the card. No probing is needed.
+      - id: d
+        text: It reads the remote agent's Agent Card, a JSON document at a well-known URL
+        correct: true
+    why: >-
+      The Agent Card, for example at /.well-known/agent-card.json, lists the
+      agent's skills, endpoint and security requirements.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "Capability improvement and orchestration"
+    prompt: Which are advantages of a multi-agent system over a single LLM agent?
+    options:
+      - id: a
+        text: Specialisation, with a focused role, prompt and tools, and a shorter context
+        correct: true
+      - id: b
+        text: Parallelism, since independent subtasks can run at the same time
+        correct: true
+      - id: c
+        text: Verification, since agents can check or criticise each other's work
+        correct: true
+      - id: d
+        text: A guarantee that no information is lost between steps
+        why: Hand-offs between agents can lose information. Information withholding is a known failure.
+      - id: e
+        text: Fewer LLM calls than one agent doing the same task
+        why: Several agents usually make more calls than one, and duplicated work adds even more.
+    why: >-
+      Modularity is a fourth advantage: agents can be built, tested and
+      replaced separately, and run on different models.
+
+  - id: new
+    type: match
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "Why multi-agent systems fail"
+    prompt: Assign each failure mode to its MAST category.
+    targets:
+      - System design issues
+      - Inter-agent misalignment
+      - Task verification
+    pairs:
+      - id: a
+        text: Disobey role specification
+        target: System design issues
+      - id: b
+        text: Step repetition
+        target: System design issues
+      - id: c
+        text: Information withholding
+        target: Inter-agent misalignment
+      - id: d
+        text: Ignored other agent's input
+        target: Inter-agent misalignment
+      - id: e
+        text: Premature termination
+        target: Task verification
+    why: >-
+      Design failures come from how the system and its prompts are specified,
+      misalignment from information flow between agents, verification from
+      checking the result.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: apply
+    topics: [Multi-Agent System]
+    section: "Why multi-agent systems fail"
+    prompt: >-
+      In a report-writing team of agents, the analyst finds a key fact about a
+      competitor but never passes it to the writer, whose report omits it.
+      Which failure mode is this?
+    options:
+      - id: a
+        text: Step repetition
+        why: Step repetition is redoing completed work. Here work is done once but not shared.
+      - id: b
+        text: Information withholding
+        correct: true
+      - id: c
+        text: Premature termination
+        why: Premature termination ends the task too early. Here the task ends normally without the fact.
+      - id: d
+        text: Disobey role specification
+        why: Both agents stayed in their roles. The failure is in what flows between them.
+    why: >-
+      An agent does not share information another agent needs: an inter-agent
+      misalignment that cancels the gain of having a specialist.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Multi-Agent System]
+    section: "When a failure cancels an advantage"
+    prompt: >-
+      Three search agents work in parallel, but nobody owns any subtask, so all
+      three run the same searches. Which advantage is cancelled, by which failure?
+    options:
+      - id: a
+        text: Parallelism, by step repetition
+        correct: true
+      - id: b
+        text: Specialisation, by premature termination
+        why: Ending early is a verification failure. The waste here is duplicated work.
+      - id: c
+        text: Verification, by reasoning-action mismatch
+        why: No agent acts against its own reasoning here. They all do the same reasonable thing.
+    why: >-
+      Running in parallel pays off only if the agents split the work. Without
+      ownership they repeat each other's steps.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: understand
+    topics: [Multi-Agent System]
+    section: "Why multi-agent systems fail"
+    statement: >-
+      Cemri et al. find that better prompts and clearer role specifications
+      fix most failures of multi-agent LLM systems.
+    answer: false
+    why: >-
+      Better prompts help only partly. Many failures need changes to the system
+      itself: its organisation, formats, protocols and checks.

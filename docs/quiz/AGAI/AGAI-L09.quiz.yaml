@@ -1,12 +1,13 @@
-# Lecture 9: Evangelos Kanoulas' guest lecture on agentic retrieval. Why
-# parametric LLMs need retrieval, RAG and its failures inside the context,
-# multi-hop questions and who decides when to retrieve, prompting against SFT
-# against RL, the search agent as an MDP, DeepSeek-R1, SEARCH-R1 (objective,
-# loss masking, rollout, reward), PPO against GRPO with a search engine, the
-# experiments and the follow-up design study, and ranking knowledge agents.
-# Source: the lecture note named below, as rescoped for the final exam
-# (2026-12-09); every active question is answerable from its body. Kanoulas'
-# hypothesis about GRPO's collapse is keyed only as his hypothesis.
+# Lecture 9: Evangelos Kanoulas' guest lecture on agentic retrieval.
+# This bank follows the final's mock and structure (2026-12-10): RAG gets 2
+# multiple-choice questions, on Lecture 9 Parts I to III and the SEARCH-R1
+# paper. Covered: why parametric LLMs need retrieval and what retrieval-based
+# models offer and don't, what goes wrong in the context, multi-hop questions
+# and who decides when to retrieve, prompting against SFT against RL, the
+# search-agent MDP, DeepSeek-R1, SEARCH-R1 (loop, outcome reward, masking,
+# rollout), PPO against GRPO and the paper's headline findings. Questions on
+# retrieval engineering, the follow-up design study and knowledge agent
+# ranking are retired. Every active question is answerable from the note body.
 course: AGAI
 lecture: AGAI-L09
 title: "L09 Agentic retrieval"
@@ -43,6 +44,7 @@ questions:
       without retraining, and answers can cite it.
 
   - id: agai-q67et6
+    status: retired
     type: single
     difficulty: easy
     level: understand
@@ -68,6 +70,7 @@ questions:
       candidates are then reranked.
 
   - id: agai-pys3yb
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -128,7 +131,7 @@ questions:
 
   - id: agai-b9x9j8
     type: single
-    difficulty: medium
+    difficulty: hard
     level: apply
     topics: [Retrieval-Augmented Generation, Static retrieval fails on multi-hop questions]
     section: Static retrieval fails on multi-hop questions
@@ -184,7 +187,7 @@ questions:
 
   - id: agai-dry82q
     type: truefalse
-    difficulty: medium
+    difficulty: easy
     level: understand
     topics: [Retrieval-Augmented Generation, Static retrieval fails on multi-hop questions]
     statement: In-context RALM retrieves every few tokens and needs no training of the language model.
@@ -245,8 +248,8 @@ questions:
 
   - id: agai-c8snmh
     type: multi
-    difficulty: medium
-    level: understand
+    difficulty: hard
+    level: analyze
     topics: [Markov Decision Process, The search agent as an MDP]
     section: The search agent as an MDP
     prompt: In the MDP of a reasoning-search agent, which statements are correct?
@@ -284,7 +287,7 @@ questions:
         why: R1 reasons only from parametric memory. Searching is what SEARCH-R1 adds.
       - id: b
         text: Training diverged without a cold-start SFT stage
-        why: R1-Zero did learn to reason; R1 adds cold-start SFT for readability and to avoid early instability.
+        why: R1-Zero did learn to reason. R1 adds cold-start SFT only to make the outputs readable.
       - id: c
         text: Reasoning and self-correction emerged from outcome rewards
         correct: true
@@ -294,6 +297,7 @@ questions:
       four-stage pipeline fixes.
 
   - id: agai-u87sap
+    status: retired
     type: order
     difficulty: medium
     level: remember
@@ -338,7 +342,7 @@ questions:
 
   - id: agai-zwpbts
     type: single
-    difficulty: medium
+    difficulty: easy
     level: understand
     topics: [SEARCH-R1, "SEARCH-R1: training the ReAct loop"]
     section: "SEARCH-R1: training the ReAct loop"
@@ -399,6 +403,7 @@ questions:
       driven by text the model did not write.
 
   - id: agai-9wkqjk
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -429,8 +434,8 @@ questions:
     type: order
     difficulty: medium
     level: understand
-    topics: [SEARCH-R1, Tool Calling, "Rollout, template and reward"]
-    section: "Rollout, template and reward"
+    topics: [SEARCH-R1, Tool Calling, Rollout and template]
+    section: Rollout and template
     prompt: Put one search step of SEARCH-R1's rollout loop in order.
     items:
       - id: a
@@ -450,8 +455,8 @@ questions:
     type: multi
     difficulty: medium
     level: remember
-    topics: [SEARCH-R1, "Rollout, template and reward"]
-    section: "Rollout, template and reward"
+    topics: [SEARCH-R1, "The reward: outcome only"]
+    section: "The reward: outcome only"
     prompt: Which behaviours did SEARCH-R1 learn from the exact-match outcome reward alone?
     options:
       - id: a
@@ -474,8 +479,8 @@ questions:
     type: single
     difficulty: easy
     level: understand
-    topics: [SEARCH-R1, "Rollout, template and reward"]
-    section: "Rollout, template and reward"
+    topics: [SEARCH-R1, Rollout and template]
+    section: Rollout and template
     prompt: Why does SEARCH-R1's rollout cap the number of searches with a budget?
     options:
       - id: a
@@ -492,9 +497,10 @@ questions:
       several hops.
 
   - id: agai-7xtrkr
+    rev: 2
     type: match
-    difficulty: medium
-    level: understand
+    difficulty: hard
+    level: analyze
     topics: [PPO, GRPO, PPO and GRPO with a search engine]
     section: PPO and GRPO with a search engine
     prompt: Assign each property to the algorithm it describes in SEARCH-R1.
@@ -508,19 +514,16 @@ questions:
       - id: b
         text: The advantage is the reward normalised within a group of rollouts
         target: GRPO
-      - id: c
-        text: The KL penalty is folded into the reward before the advantage
-        target: PPO
       - id: d
-        text: Three model copies in memory
+        text: Saves memory and warm-up time by dropping the value model
         target: GRPO
       - id: e
         text: Its baseline can see the retrieved passages
         target: PPO
     why: >-
-      PPO's value model reads the context, passages included, and the KL penalty
-      goes into its reward. GRPO drops the value model, normalises rewards
-      within a group, keeps three copies and subtracts the KL in the loss.
+      PPO's value model reads the context, passages included, and gives a
+      per-token advantage. GRPO drops the value model and normalises rewards
+      within a group of rollouts of the same question.
 
   - id: agai-rps5z2
     type: single
@@ -588,7 +591,7 @@ questions:
         why: GRPO uses the same clipped form as PPO. The hypothesis is about the baseline.
       - id: c
         text: Its KL penalty is masked out by retrieved-token masking
-        why: Masking removes retrieved tokens only. The KL penalty itself stays in GRPO's loss.
+        why: Masking only removes retrieved tokens from the loss. The hypothesis is about the baseline.
       - id: d
         text: Its group mean cannot tell better reasoning from luckier evidence
         correct: true
@@ -598,6 +601,7 @@ questions:
       value model does.
 
   - id: agai-j5ydbx
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -612,6 +616,7 @@ questions:
       retrieval mattered more than training without it.
 
   - id: agai-q77cp9
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -646,21 +651,21 @@ questions:
         why: Masking controls where gradients flow, and it does not limit how often the model searches.
       - id: b
         text: An intermediate reward for retrieving the answer
-        why: That reward, from the follow-up study, over-constrains trajectories and does not cap searching.
+        why: SEARCH-R1 has no such reward; its only reward is exact match of the final answer.
       - id: c
         text: The budget B and the KL penalty
         correct: true
     why: >-
       Once RL has taught the model to search more, it over-searches simple
-      questions. The budget and the KL penalty cap this; the follow-up study's
-      format reward also helps.
+      questions. The budget B and the KL penalty cap this.
 
   - id: agai-xat3je
+    status: retired
     type: single
     difficulty: hard
     level: analyze
-    topics: ["Rewards, backbone, retriever and data"]
-    section: "Rewards, backbone, retriever and data"
+    topics: [SEARCH-R1]
+    section: "SEARCH-R1 against baselines, and how training behaves"
     prompt: >-
       Adding a reward for retrieving a passage that contains the gold answer
       raised training reward but lowered test accuracy. Why?
@@ -683,24 +688,26 @@ questions:
       forced retrievals over flexible reasoning.
 
   - id: agai-jgrpvj
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
-    topics: ["Rewards, backbone, retriever and data"]
+    topics: [SEARCH-R1]
     statement: A format reward helps base models more than instruct models, because base models lack instruction-following habits.
     answer: true
-    section: "Rewards, backbone, retriever and data"
+    section: "SEARCH-R1 against baselines, and how training behaves"
     why: >-
       Partial credit for the tag structure steers the model to well-formed
       search tags early, which base models need most. Too large a weight makes
       the model fit format over content.
 
   - id: agai-kafpaz
+    status: retired
     type: single
     difficulty: hard
     level: analyze
-    topics: [GRPO, DeepSeek-R1, "Rewards, backbone, retriever and data"]
-    section: "Rewards, backbone, retriever and data"
+    topics: [GRPO, DeepSeek-R1]
+    section: "SEARCH-R1 against baselines, and how training behaves"
     prompt: >-
       A reasoning-specialised backbone barely issues valid search calls early in
       RL training and gets every question wrong. Why does GRPO collapse here?
@@ -723,11 +730,12 @@ questions:
       general-purpose base model.
 
   - id: agai-443jz3
+    status: retired
     type: match
     difficulty: easy
     level: remember
-    topics: [BM25, Dense Retrieval, "Rewards, backbone, retriever and data"]
-    section: "Rewards, backbone, retriever and data"
+    topics: [BM25, Dense Retrieval]
+    section: "SEARCH-R1 against baselines, and how training behaves"
     prompt: Match the search engine used during training to the habit the agent learns.
     targets:
       - Stops searching
@@ -749,25 +757,27 @@ questions:
       results.
 
   - id: agai-ny2cya
+    status: retired
     type: truefalse
     difficulty: medium
     level: apply
-    topics: [BM25, "Rewards, backbone, retriever and data"]
+    topics: [BM25]
     statement: >-
       A search agent trained with BM25 has to be retrained before it can
       benefit from a stronger retriever at deployment.
     answer: false
-    section: "Rewards, backbone, retriever and data"
+    section: "SEARCH-R1 against baselines, and how training behaves"
     why: >-
       The learned search strategy transfers across retrievers, so swapping in a
       stronger one at inference is a free gain.
 
   - id: agai-kucmxf
+    status: retired
     type: single
     difficulty: medium
     level: understand
-    topics: ["Rewards, backbone, retriever and data"]
-    section: "Rewards, backbone, retriever and data"
+    topics: [SEARCH-R1]
+    section: "SEARCH-R1 against baselines, and how training behaves"
     prompt: Why do search agents need more RL training questions than pure reasoning models?
     options:
       - id: a
@@ -784,11 +794,12 @@ questions:
       100 questions for stable search behaviour, and more for multi-hop.
 
   - id: agai-2da8hx
+    status: retired
     type: single
     difficulty: medium
     level: understand
-    topics: [NDCG, From ranking documents to ranking agents]
-    section: From ranking documents to ranking agents
+    topics: [Agentic Search]
+    section: When to use RAG and when agentic search
     prompt: In knowledge agent ranking, what is ranked for each question?
     options:
       - id: a
@@ -806,11 +817,12 @@ questions:
       nDCG@10.
 
   - id: agai-s8atdy
+    status: retired
     type: single
     difficulty: hard
     level: apply
-    topics: [From ranking documents to ranking agents]
-    section: From ranking documents to ranking agents
+    topics: [Agentic Search]
+    section: When to use RAG and when agentic search
     prompt: >-
       Two experts each answer a question well but cover the same facts; a
       third is weaker but covers what they miss. With consulting costs and a
@@ -828,3 +840,154 @@ questions:
     why: >-
       With costs, every consulted expert is paid for, collective coverage is
       rewarded and redundancy penalised.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [SEARCH-R1, "The reward: outcome only"]
+    section: "The reward: outcome only"
+    prompt: Which reward does SEARCH-R1 use to train the model?
+    options:
+      - id: a
+        text: A process reward for every retrieved passage that is relevant
+        why: There is no process reward. Only the final answer is scored.
+      - id: b
+        text: Human ratings of the reasoning between the search calls
+        why: No human labels are used. The reward is a rule applied to the final answer.
+      - id: c
+        text: An outcome reward, whether the final answer exactly matches the correct one
+        correct: true
+      - id: d
+        text: A neural reward model that scores the quality of each search query
+        why: The paper avoids neural reward models, following DeepSeek-R1, and scores no individual query.
+    why: >-
+      SEARCH-R1's reward is a rule-based exact match of the final answer with
+      the gold answer, 1 or 0. Search behaviour, reformulation and
+      self-verification emerge from it.
+
+  - id: new
+    type: multi
+    difficulty: easy
+    level: understand
+    topics: [Retrieval-Augmented Generation, Why a language model needs retrieval]
+    section: Why a language model needs retrieval
+    prompt: Which are advantages of retrieval-based language models over purely parametric ones?
+    options:
+      - id: a
+        text: Answers can point to the retrieved sources, which helps to verify them
+        correct: true
+      - id: b
+        text: No retriever is needed, because the model searches its own weights
+        why: A retrieval-based model needs a retriever over an external datastore.
+      - id: c
+        text: Knowledge can be updated by changing the datastore, without retraining
+        correct: true
+      - id: d
+        text: Retrieval guarantees that the answer is correct
+        why: The retriever can miss the right passage, and the model can ignore or misread what it gets.
+    why: >-
+      A datastore can be updated and expanded without retraining, and answers
+      can cite the retrieved text so they can be checked. Neither guarantees a
+      correct answer.
+
+  - id: new
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [SEARCH-R1, "The reward: outcome only"]
+    statement: SEARCH-R1 is trained on human-written trajectories that show when to search.
+    answer: false
+    section: "The reward: outcome only"
+    why: >-
+      SEARCH-R1 trains on question-answer pairs only. RL from the exact-match
+      outcome reward teaches it when to search; no trajectories are labelled.
+
+  - id: new
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [SEARCH-R1, "SEARCH-R1: training the ReAct loop"]
+    section: "SEARCH-R1: training the ReAct loop"
+    prompt: Which statements about SEARCH-R1's training are correct?
+    options:
+      - id: a
+        text: The model decides when to search by writing a query inside search tags
+        correct: true
+      - id: b
+        text: Retrieved tokens are masked from the loss, so gradients reach the model's own tokens
+        correct: true
+      - id: c
+        text: The retriever is fine-tuned together with the policy
+        why: The retriever stays fixed. Only the language model's policy is trained.
+      - id: d
+        text: The model is first fine-tuned on demonstrated search trajectories
+        why: SEARCH-R1 uses no demonstrations. It learns from the outcome reward alone.
+      - id: e
+        text: A budget limits the number of searches per question
+        correct: true
+    why: >-
+      The search engine is part of the environment. The model searches when it
+      writes a query, retrieved text is masked from the loss, and a budget of B
+      searches stops endless loops.
+
+  - id: new
+    type: truefalse
+    difficulty: hard
+    level: analyze
+    topics: [SEARCH-R1, Retrieved-token loss masking]
+    statement: >-
+      Because retrieved tokens are masked from SEARCH-R1's loss, they have no
+      influence on what the model writes next.
+    answer: false
+    section: Retrieved-token loss masking
+    why: >-
+      The passages stay in the context and shape the next tokens. Masking only
+      stops them from receiving gradients, since the model did not write them.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [DeepSeek-R1, "DeepSeek-R1: pure RL can teach reasoning"]
+    section: "DeepSeek-R1: pure RL can teach reasoning"
+    prompt: Which statements about R1-Zero and DeepSeek-R1 are correct?
+    options:
+      - id: a
+        text: R1-Zero applied GRPO to a base model without any SFT
+        correct: true
+      - id: b
+        text: Chain-of-thought and self-correction emerged from outcome rewards alone
+        correct: true
+      - id: c
+        text: DeepSeek-R1 can look up facts from after its training cutoff
+        why: R1 reasons only from parametric memory. That limitation motivates SEARCH-R1.
+      - id: d
+        text: R1-Zero was trained on human-labelled chains of thought
+        why: No chains of thought were labelled. The reasoning emerged from RL.
+    why: >-
+      R1-Zero showed that pure RL on verifiable tasks teaches reasoning. R1
+      still answers from its weights only, so it hallucinates missing facts.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: apply
+    topics: [Agentic Search, When to use RAG and when agentic search]
+    section: When to use RAG and when agentic search
+    prompt: >-
+      A help-desk bot answers single-fact lookups such as opening hours, and
+      must reply fast and cheaply. Which approach fits best?
+    options:
+      - id: a
+        text: Plain RAG with one retrieval step
+        correct: true
+      - id: b
+        text: An RL-trained search agent with up to four searches per question
+        why: Agentic search spends more LLM calls and latency; it pays off on multi-hop questions.
+      - id: c
+        text: A parametric LLM retrained whenever the hours change
+        why: Retraining for every update is costly. A datastore can be updated without retraining.
+    why: >-
+      RAG suits fast, cheap, single-hop lookups. Agentic search suits multi-hop
+      questions where accuracy matters more than latency.

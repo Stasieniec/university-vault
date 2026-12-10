@@ -1,10 +1,13 @@
-# Lecture 8: tools, memory and planning. Memory types, short-term memory and
-# its four management strategies, context rot, long-term memory (the Coin House
-# of Lab 3), context engineering and Claude Code's techniques, the five steps of
-# tool use, tool documentation, tool definition, Toolformer, the tool calling
-# flow, MCP, planning (the Paris hotel), and ReAct on the Carlo Rovelli question.
-# Source: the lecture note named below. The bank follows the note as rescoped
-# for the final exam (2026-12-09); every active question is answerable from it.
+# Lecture 8: tools, memory and planning. Memory types (classifying a stored
+# record), context management policies (trim / truncate, summarise, structured
+# notes, store and retrieval) and why truncation drops the system prompt,
+# long-term memory design, context engineering, the five steps of tool use,
+# tool definition, Toolformer (mechanism, training, findings), the native
+# tool-calling loop, MCP roles and the JSON-RPC session from initialize to a
+# tools/call result, planning and ReAct.
+# Source: the lecture note named below. The bank follows the final's mock and
+# structure (2026-12-10): mock Q5 to Q11 have faithful equivalents, and every
+# active question is answerable from the note.
 course: AGAI
 lecture: AGAI-L08
 title: "L08 Tools, memory and planning"
@@ -13,6 +16,7 @@ note: "AGAI-L08 - Tools, Memory and Planning"
 questions:
 
   - id: agai-243uu8
+    status: retired
     type: match
     difficulty: easy
     level: understand
@@ -128,11 +132,12 @@ questions:
       Strategies such as truncation and trimming exist to manage them.
 
   - id: agai-htzzre
+    status: retired
     type: single
     difficulty: medium
     level: apply
     topics: [Agent Memory]
-    section: "Short-term memory: the growing prompt"
+    section: "Managing what stays in the prompt"
     prompt: >-
       An agent keeps the most recent messages that fit within 600 tokens. After
       a long episode it starts ignoring its task instructions. What is the most
@@ -156,7 +161,7 @@ questions:
     difficulty: hard
     level: apply
     topics: [Agent Memory]
-    section: "Short-term memory: the growing prompt"
+    section: "Managing what stays in the prompt"
     prompt: Match each risk to the short-term memory strategy it belongs to.
     targets:
       - Truncation
@@ -185,7 +190,7 @@ questions:
     difficulty: medium
     level: understand
     topics: [Agent Memory]
-    section: "Short-term memory: the growing prompt"
+    section: "Managing what stays in the prompt"
     statement: Lab 3's trimming keeps the system prompt plus the last N steps, so relevant facts from older steps can still be lost.
     answer: true
     why: >-
@@ -197,7 +202,7 @@ questions:
     difficulty: medium
     level: understand
     topics: [Agent Memory]
-    section: "Short-term memory: the growing prompt"
+    section: "Managing what stays in the prompt"
     statement: Note-taking avoids human effort, because code or the agent writes the notes.
     answer: false
     why: >-
@@ -345,7 +350,7 @@ questions:
     difficulty: medium
     level: apply
     topics: [Tool Calling]
-    section: "Tools: how an agent acts"
+    section: "Tool creation: the documentation is the interface"
     prompt: >-
       Two tools do exactly the same thing: `route_to(room)`, fully described,
       and `rt(r)`, with no description. Why does the model choose and call the first one far
@@ -369,7 +374,7 @@ questions:
     difficulty: hard
     level: analyze
     topics: [Tool Calling]
-    section: "Tools: how an agent acts"
+    section: "Tool creation: the documentation is the interface"
     prompt: >-
       A model calls `route_to("garage")` in a house without a garage. The tool
       returns "Unknown room 'garage'. Rooms: kitchen, study, pantry, ..." instead
@@ -393,7 +398,7 @@ questions:
     difficulty: medium
     level: understand
     topics: [Tool Calling]
-    section: "Tools: how an agent acts"
+    section: "Tool definition: telling the model a tool exists"
     prompt: Which statements about native function calling are true?
     options:
       - id: a
@@ -417,7 +422,7 @@ questions:
     difficulty: medium
     level: understand
     topics: [Tool Calling, Model Context Protocol (MCP)]
-    section: "Tools: how an agent acts"
+    section: "Tool definition: telling the model a tool exists"
     prompt: Match each description to the way the model learns which tools exist.
     targets:
       - Prompt description
@@ -446,7 +451,7 @@ questions:
     difficulty: easy
     level: understand
     topics: [Toolformer]
-    section: "Tools: how an agent acts"
+    section: "Tool selection and learning: Toolformer"
     prompt: Which sampled tool calls does Toolformer keep for fine-tuning?
     options:
       - id: a
@@ -467,7 +472,7 @@ questions:
     difficulty: medium
     level: remember
     topics: [Toolformer]
-    section: "Tools: how an agent acts"
+    section: "Tool selection and learning: Toolformer"
     prompt: Put Toolformer's steps in order.
     items:
       - id: a
@@ -483,11 +488,12 @@ questions:
       predict the text, and the survivors become training data.
 
   - id: agai-fc5dkw
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
     topics: [Toolformer]
-    section: "Tools: how an agent acts"
+    section: "Tool selection and learning: Toolformer"
     statement: Toolformer's training data is self-supervised because no human labels which tool calls are useful.
     answer: true
     why: >-
@@ -499,7 +505,7 @@ questions:
     difficulty: medium
     level: understand
     topics: [Tool Calling]
-    section: "Tools: how an agent acts"
+    section: "Tool calling and output processing"
     prompt: Put one round of the tool calling flow in order.
     items:
       - id: a
@@ -522,7 +528,7 @@ questions:
     difficulty: medium
     level: understand
     topics: [Tool Calling, Agent Memory]
-    section: "Tools: how an agent acts"
+    section: "Tool calling and output processing"
     prompt: In the tool calling flow, why does the second request to the model repeat all prior messages?
     options:
       - id: a
@@ -539,11 +545,12 @@ questions:
       at work.
 
   - id: agai-5pqvug
+    status: retired
     type: single
     difficulty: medium
     level: understand
     topics: [Tool Calling]
-    section: "Tools: how an agent acts"
+    section: "Tool calling and output processing"
     prompt: "In Lab 3, `tools` maps tool names to functions. What does `str(tools[tool_name](**arguments))` do?"
     options:
       - id: a
@@ -581,6 +588,7 @@ questions:
       brings the count down to N plus M.
 
   - id: agai-kgfyfh
+    status: retired
     type: match
     difficulty: medium
     level: understand
@@ -654,6 +662,7 @@ questions:
       actions as text, iteratively, with tool outputs fed back as observations.
 
   - id: agai-e3c7vf
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember
@@ -665,6 +674,7 @@ questions:
       ReAct is a prompting technique and needs no training.
 
   - id: agai-8yjnr7
+    status: retired
     type: match
     difficulty: hard
     level: analyze
@@ -717,3 +727,434 @@ questions:
       Thoughts decompose the question and choose the next action; observations
       ground the next thought in retrieved facts. Each half covers the other's
       failure.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: apply
+    topics: [Agent Memory]
+    section: "What memory means for an LLM agent"
+    prompt: >-
+      At the end of a session, a personal assistant stores: "On 3 March the
+      user asked me to book a flight to Rome; the payment failed because the
+      card had expired." Which type of memory is this record?
+    options:
+      - id: a
+        text: Working
+        why: Working memory is the context of the current call. This record is stored for later sessions.
+      - id: b
+        text: Procedural
+        why: Procedural memory is know-how for a task, such as "check the card's expiry before paying".
+      - id: c
+        text: Episodic
+        correct: true
+      - id: d
+        text: Semantic
+        why: Semantic memory is a fact not tied to an event, such as "the user lives in Amsterdam".
+    why: >-
+      The record describes something that happened: when, what the agent did
+      and how it turned out. That is episodic memory.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Agent Memory]
+    section: "What memory means for an LLM agent"
+    prompt: >-
+      A travel assistant keeps the record "When a booking site times out, retry
+      once and then ask the user before trying another site." Which type of
+      memory is this?
+    options:
+      - id: a
+        text: Procedural
+        correct: true
+      - id: b
+        text: Episodic
+        why: It does not record an event that happened. It says how to act in a kind of situation.
+      - id: c
+        text: Semantic
+        why: It is no fact about the world or the user. It is a way of doing a task.
+      - id: d
+        text: Working
+        why: It is a stored rule for later, not the content of the current call.
+    why: >-
+      Procedural memory is memory for how to perform skills, such as stored
+      lessons on how to handle a situation.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: apply
+    topics: [Agent Memory]
+    section: "Managing what stays in the prompt"
+    prompt: >-
+      An agent sends the LLM its system prompt and the last N steps of its
+      history, and drops all older steps. Which context management policy is
+      this?
+    options:
+      - id: a
+        text: Structured notes
+        why: Structured notes extract facts into a separate state. Here steps are simply kept or dropped.
+      - id: b
+        text: Trim / Truncate
+        correct: true
+      - id: c
+        text: Store and retrieval
+        why: That is long-term memory in an external store, retrieved later.
+      - id: d
+        text: Summarize
+        why: Summarising compresses the older steps with the LLM. Here they are dropped.
+    why: >-
+      Keeping the system prompt plus the last N steps is trimming, which some
+      references call truncation: the recent part stays, older steps go.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Agent Memory]
+    section: "Managing what stays in the prompt"
+    prompt: >-
+      Every ten steps, an agent asks the LLM to rewrite the older history into
+      a short paragraph. Its prompt holds the system prompt, that paragraph and
+      the latest steps. Which policy is this, and what is its main risk?
+    options:
+      - id: a
+        text: Summarize; details can be distorted or omitted, and the LLM can add errors.
+        correct: true
+      - id: b
+        text: Trim / Truncate; the system prompt is dropped first.
+        why: Nothing is simply dropped, and the system prompt stays. The LLM compresses the history.
+      - id: c
+        text: Structured notes; facts are extracted by a parser that cannot invent them.
+        why: A free-text paragraph written by the LLM is a summary, not structured notes.
+      - id: d
+        text: Store and retrieval; memories can be outdated.
+        why: Nothing goes to an external store across sessions.
+    why: >-
+      Summarisation keeps more history per token, at the price of what the
+      summary leaves out or gets wrong.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Agent Memory]
+    section: "Managing what stays in the prompt"
+    prompt: >-
+      An agent's code records, after every step, which doors each room has,
+      which rooms were visited and where coins were seen, and puts this list in
+      the prompt with the system prompt and the current observation. Which
+      policy is this?
+    options:
+      - id: a
+        text: Summarize
+        why: No LLM compresses the history. Code extracts specific facts.
+      - id: b
+        text: Structured notes
+        correct: true
+      - id: c
+        text: Trim / Truncate
+        why: The history is not cut to its recent part. Selected facts are extracted into a separate state.
+      - id: d
+        text: Store and retrieval
+        why: The list belongs to the current episode, not to an external store read in later sessions.
+    why: >-
+      Note-taking extracts important facts, decisions and progress into a
+      structured state. It is targeted, but someone has to decide what to
+      store.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Managing what stays in the prompt"
+    prompt: >-
+      An agent's context is truncated: it keeps only the most recent messages
+      that fit in a token budget. Late in a long episode, the agent stops
+      following its rules. Why?
+    options:
+      - id: a
+        text: Truncation replaces the system prompt with a summary written by the LLM.
+        why: Truncation writes no summary. That is a different policy.
+      - id: b
+        text: Truncation drops the oldest messages first, and the system prompt is the oldest message.
+        correct: true
+      - id: c
+        text: Truncation keeps only the system prompt and the current observation.
+        why: Then the rules would stay in the context.
+      - id: d
+        text: Truncation shuffles the messages, so the rules end up in the middle of the context.
+        why: Truncation keeps the order and only cuts the oldest part.
+    why: >-
+      The system prompt is the first message of the conversation. Cutting by
+      age removes it first, and with it the rules.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Agent Memory]
+    section: "Long-term memory: a store outside the model"
+    prompt: Which statements about long-term memory in Lab 3's Coin House are correct?
+    options:
+      - id: a
+        text: Records are written at the end of a day and retrieved at the start of the next.
+        correct: true
+      - id: b
+        text: Facts about one thing, such as a house's door map, are consolidated into one record that is updated.
+        correct: true
+      - id: c
+        text: Records are filtered by the house's namespace before they are ranked by similarity.
+        correct: true
+      - id: d
+        text: Retrieved records are guaranteed to be current, because code wrote them.
+        why: Every record was true when written, but after the renovation the door map and coin rooms are outdated.
+      - id: e
+        text: Retrieved records are added to the model's weights by a short fine-tuning step.
+        why: Nothing is trained. Retrieved records go into the system prompt.
+    why: >-
+      Long-term memory is store and retrieval: decide what to write, when, and
+      how to retrieve it into the prompt. Its risk is outdated or misplaced
+      memories.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Toolformer]
+    section: "Tool selection and learning: Toolformer"
+    prompt: Which statements about Toolformer (Schick et al., 2023) are correct?
+    options:
+      - id: a
+        text: The model learns to call tools with reinforcement learning from a task reward.
+        why: There is no RL and no task reward. The model is fine-tuned on filtered text.
+      - id: b
+        text: A sampled call is kept if its result makes the following tokens easier to predict.
+        correct: true
+      - id: c
+        text: Human annotators label which API calls are useful.
+        why: No human labels calls. People only write a few example calls per tool.
+      - id: d
+        text: Candidate API calls are sampled by the language model itself, prompted with a few examples of tool use.
+        correct: true
+    why: >-
+      Toolformer is self-supervised. The model proposes calls, they are run,
+      and calls whose results lower the loss on the following text are kept
+      for fine-tuning.
+
+  - id: new
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [Toolformer]
+    section: "Tool selection and learning: Toolformer"
+    prompt: Which findings and properties does the Toolformer paper report?
+    options:
+      - id: a
+        text: It cannot chain tools, because each tool's calls are sampled independently.
+        correct: true
+      - id: b
+        text: Fine-tuning with API calls did not hurt its language modelling.
+        correct: true
+      - id: c
+        text: Tool use helped equally at every model size, including the smallest models.
+        why: The benefit appeared only from a certain model size. Small models did about as well without tools.
+      - id: d
+        text: At inference, decoding pauses at a call, the tool runs and its result is inserted into the text.
+        correct: true
+      - id: e
+        text: The model takes the cost of each call into account when deciding to use a tool.
+        why: Ignoring the cost of a call is one of the paper's stated limitations.
+    why: >-
+      Toolformer improved zero-shot results and stayed a general language
+      model. Its limits: no chaining, no interactive use, sensitivity to
+      wording, and no cost awareness.
+
+  - id: new
+    type: single
+    difficulty: hard
+    level: analyze
+    topics: [Toolformer]
+    section: "Tool selection and learning: Toolformer"
+    prompt: >-
+      Toolformer compares the loss with a call and its result against the
+      better of two baselines: no call, and the call without its result. Why
+      the second baseline?
+    options:
+      - id: a
+        text: To check that the tool's answer, beyond the call's own text, makes prediction easier.
+        correct: true
+      - id: b
+        text: To check that the tool ran without an error before the call is kept.
+        why: Execution errors are not what the comparison measures. It measures the effect on predicting the text.
+      - id: c
+        text: To let a human compare the two versions and pick the more useful one.
+        why: No human is involved. The comparison is computed from the model's loss.
+    why: >-
+      Writing a question can by itself make the next words easier to guess.
+      The baseline without the result makes sure it is the tool's answer that
+      helps.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Tool Calling]
+    section: "Tool calling and output processing"
+    prompt: Which statements about the loop of native tool calling are correct?
+    options:
+      - id: a
+        text: For functions defined by the application, the model provider executes the function.
+        why: The model only returns the call. The application executes its own functions.
+      - id: b
+        text: The model can return several tool calls in one response, each with its own id.
+        correct: true
+      - id: c
+        text: The result of a tool is sent back as a new system prompt.
+        why: It goes back as a tool message linked to the call's id.
+      - id: d
+        text: The tool schemas are sent with every request to the model.
+        correct: true
+      - id: e
+        text: The loop ends when the model answers without a tool call, or when a step limit is reached.
+        correct: true
+    why: >-
+      The model proposes, the application executes, and results return as
+      tool messages. The model keeps nothing between requests, so tools and
+      messages are sent each time.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [Model Context Protocol (MCP)]
+    section: "MCP: one standard connection between applications and tools"
+    prompt: Which three components make up the architecture of the Model Context Protocol (MCP)?
+    options:
+      - id: a
+        text: Agent Card, task and artifact
+        why: Those are A2A concepts, for communication between agents.
+      - id: b
+        text: Planner, executor and verifier
+        why: That is a planning pattern, no part of MCP.
+      - id: c
+        text: Host, client and server
+        correct: true
+      - id: d
+        text: Actor, evaluator and self-reflection
+        why: Those are Reflexion's three modules.
+    why: >-
+      The host is the AI application, it holds one client per server, and each
+      server exposes tools, resources and prompts.
+
+  - id: new
+    type: match
+    difficulty: medium
+    level: understand
+    topics: [Model Context Protocol (MCP)]
+    section: "MCP: one standard connection between applications and tools"
+    prompt: >-
+      A personal assistant uses a calendar through an MCP server. Assign each
+      job to the component that does it.
+    targets:
+      - Host
+      - Client
+      - Server
+    pairs:
+      - id: a
+        text: Runs the agent loop and calls the LLM
+        target: Host
+      - id: b
+        text: Holds the connection to exactly one server
+        target: Client
+      - id: c
+        text: Executes add_event and holds the calendar
+        target: Server
+      - id: d
+        text: Sends tools/call with add_event and its arguments
+        target: Client
+    why: >-
+      The host is the application and its harness, which runs the loop and
+      calls the LLM. It creates one client per server, which sends the
+      requests, and the server exposes and executes the tools.
+
+  - id: new
+    type: order
+    difficulty: hard
+    level: analyze
+    topics: [Model Context Protocol (MCP)]
+    section: "MCP: one standard connection between applications and tools"
+    prompt: >-
+      Put the steps in order, from the start of an MCP session until an event
+      added with add_event has reached the LLM.
+    items:
+      - id: a
+        text: "Client to server: initialize, to agree on version and capabilities"
+      - id: b
+        text: "Client to server: tools/list; the server answers with names, descriptions and input schemas"
+      - id: c
+        text: The host sends the messages and tool schemas to the LLM, which answers with a call to add_event
+      - id: d
+        text: "Client to server: tools/call with the name add_event and its arguments"
+      - id: e
+        text: The server adds the event and answers with text content such as "Event added"
+      - id: f
+        text: The host adds the result, linked to the call id, to the next LLM call
+    why: >-
+      Discovery comes before use, the LLM only writes the call, the client
+      sends it, and the host feeds the result back to the model.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Model Context Protocol (MCP)]
+    section: "MCP: one standard connection between applications and tools"
+    prompt: How does the result of an MCP tools/call reach the LLM?
+    options:
+      - id: a
+        text: The host adds it, linked to the call id, to the messages of the next LLM call.
+        correct: true
+      - id: b
+        text: The server sends it straight to the LLM provider's API.
+        why: The LLM never talks to the server. Everything passes through the host.
+      - id: c
+        text: The client sends tools/list again, and the result appears in the tool descriptions.
+        why: tools/list returns the tools' descriptions, never results of calls.
+      - id: d
+        text: The host puts it into a new system prompt for the next call.
+        why: Results return as tool messages linked to their call, not as system prompts.
+    why: >-
+      The server answers the client's tools/call, and the host turns the
+      answer into a tool message for the next LLM call.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Model Context Protocol (MCP)]
+    section: "MCP: one standard connection between applications and tools"
+    prompt: Which statements about MCP are correct?
+    options:
+      - id: a
+        text: A host using three servers has three clients, one per server.
+        correct: true
+      - id: b
+        text: The LLM sends tools/call to the server itself.
+        why: The LLM only writes the call. The client in the host sends tools/call.
+      - id: c
+        text: Messages are JSON-RPC 2.0, with a method and params in a request and a result or error in a response.
+        correct: true
+      - id: d
+        text: A server can expose resources and prompts as well as tools.
+        correct: true
+      - id: e
+        text: An agent finds other agents through MCP by reading their Agent Cards.
+        why: Agent Cards belong to A2A. MCP connects an agent to its tools.
+    why: >-
+      MCP standardises the connection between an application and its tools:
+      one client per server, JSON-RPC messages, and tools, resources and
+      prompts on the server side.

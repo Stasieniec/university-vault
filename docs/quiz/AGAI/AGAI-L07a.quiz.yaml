@@ -1,15 +1,13 @@
 # Lecture 7a: Annet Onnes's guest lecture. Knowledge-based agents (knowledge
-# base and inference engine), syntax, semantics and entailment, model checking
-# and theorem proving, planning by inference, representing the world (frame and
-# qualification problems, belief state, grounding), deciding under uncertainty
-# (decision theory, maximum expected utility, probabilistic inference),
-# subsymbolic and hybrid agents, and agentic AI as AI agents in a multi-agent
-# setting.
-# Source: the lecture note named below. The bank follows the note as rescoped
-# for the final exam (2026-12-09). Nothing here is keyed on material the note
-# labels as from outside the course material (the umbrella numbers, the
-# filled-in agent parts, the arguments about LLMs as hybrids, the reading of
-# the autonomous agent against agentic workflow question).
+# base and inference engine), entailment, model checking and theorem proving,
+# the frame and qualification problems, belief state, grounding, deciding
+# under uncertainty (decision theory, maximum expected utility), and symbolic
+# against subsymbolic agents.
+# Source: the lecture note named below. The bank follows the final's mock and
+# structure (2026-12-10): every mock reasoning question is on LLM reasoning, so
+# this part can give at most one multiple-choice question. Only its core
+# definitions stay active; the rest is retired. Nothing active is keyed on
+# material the note labels as from outside the course material.
 course: AGAI
 lecture: AGAI-L07a
 title: "L07a How agents decide"
@@ -18,6 +16,7 @@ note: "AGAI-L07a - How Agents Decide"
 questions:
 
   - id: agai-58cbpr
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -61,6 +60,7 @@ questions:
       when outcomes are uncertain, rationality means the best expected outcome.
 
   - id: agai-9bnvj7
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -148,6 +148,7 @@ questions:
       its goals are. The scare quotes matter: writing that knowledge is the hard part.
 
   - id: agai-zrq2jp
+    status: retired
     type: match
     difficulty: medium
     level: understand
@@ -249,6 +250,7 @@ questions:
       models. A proof only touches the propositions it needs.
 
   - id: agai-x2dsf9
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -261,6 +263,7 @@ questions:
       while a proof can ignore irrelevant propositions, however many there are.
 
   - id: agai-s6zxbx
+    status: retired
     type: order
     difficulty: easy
     level: remember
@@ -279,6 +282,7 @@ questions:
       constructed knowledge base.
 
   - id: agai-kvx9nw
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -395,6 +399,7 @@ questions:
       world, because the agent perceives only part of it.
 
   - id: agai-ghddvs
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -443,6 +448,7 @@ questions:
       Nondeterminism: an action will not always have the planned effect.
 
   - id: agai-9kmct7
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -465,6 +471,7 @@ questions:
       against the likelihood of achieving them.
 
   - id: agai-kvdfyr
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -536,6 +543,7 @@ questions:
       its belief state, weighted by how much it prefers each outcome.
 
   - id: agai-txz94s
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -563,10 +571,11 @@ questions:
       state. With utilities fixed, different beliefs can still change the choice.
 
   - id: agai-s62hw8
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
-    topics: ["Probabilistic inference"]
+    topics: ["Deciding under uncertainty"]
     section: "Deciding under uncertainty"
     statement: A probabilistic agent still queries a knowledge base, but the knowledge base is now a probability distribution queried with rules such as Bayes' rule.
     answer: true
@@ -576,6 +585,7 @@ questions:
       rules of probability.
 
   - id: agai-vb3fa8
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -622,6 +632,7 @@ questions:
       actions.
 
   - id: agai-9vrb4a
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -677,6 +688,7 @@ questions:
       hybrid agent is attractive.
 
   - id: agai-qjd64q
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -690,6 +702,7 @@ questions:
       the world through data is not trivial.
 
   - id: agai-ph9c7k
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -711,6 +724,7 @@ questions:
       the agent can perceive the world through its data.
 
   - id: agai-7a9zr6
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -736,6 +750,7 @@ questions:
       the other is weak.
 
   - id: agai-bfstwh
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember
@@ -747,10 +762,11 @@ questions:
       She asks whether LLMs are that step and leaves the question open.
 
   - id: agai-bunc3z
+    status: retired
     type: single
     difficulty: medium
     level: remember
-    topics: [Multi-Agent System, "Agentic AI: AI agents in a multi-agent setting?"]
+    topics: [Multi-Agent System]
     section: "The question: what do decisions tell us about multi-agent dynamics?"
     prompt: In Onnes's pairing, which picture goes with the agentic workflow, where the workflow governs the agents?
     options:
@@ -767,3 +783,31 @@ questions:
       Autonomous agent: a single AI agent with tools. Agentic workflow: agentic
       AI, several agents around an orchestrator. Onnes asks whether these are
       opposites and does not answer directly.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Knowledge-Based Agent]
+    section: "Knowledge-based agents"
+    prompt: Which statements about knowledge-based agents are correct?
+    options:
+      - id: a
+        text: The knowledge base holds domain-specific sentences, also called axioms.
+        correct: true
+      - id: b
+        text: The inference engine must be rewritten for every new domain.
+        why: The engine holds domain-independent algorithms; only the knowledge and goals change.
+      - id: c
+        text: The agent queries what it knows to figure out what to do.
+        correct: true
+      - id: d
+        text: Its plans are guaranteed to work in the real world.
+        why: The guarantee holds inside the knowledge base, which never matches the world exactly (frame, qualification, grounding).
+      - id: e
+        text: It learns its knowledge from data, in numerical parameters.
+        why: That is a subsymbolic agent. A knowledge-based agent's sentences are written by a designer.
+    why: >-
+      A knowledge-based agent separates a knowledge base of domain-specific
+      sentences from a domain-independent inference engine, and decides by
+      querying what it knows.

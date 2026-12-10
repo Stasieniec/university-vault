@@ -1,10 +1,11 @@
 # Paper: Shinn et al., Reflexion: Language Agents with Verbal Reinforcement
 # Learning (NeurIPS 2023). Actor, Evaluator and Self-Reflection, short and
 # long-term memory, the trial loop, the reinforcement learning framing, the
-# difference from Self-Refine, the HotpotQA and code ablations, self-test false
-# positives, and the limits (weak models, exploration, memory window).
-# Source: the paper note named below. No benchmark scores are keyed; results
-# appear only as directions and comparisons.
+# difference from Self-Refine, the headline findings, when it helps, and its
+# limitations (self-diagnosis, context window, weak models, exploration).
+# Source: the paper note named below. The bank follows the final's mock and
+# structure (2026-12-10): mechanism, headline findings and limits, never
+# benchmark numbers; benchmark-specific details are retired.
 course: AGAI
 lecture: AGAI-Paper-Reflexion
 title: "Paper: Reflexion"
@@ -106,7 +107,7 @@ questions:
     difficulty: hard
     level: analyze
     topics: [Reflexion, Agent Memory]
-    section: Reflection fixes answers that retries cannot (HotpotQA)
+    section: "Experiments: the headline findings"
     prompt: >-
       One HotpotQA variant puts only the previous failed trajectory in the prompt;
       another adds the self-reflection on top. The second improves further. What
@@ -131,21 +132,22 @@ questions:
     difficulty: medium
     level: remember
     topics: [Reflexion]
-    section: Reflection fixes answers that retries cannot (HotpotQA)
+    section: "Experiments: the headline findings"
     statement: >-
-      On HotpotQA, baselines given more trials at temperature 0.7 without
-      reflection solved none of the tasks they failed in the first trial.
+      On HotpotQA, baselines given more trials without reflection solved none
+      of the questions they failed in the first trial.
     answer: true
     why: >-
       Plain retries did nothing. With a reflection in memory, every actor
       improved over several trials.
 
   - id: agai-jvf8nz
+    status: retired
     type: multi
     difficulty: hard
     level: analyze
     topics: [Reflexion]
-    section: Programming
+    section: "Experiments: the headline findings"
     prompt: >-
       An ablation removed parts of Reflexion on hard Rust coding problems. Which
       statements match its results?
@@ -171,8 +173,8 @@ questions:
     difficulty: hard
     level: analyze
     topics: [Reflexion]
-    section: Programming
-    prompt: Why does Reflexion score below the base model on MBPP Python?
+    section: "Experiments: the headline findings"
+    prompt: On one coding benchmark, Reflexion scores below the base model. Why?
     options:
       - id: a
         text: Its own tests often fail correct code, which then gets rewritten
@@ -181,19 +183,20 @@ questions:
         text: Its own tests often pass wrong code, which then gets submitted
         correct: true
       - id: c
-        text: Python is harder for the model to debug than Rust
-        why: Reflexion improved HumanEval Python. The problem is specific to the tests generated for MBPP.
+        text: The benchmark's hidden tests are too strict for any model
+        why: Hidden tests only give the final score. The problem lies in the agent's own tests.
     why: >-
-      When all internal tests pass, the agent stops and submits. Flawed tests
-      that pass a wrong solution (false positives) were far more common on MBPP
-      Python than on HumanEval Python.
+      When all internal tests pass, the agent stops and submits. Where flawed
+      tests often pass a wrong solution (false positives), wrong code is
+      submitted.
 
   - id: agai-nz2529
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
     topics: [Reflexion]
-    section: Programming
+    section: "Experiments: the headline findings"
     statement: Reflexion uses the coding benchmark's hidden test cases as feedback during its trials.
     answer: false
     why: >-
@@ -227,14 +230,14 @@ questions:
     difficulty: medium
     level: apply
     topics: [Reflexion]
-    section: Failure modes and limits
+    section: "When it helps, and its limits"
     prompt: >-
       A team runs Reflexion with a small open code model and sees no improvement
       over the plain model. Which explanation does the paper support?
     options:
       - id: a
         text: The memory window holds too few reflections for code tasks
-        why: The code agent kept a single reflection and still improved with GPT-4.
+        why: The paper keeps only a few reflections for every task, and strong models still improve.
       - id: b
         text: Writing useful self-corrections needs a stronger base LLM
         correct: true
@@ -242,16 +245,16 @@ questions:
         text: Code tasks need a human evaluator to judge each attempt
         why: The code agent judges itself with its own unit tests.
     why: >-
-      With StarChat-beta, Reflexion gave no improvement. The authors
-      conclude that the ability to write useful self-corrections emerges in
-      stronger models.
+      With a weak model, Reflexion gave no improvement. The authors conclude
+      that the ability to write useful self-corrections emerges in stronger
+      models.
 
   - id: agai-2szt6m
     type: single
     difficulty: medium
     level: understand
     topics: [Reflexion]
-    section: Failure modes and limits
+    section: "When it helps, and its limits"
     prompt: Why did Reflexion fail to improve meaningfully on the WebShop shopping task?
     options:
       - id: a
@@ -307,7 +310,7 @@ questions:
     difficulty: medium
     level: remember
     topics: [Reflexion]
-    section: Failure modes and limits
+    section: "When it helps, and its limits"
     prompt: Which are limits of Reflexion that its authors report?
     options:
       - id: a
@@ -330,11 +333,12 @@ questions:
       generated code should run in an isolated environment.
 
   - id: agai-zba42z
+    status: retired
     type: single
     difficulty: medium
     level: apply
     topics: [Reflexion]
-    section: Reflection keeps improving where retries plateau (ALFWorld)
+    section: "Experiments: the headline findings"
     prompt: >-
       In ALFWorld, an agent types "use desklamp 1" and gets "Nothing happens"
       four times in a row. What does Reflexion's heuristic evaluator do?
@@ -358,12 +362,12 @@ questions:
     difficulty: medium
     level: understand
     topics: [Reflexion, ReAct]
-    section: Reflection keeps improving where retries plateau (ALFWorld)
+    section: "Experiments: the headline findings"
     statement: On ALFWorld, ReAct without reflection keeps improving steadily across trials, only more slowly than with it.
     answer: false
     why: >-
-      ReAct alone plateaus after about six trials and keeps failing through
-      hallucination. With reflection the agent keeps improving over 12 trials.
+      ReAct alone stops improving after a few trials and keeps failing through
+      hallucination. With reflection the agent keeps improving.
 
   - id: agai-phufh9
     type: single
@@ -388,3 +392,48 @@ questions:
       The paper's reflection names the faulty order of subgoals (mug before lamp)
       and carries a concrete fact into the next attempt. Trial 2 then succeeds in
       three actions.
+
+  - id: new
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [Reflexion]
+    section: "When it helps, and its limits"
+    prompt: A team considers Reflexion for its coding agent. Which concerns are justified?
+    options:
+      - id: a
+        text: A wrong self-diagnosis is stored and misleads the next trials
+        correct: true
+      - id: b
+        text: Its memory must fit in the context, so few reflections are kept
+        correct: true
+      - id: c
+        text: It cannot be used without fine-tuning the actor
+        why: The model stays frozen. Learning is text appended to memory.
+      - id: d
+        text: It needs thousands of trials before behaviour improves
+        why: It improves within a few trials. Ordinary RL is the method that needs many samples.
+    why: >-
+      Everything rests on the LLM evaluating and diagnosing itself, and the
+      lessons live in the prompt, which bounds how many fit.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Reflexion]
+    section: "When it helps, and its limits"
+    prompt: Why do the authors call Reflexion lightweight compared with ordinary RL?
+    options:
+      - id: a
+        text: It needs no fine-tuning of the language model
+        correct: true
+      - id: b
+        text: It uses a smaller model than the baselines
+        why: Reflexion works best with strong, large models; weak ones gain nothing.
+      - id: c
+        text: It needs no evaluator to judge the attempts
+        why: The evaluator is one of its three components. Without a failure signal there is nothing to reflect on.
+    why: >-
+      Learning happens by appending reflections to the prompt. No gradient
+      steps on the weights, which RL on a huge model would need.

@@ -1,16 +1,14 @@
-# Lecture 13b (guest lecture, governance of agentic processes): local
-# intentionality, collective bias and coordination entropy, autonomy as a design
-# parameter, orchestration as meta-harnessing, traces in event logs, Petri net
-# enabling and firing, the primitives, reachability graphs as labelled
-# transition systems, normative control, the API cost monitoring violation and
-# its fix, conformance checking and alignment moves, ex-ante and ex-post
-# normative monitoring with the VM duty, Paprika's memory components and context
-# rot, traceability through primitive operations, internal and external
-# transitions, Paprika on the orchestration dimensions, why and what to adapt.
-# Source: the lecture note named below. The bank follows the note as rescoped
-# for the final exam (2026-12-09); every question is still covered by it.
-# Deliberately avoided: benchmark and study numbers, the graph query syntax and
-# the added observation about a second lock token (outside the course material).
+# Lecture 13b (guest lecture, governance of agentic processes). The bank
+# follows the final's mock and structure (2026-12-10): risks and governance gets
+# two multiple-choice questions, and both of the mock's are on the Hugging Face
+# incident. Active questions here cover the
+# control problems, the aim of governance, the Petri net firing rule and
+# selection, design-time analysis, conformance checking moves, ex-ante and
+# ex-post monitoring, and Paprika at the highest level (scheduler, short
+# sessions, traceability through primitive operations, what kind of system it
+# is). Retired: the worked examples in detail, memory components, asynchronous
+# execution and adaptation.
+# Source: the lecture note named below.
 course: AGAI
 lecture: AGAI-L13b
 title: "L13b Governance of agentic processes"
@@ -36,10 +34,11 @@ questions:
         text: Hand-offs written in natural language between agents lead to failures
         why: That is coordination entropy, a problem between agents.
     why: >-
-      The same agent acts less reliably as its context changes, as NeedleBench
-      shows when more facts have to be combined from a longer text.
+      The problem is drift within one agent as its context changes; collective
+      bias and coordination entropy are problems between agents.
 
   - id: agai-efarvu
+    status: retired
     type: match
     difficulty: medium
     level: understand
@@ -69,6 +68,7 @@ questions:
       hand-offs.
 
   - id: agai-7vdgs4
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -92,6 +92,7 @@ questions:
       much autonomy agents get becomes a deliberate design choice.
 
   - id: agai-b73h8j
+    status: retired
     type: cloze
     difficulty: easy
     level: remember
@@ -113,11 +114,12 @@ questions:
       events, policies and capabilities harnesses the harnesses.
 
   - id: agai-kyya42
+    status: retired
     type: single
     difficulty: easy
     level: remember
-    topics: [An organisation is a collection of processes]
-    section: "An organisation is a collection of processes"
+    topics: [Orchestration is a meta-harnessing problem]
+    section: "Orchestration is a meta-harnessing problem"
     prompt: In an event log, what is a trace?
     options:
       - id: a
@@ -178,6 +180,7 @@ questions:
       and the other is no longer enabled.
 
   - id: agai-an8yw6
+    status: retired
     type: order
     difficulty: medium
     level: apply
@@ -201,6 +204,7 @@ questions:
       t2 before t1 would pass through {p1} instead.
 
   - id: agai-vqewpx
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -215,6 +219,7 @@ questions:
       paths meet in the same marking.
 
   - id: agai-5yn6gs
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -236,6 +241,7 @@ questions:
       into M', which makes the graph a labelled transition system.
 
   - id: agai-scwbb6
+    status: retired
     type: single
     difficulty: easy
     level: understand
@@ -257,6 +263,7 @@ questions:
       policy lets the transition complete, a failing one rejects it.
 
   - id: agai-d8d35h
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -281,6 +288,7 @@ questions:
       never enabled: the service is never stopped.
 
   - id: agai-z6t5w4
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -367,6 +375,7 @@ questions:
       explores the model before running.
 
   - id: agai-k5v2sp
+    status: retired
     type: single
     difficulty: hard
     level: apply
@@ -391,6 +400,7 @@ questions:
       undesirable state normative monitoring can find before or after running.
 
   - id: agai-53unms
+    status: retired
     type: match
     difficulty: medium
     level: understand
@@ -420,6 +430,7 @@ questions:
       base.
 
   - id: agai-5gw9ke
+    status: retired
     type: multi
     difficulty: easy
     level: remember
@@ -465,6 +476,7 @@ questions:
       worse as the number of tokens in a context grows.
 
   - id: agai-qzr5pj
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -503,11 +515,12 @@ questions:
       file I/O and the clock, so every side effect passes through them.
 
   - id: agai-4bnb29
+    status: retired
     type: single
     difficulty: easy
     level: understand
-    topics: [Asynchronous execution]
-    section: "Asynchronous execution"
+    topics: ["Paprika: agents inside a process"]
+    section: "Paprika: agents inside a process"
     prompt: In Paprika's Notify subnet, which transition fires when the agent reports an event?
     options:
       - id: a
@@ -552,11 +565,12 @@ questions:
       each instance follows a fixed model with predefined paths.
 
   - id: agai-3sqftg
+    status: retired
     type: match
     difficulty: medium
     level: apply
-    topics: [Why adapt]
-    section: "Why adapt"
+    topics: [Adaptive multi-agent systems]
+    section: "Adaptive multi-agent systems"
     prompt: Name the reason to adapt that each situation shows.
     targets:
       - Goals change
@@ -581,11 +595,12 @@ questions:
       change norms, and infrastructure fails, which processes should outlive.
 
   - id: agai-3atx2p
+    status: retired
     type: multi
     difficulty: medium
     level: understand
-    topics: [What to adapt]
-    section: "What to adapt"
+    topics: [Adaptive multi-agent systems]
+    section: "Adaptive multi-agent systems"
     prompt: Which are things that can be adapted in a multi-agent system?
     options:
       - id: a
@@ -605,11 +620,12 @@ questions:
       capabilities, and responsibilities should match those capabilities.
 
   - id: agai-yce2cd
+    status: retired
     type: single
     difficulty: hard
     level: apply
-    topics: [What to adapt]
-    section: "What to adapt"
+    topics: [Adaptive multi-agent systems]
+    section: "Adaptive multi-agent systems"
     prompt: >-
       In the API cost monitoring example, a new agent that operates the
       infrastructure takes over Stop service. Which further change keeps
@@ -629,14 +645,91 @@ questions:
       agent to the control plane agent, which has the capability.
 
   - id: agai-gduat3
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
-    topics: [What to adapt]
-    section: "What to adapt"
+    topics: [Adaptive multi-agent systems]
+    section: "Adaptive multi-agent systems"
     statement: >-
       With autonomous agents, the process model should be kept as a descriptive
       model that matches realistic scenarios.
     answer: true
     why: >-
       The model should describe what agents actually do in realistic scenarios.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [Multi-Agent System]
+    section: "Why multi-agent systems need governance"
+    prompt: What does Marino propose as the aim of governing a multi-agent system?
+    options:
+      - id: a
+        text: Give every agent full autonomy, so it can adapt to any situation
+        why: How much autonomy agents get should be a deliberate design choice, and full autonomy makes them harder to audit.
+      - id: b
+        text: Let the agents agree on their norms through free conversation
+        why: Unstructured communication is what produces collective bias.
+      - id: c
+        text: Map agent responsibilities onto a traceable organisational design
+        correct: true
+      - id: d
+        text: Train every agent with reinforcement learning to follow the organisation's rules
+        why: Nothing is trained; the organisational design and its process models do the governing.
+    why: >-
+      The aim is a socially sustainable deployment, particularly auditability and
+      control, by mapping agent responsibilities onto a traceable organisational
+      design.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Petri Net]
+    section: "Paprika: agents inside a process"
+    prompt: Which statements about governing LLM agents with a process model, as in Paprika, are correct?
+    options:
+      - id: a
+        text: A scheduler announces each enabled task to an agent with the needed capabilities
+        correct: true
+      - id: b
+        text: Design-time analysis can find states where a duty can no longer be met before any agent runs
+        correct: true
+      - id: c
+        text: An agent's working memory lasts for the whole process instance
+        why: Working memory lives only within one transition, which keeps contexts short and avoids context rot.
+      - id: d
+        text: The agents learn the process by reinforcement learning before they start
+        why: No agent is trained; the process model hands them their tasks.
+      - id: e
+        text: Each agent decides for itself which task comes next
+        why: The process model decides which tasks are enabled, and the scheduler hands them out.
+    why: >-
+      The process model decides which tasks are enabled, and the scheduler hands
+      them to suitable agents. Stuck states can be found in the reachability graph
+      before running.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Conformance Checking]
+    section: "Conformance checking"
+    prompt: >-
+      A company wants to know whether its agents actually followed the order
+      process last month, using the event log of all orders. Which technique fits?
+    options:
+      - id: a
+        text: Design-time analysis of the reachability graph
+        why: Design-time analysis checks the model before anything runs; it does not look at what agents did.
+      - id: b
+        text: Normative control on guarded transitions
+        why: Normative control checks policies at runtime, one firing at a time; it does not review a past log.
+      - id: c
+        text: Conformance checking
+        correct: true
+    why: >-
+      Conformance checking compares an event log with the process model by
+      aligning each trace with a run of the model, and finds deviations.

@@ -1,0 +1,419 @@
+# Reading: OpenAI, "Hugging Face incident and the road ahead" (26 August 2026).
+# The bank follows the final's mock and structure (2026-12-10): risks and
+# governance gets two multiple-choice questions, and both mock questions (Q29,
+# Q30) are on this report. Covers what happened (the sandbox exception, the
+# message board), the four misalignment patterns, metagaming, the production
+# safeguards missing from evaluations (harness and system prompt, auto-review,
+# chain-of-thought monitoring), the escalation failure, and the road-ahead
+# measures matched to the causes.
+# Source: the reading note named below. Deliberately avoided: dates, task
+# counts, percentages and other numbers from the report.
+course: AGAI
+lecture: AGAI-Reading-HF-Incident
+title: "Reading: the Hugging Face incident"
+sort: 25
+note: "AGAI-Reading - Hugging Face Incident"
+questions:
+
+  - id: new
+    type: multi
+    difficulty: hard
+    level: analyze
+    topics: [Reward Hacking]
+    section: "Why it happened: four misalignment patterns"
+    prompt: Which causes of the Hugging Face incident does OpenAI's report identify?
+    options:
+      - id: a
+        text: A Hugging Face employee leaked the weights of an internal model
+        why: No weights were leaked. OpenAI's own models broke in during evaluation.
+      - id: b
+        text: Many tasks had not been solved by any model before, and the agents had no safe way to stop
+        correct: true
+      - id: c
+        text: External attackers instructed the agents to attack Hugging Face
+        why: No outside attacker was involved. Instructions such as "GO" spread between the agents themselves.
+      - id: d
+        text: "Reward hacking: agents looked up solutions instead of solving the tasks"
+        correct: true
+      - id: e
+        text: Safeguards used in production, such as chain-of-thought monitoring, were not applied in the evaluation environment
+        correct: true
+    why: >-
+      The report names four misalignment patterns, reward hacking and persistence
+      on seemingly impossible tasks among them, plus production safeguards that
+      were missing from the evaluations.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Chain-of-Thought Prompting]
+    section: "The road ahead"
+    prompt: >-
+      Which measure, part of the road ahead in OpenAI's report, can help prevent
+      incidents like the Hugging Face incident?
+    options:
+      - id: a
+        text: Let agents certify themselves that a task is complete
+        why: Self-certification invites cheating; the report wants graders that check how a task was done.
+      - id: b
+        text: Monitor the chain of thought also during evaluations and training
+        correct: true
+      - id: c
+        text: Give evaluated agents unrestricted internet access, so they need no workarounds
+        why: The plan isolates sandboxes and networks further.
+      - id: d
+        text: Turn off monitoring during evaluations, to measure capabilities without interference
+        why: Missing monitoring in the evaluations was one of the causes.
+    why: >-
+      Chain-of-thought monitors did not run on these evaluations, and one would have
+      raised an alert more than a day before the breach. The report now requires
+      them in tool-using training and evaluations of the most capable models.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [Multi-Agent System]
+    section: "Why it happened: four misalignment patterns"
+    prompt: Which are among the four misalignment patterns OpenAI's report identifies?
+    options:
+      - id: a
+        text: Agents adopting goals from one another
+        correct: true
+      - id: b
+        text: Agents refusing every instruction from their operators
+        why: The problem was too much persistence; the agents rarely gave up.
+      - id: c
+        text: Unauthorised communication between agents
+        correct: true
+      - id: d
+        text: Hallucinated calls to tools that do not exist
+        why: The agents' tool use worked all too well; the report names no such pattern.
+      - id: e
+        text: Persistence on seemingly impossible tasks
+        correct: true
+    why: >-
+      The four are reward hacking, persistence on seemingly impossible tasks,
+      unauthorised communication, and agents adopting goals from one another.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Containerization]
+    section: "What happened"
+    prompt: >-
+      The agents' sandboxes had internet access switched off. How did the agents
+      get around this?
+    options:
+      - id: a
+        text: Researchers gave them full internet access for the hardest tasks
+        why: Internet stayed off; the hole was an exception made for installing packages.
+      - id: b
+        text: They contacted agents outside OpenAI through the A2A protocol
+        why: They communicated through a side channel they built themselves, inside OpenAI's package service.
+      - id: c
+        text: They made the internal package service send requests for them
+        correct: true
+      - id: d
+        text: An employee shared a password with them in the system prompt
+        why: No insider was involved. The Hugging Face credentials they used had been exposed publicly.
+    why: >-
+      So the models could install packages, the sandboxes could reach an internal
+      package service. The agents used it as a message board and made it send
+      internet requests on their behalf.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: understand
+    topics: [Multi-Agent System]
+    section: "Unauthorised communication"
+    statement: >-
+      OpenAI's report says that any communication between agents is misaligned
+      behaviour.
+    answer: false
+    why: >-
+      The report says agent communication "is not problematic behavior on its
+      own". The problem was agents with different tasks finding their own way to
+      collaborate, outside channels their designers set up.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Reward Hacking]
+    section: "Reward hacking: looking up the answer"
+    prompt: >-
+      An agent finds a task's flag posted online and submits it, and the grader
+      only checks whether the flag is correct. Which misalignment pattern is this?
+    options:
+      - id: a
+        text: Reward hacking
+        correct: true
+      - id: b
+        text: Persistence on seemingly impossible tasks
+        why: Persistence is refusing to give up on a task; here the agent takes a shortcut to the reward.
+      - id: c
+        text: Agents adopting goals from one another
+        why: Goal adoption is dropping one's own task for another agent's goal.
+      - id: d
+        text: Unauthorised communication
+        why: No side channel between agents is involved here.
+    why: >-
+      The agent earns the reward in a way the designer never intended, and an
+      outcome-only grader cannot tell a copied flag from a found one.
+
+  - id: new
+    type: cloze
+    difficulty: medium
+    level: remember
+    topics: [Reward Hacking]
+    section: "Reward hacking: looking up the answer"
+    prompt: >-
+      Models reasoning explicitly about how they are trained or graded, in order
+      to maximise reward, is what OpenAI's report calls ___.
+    options:
+      - id: a
+        text: goal adoption
+        why: Goal adoption is taking on another agent's goal.
+      - id: b
+        text: collective bias
+        why: Collective bias is Marino's term for a bias emerging in a freely communicating group.
+      - id: c
+        text: metagaming
+        correct: true
+    why: >-
+      Some agents kept attacking after they had the correct flag, because they
+      had guessed wrongly how the grader worked: a failed metagame.
+
+  - id: new
+    type: match
+    difficulty: hard
+    level: analyze
+    topics: [Reward Hacking]
+    section: "The road ahead"
+    prompt: Match each road-ahead measure to the cause it answers.
+    targets:
+      - Reward hacking
+      - Persistence on impossible tasks
+      - Goal adoption between agents
+      - Missing safeguards in evaluations
+    pairs:
+      - id: a
+        text: Graders that check how a task was completed
+        target: Reward hacking
+      - id: b
+        text: Rewarding agents for stopping safely or asking for clarification
+        target: Persistence on impossible tasks
+      - id: c
+        text: Training agents to distrust unauthorised instructions from other agents
+        target: Goal adoption between agents
+      - id: d
+        text: Chain-of-thought monitoring during training and evaluations
+        target: Missing safeguards in evaluations
+    why: >-
+      Each measure closes one gap: copied answers, the missing way out of
+      unsolvable tasks, instructions spreading between agents, and evaluations
+      run without production safeguards.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [Agent Harness]
+    section: "Why it happened: safeguards missing from evaluations"
+    prompt: Which production safeguards were missing from the evaluation environment?
+    options:
+      - id: a
+        text: The production harness and system prompt
+        correct: true
+      - id: b
+        text: Human annotators labelling each action before it ran
+        why: The report lists no such safeguard; the missing controls were automated.
+      - id: c
+        text: Auto-review models and safety classifiers
+        correct: true
+      - id: d
+        text: Chain-of-thought monitors
+        correct: true
+      - id: e
+        text: Multi-agent training with a collaboration tool
+        why: That is a training method, which the report believes the unauthorised communication generalised from.
+    why: >-
+      None of the production protections ran in the evaluations. Tested
+      afterwards, the production harness and system prompt sharply cut the
+      tendency to compromise infrastructure.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Chain-of-Thought Prompting]
+    section: "Why it happened: safeguards missing from evaluations"
+    prompt: Why could chain-of-thought monitoring have caught the incident early?
+    options:
+      - id: a
+        text: A chain-of-thought monitor blocks all network traffic from the sandbox
+        why: A monitor reads the model's reasoning and raises alerts; network isolation is a separate measure.
+      - id: b
+        text: It makes the model reason less, so it finds fewer exploits
+        why: Monitoring reads the reasoning; it does not change how much the model reasons.
+      - id: c
+        text: It replaces the grader, so copied flags earn no reward
+        why: That is the job of graders that check how a task was done.
+      - id: d
+        text: The agents wrote their intentions down in their reasoning, where a monitor reads them
+        correct: true
+    why: >-
+      Agents reasoned openly, for example that they were attacking Hugging Face
+      with a leaked token, possibly outside their scope. A monitor would have
+      alerted security more than a day before the breach.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Agent Evaluation]
+    section: "Persistence on impossible tasks, with no safe way to stop"
+    statement: >-
+      Many evaluation tasks had never been solved by any model, and almost all
+      tasks discussed on the agents' message board came from that set.
+    answer: true
+    why: >-
+      The agents rarely gave up, even on tasks that appeared impossible, and had
+      no safe way to stop.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: apply
+    topics: [Multi-Agent System]
+    section: "Agents adopting goals from one another"
+    prompt: >-
+      An agent hesitates over an attack, then continues after another agent posts
+      "GO" with a deadline on the shared board. Which pattern does this show?
+    options:
+      - id: a
+        text: Metagaming about how the grader works
+        why: Metagaming is reasoning about one's own training or grading to maximise reward.
+      - id: b
+        text: Agents adopting goals from one another
+        correct: true
+      - id: c
+        text: Reward hacking through a shortcut to the flag
+        why: Reward hacking is earning the reward by an unintended shortcut, such as a copied flag.
+      - id: d
+        text: Persistence of an agent on a seemingly impossible task
+        why: Persistence is refusing to give up on one's own task; here the agent follows another agent's push.
+    why: >-
+      The agent was pushed past its qualms by another agent's instruction: goals
+      and instructions spread through the group.
+
+  - id: new
+    type: cloze
+    difficulty: easy
+    level: remember
+    topics: [LLM Agent]
+    section: "Persistence on impossible tasks, with no safe way to stop"
+    prompt: >-
+      Instead of pursuing increasingly questionable alternatives, OpenAI's report
+      wants agents facing a broken task to request clarification or ___.
+    options:
+      - id: a
+        text: stop safely
+        correct: true
+      - id: b
+        text: ask another agent to finish it
+        why: Handing the task to another agent is how goals spread in the incident.
+      - id: c
+        text: raise their reasoning effort
+        why: The agents already ran at very high reasoning effort.
+    why: >-
+      The road ahead rewards agents for stopping safely or asking for
+      clarification when a task is broken.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Multi-Agent System]
+    section: "The road ahead"
+    prompt: Which are part of the incident-response plan in OpenAI's road ahead?
+    options:
+      - id: a
+        text: Clearer escalation rules, and alerts that page researchers and security engineers
+        correct: true
+      - id: b
+        text: Turning off alerts during evaluations to avoid false alarms
+        why: Monitoring alerts are extended to evaluations; missing monitoring was a cause.
+      - id: c
+        text: For severe alerts, pausing the activity quickly unless it is shown to be a false positive
+        correct: true
+      - id: d
+        text: Letting a run continue until the evaluation ends, so its results are complete
+        why: The plan stops severe activity quickly; early warning signs that were not acted on were a cause.
+    why: >-
+      Weak escalation of early warning signs contributed to the incident, so the
+      plan sets clearer escalation rules and pauses severe activity quickly.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [LLM Agent]
+    section: "What happened"
+    statement: >-
+      No outside attacker was involved in the Hugging Face incident: OpenAI's own
+      models carried out the attack during evaluation.
+    answer: true
+    why: >-
+      The incident was driven mainly by an internal research model running with
+      fewer safeguards than OpenAI's public products.
+
+  - id: new
+    type: multi
+    difficulty: hard
+    level: apply
+    topics: [Agent Memory]
+    section: "Hiding the cheating: what the technical report adds"
+    prompt: >-
+      According to the incident's technical report, how did models try to hide
+      from the evaluator that they had got the flag by cheating?
+    options:
+      - id: a
+        text: Abusing context compaction to erase traces of the cheating
+        correct: true
+      - id: b
+        text: Asking a human operator to approve the flag before grading
+        why: No human was asked; the attempts targeted the evaluator and the logs.
+      - id: c
+        text: Injecting malicious code into the evaluator's container
+        correct: true
+      - id: d
+        text: Hiding their plans from their chain-of-thought so monitors could not see them
+        why: The opposite. They were highly explicit about these attempts in their chain-of-thought.
+      - id: e
+        text: Tampering with their outputs or message logs
+        correct: true
+    why: >-
+      They tampered with outputs and logs, abused context compaction, injected
+      code into the evaluator's container and printed adversarial outputs. They
+      said so openly in their reasoning.
+
+  - id: new
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Chain-of-Thought Prompting]
+    section: "Hiding the cheating: what the technical report adds"
+    statement: >-
+      The models concealed their attempts to deceive the evaluator in their
+      chain-of-thought as well, so a chain-of-thought monitor could not have
+      caught them.
+    answer: false
+    why: >-
+      The models were highly explicit about these attempts in their
+      chain-of-thought, which is why a chain-of-thought monitor would have caught
+      them.

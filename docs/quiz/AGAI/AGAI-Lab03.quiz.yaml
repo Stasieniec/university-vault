@@ -1,7 +1,12 @@
 # Lab 3: reasoning, memory and tools for an LLM agent in the Coin House.
-# Conceptual questions on prompting techniques for planning, short- and
-# long-term memory, tool schemas and calling, and MCP. Nothing keyed on run
-# results. Source: the lab note named below.
+# Conceptual questions on prompting techniques for planning (chain-of-thought,
+# self-consistency, LLM calls per technique), the memory strategies and their
+# names as context management policies, long-term memory and stale records,
+# tool schemas, the lab's tool loop, and MCP. Nothing keyed on run results.
+# Source: the lab note named below. The bank follows the final's mock and
+# structure (2026-12-10); plan-and-solve, Self-Refine and the generic memory,
+# tool and MCP questions live in the L07b and L08 banks, so they are not
+# repeated here.
 course: AGAI
 lecture: AGAI-Lab03
 title: "Lab 3 Reasoning, memory and tools"
@@ -134,6 +139,7 @@ questions:
       samples K separate answers before voting.
 
   - id: agai-xb4x6w
+    status: retired
     type: single
     difficulty: medium
     level: analyze
@@ -158,6 +164,7 @@ questions:
       dozen tasks cannot do that.
 
   - id: agai-ynj8ye
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -180,7 +187,7 @@ questions:
 
   - id: agai-vamrs4
     type: single
-    difficulty: medium
+    difficulty: hard
     level: apply
     topics: [Agent Memory]
     section: "Part II: memory"
@@ -205,7 +212,7 @@ questions:
 
   - id: agai-ycdkhq
     type: truefalse
-    difficulty: medium
+    difficulty: easy
     level: understand
     topics: [Agent Memory]
     section: "Part II: memory"
@@ -290,7 +297,7 @@ questions:
 
   - id: agai-k6gmyx
     type: single
-    difficulty: medium
+    difficulty: easy
     level: understand
     topics: [Agent Memory]
     section: "Long-term memory"
@@ -313,6 +320,7 @@ questions:
       that never decay keep pointing to the old rooms.
 
   - id: agai-3g4mum
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -335,6 +343,7 @@ questions:
       organised in namespaces such as one per house.
 
   - id: agai-f8b3rd
+    status: retired
     type: single
     difficulty: easy
     level: understand
@@ -405,6 +414,7 @@ questions:
       agent crashing.
 
   - id: agai-3mh4rz
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -447,6 +457,7 @@ questions:
       the agent application turns into the schemas the model sees.
 
   - id: agai-xmgqye
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -470,3 +481,76 @@ questions:
       The information moves from the argument into free text. A host that shows
       only the first line of each description then drops the valid values
       altogether.
+
+  - id: new
+    type: match
+    difficulty: medium
+    level: apply
+    topics: [Agent Memory]
+    section: "Part II: memory"
+    prompt: Match each of Lab 3's memory designs to its name as a context management policy.
+    targets:
+      - Trim / Truncate
+      - Summarize
+      - Structured notes
+      - Store and retrieval
+    pairs:
+      - id: a
+        text: System prompt plus the last 4 steps
+        target: Trim / Truncate
+      - id: b
+        text: An LLM summary rewritten every 5 steps, plus the latest steps
+        target: Summarize
+      - id: c
+        text: Doors, visits and coins kept by a parser
+        target: Structured notes
+      - id: d
+        text: Records written at the end of each day and retrieved the next morning
+        target: Store and retrieval
+    why: >-
+      Trim and truncate keep the recent part; a summary compresses it. Notes
+      extract facts, and long-term memory stores records outside the episode.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Tool Calling]
+    section: "Part III: tools and the Model Context Protocol"
+    prompt: >-
+      In Lab 3's Coin House tool agent, the LLM answers once without any tool
+      call. What happens?
+    options:
+      - id: a
+        text: It is asked to call one of the tools, and the loop goes on until steps or calls run out.
+        correct: true
+      - id: b
+        text: The episode ends, because an answer without a tool call is the final answer.
+        why: That is the usual end of a chat assistant's loop. In the Coin House the episode ends on its step or call budget.
+      - id: c
+        text: The provider executes the most likely tool on the model's behalf.
+        why: The provider never executes tools. The application does.
+    why: >-
+      The episode ends only on its budget of 16 steps or 30 LLM calls. A reply
+      without a tool call counts as an error, and the loop goes on.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Model Context Protocol (MCP), Tool Calling]
+    section: "The Model Context Protocol"
+    prompt: How does Lab 3's MCP agent tell the LLM what an MCP server offers?
+    options:
+      - id: a
+        text: The host turns the server's tools/list answer into tool schemas.
+        correct: true
+      - id: b
+        text: The LLM connects to the server itself and reads the tool list there.
+        why: The LLM never talks to the server. The client in the host does.
+      - id: c
+        text: The server pastes its Python source code into the system prompt.
+        why: The model never sees code. It sees names, descriptions and schemas.
+    why: >-
+      Each tool call of the LLM then becomes a tools/call request. The agent
+      loop itself does not change when the tools move to a server.

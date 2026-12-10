@@ -1,17 +1,18 @@
-# Lecture 13 part I (coding agents). The bank follows the note as rescoped for
-# the final exam (2026-12-09): the definition of a coding agent and "ReAct where
-# the environment is software and bash are the tools"; what is not a coding
-# agent (code completion, static workflows, AlphaCode's pipeline and
-# clustering, Agentless's pipeline and its point about fixed-pipeline
-# baselines); why code is a key area for LLMs and the naturalness of software;
-# SWE-agent and the Agent-Computer Interface; mini-swe-agent's loop (query,
-# parse, execute), its single bash tool, execution in fresh subprocesses, the
-# append-only message history, what the prompt's workflow does and does not
-# control; what Claude Code, Codex and OpenCode add.
-# Source: the lecture note named below. Deliberately avoided: the timeline and
-# version dates, the compiler meaning of code generation, the tutorial's
-# timeout and LiteLLM, the exact wording of the mini.yaml prompt, and
-# code-level detail that belongs to the Lab 5 bank.
+# Lecture 13 part I (coding agents). The bank follows the final's mock and
+# structure (2026-12-10): coding agents get two multiple-choice questions and
+# one open question. Covered: the definition of a coding agent; what is not one
+# (code completion, static workflows, AlphaCode, Agentless and its point about
+# fixed-pipeline baselines); workflow against agent and the trade-off of
+# flexibility against predictability and cost; mini-swe-agent's design (bash as
+# the only tool, linear history that is the trajectory, every action an
+# independent subprocess, no history processors, sandboxing) and loop (query,
+# parse, execute); why a minimal harness helps research; what Claude Code,
+# Codex and OpenCode add; mapping a coding agent onto loop, tools, memory and
+# protocols. Retired: AlphaCode's step order and clustering, and the
+# naturalness of software.
+# Source: the lecture note named below and the mini-swe-agent documentation it
+# cites. Deliberately avoided: the timeline and version dates, leaderboard
+# percentages, and code-level detail that belongs to the Lab 5 bank.
 course: AGAI
 lecture: AGAI-L13a
 title: "L13a Coding agents"
@@ -100,6 +101,7 @@ questions:
       same order, and nothing goes back if the revised code is still wrong.
 
   - id: agai-8x4xdb
+    status: retired
     type: order
     difficulty: easy
     level: remember
@@ -120,6 +122,7 @@ questions:
       ending with at most 10 submissions.
 
   - id: agai-ta972f
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -229,8 +232,8 @@ questions:
         text: Much knowledge work, such as data analysis, can be expressed as code
         correct: true
       - id: c
-        text: Code is less regular than natural language, so it tests reasoning
-        why: Hindle et al. found code more regular than natural language.
+        text: Code needs no checking, because a compiler catches every error
+        why: Code is checked by running it or its tests; compiling alone says little.
       - id: d
         text: Code needs no context beyond the file being written
         why: Real issues need finding and understanding code across a repository.
@@ -239,6 +242,7 @@ questions:
       code, and running code or tests verifies it without human graders.
 
   - id: agai-chc2j8
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember
@@ -487,3 +491,174 @@ questions:
     why: >-
       With native tool calling the command comes back in a structured field, so
       no regular expression has to dig it out of the text.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Coding Agent, Static workflows]
+    section: "Workflow or agent?"
+    prompt: Which statements about LLM coding agents and static coding workflows are correct?
+    options:
+      - id: a
+        text: Agents are always the better choice, because they are more flexible
+        why: A fixed pipeline can match an agent for less on well-understood tasks, as Agentless tests.
+      - id: b
+        text: In a workflow, the steps and their order are fixed in code by the developer
+        correct: true
+      - id: c
+        text: A workflow cannot call tools
+        why: The developer fixes the sequence of model calls and tools; a step can run the tests.
+      - id: d
+        text: Agents give up some predictability and cost for flexibility on open-ended tasks
+        correct: true
+      - id: e
+        text: In an agent, the LLM decides which step comes next, based on what it observes
+        correct: true
+    why: >-
+      A workflow is predictable and cheap but cannot adapt. An agent lets the LLM
+      choose each step: more flexible, less predictable, more costly.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [Coding Agent]
+    section: "mini-swe-agent: make the agent minimal"
+    prompt: Which statements describe the design of mini-swe-agent?
+    options:
+      - id: a
+        text: "Bash is its single tool: there are no special tools for viewing or editing files"
+        correct: true
+      - id: b
+        text: "Its history is linear: every step appends to the messages, so the trajectory is exactly what the model saw"
+        correct: true
+      - id: c
+        text: It keeps one persistent shell session, so environment variables set in one step remain in the next
+        why: Every action runs as an independent subprocess, so cd and export do not carry over.
+      - id: d
+        text: It uses history processors that summarise or remove old steps
+        why: It has no history processors; full SWE-agent has them.
+    why: >-
+      Bash as the one tool, a linear history that is the trajectory, and every
+      action in its own subprocess keep mini-swe-agent minimal.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: understand
+    topics: [Coding Agent]
+    section: "Why a minimal harness is useful for research"
+    prompt: Why is a minimal harness such as mini-swe-agent useful in research?
+    options:
+      - id: a
+        text: It puts the language model, rather than the scaffold, at the centre, so results mainly reflect the model
+        correct: true
+      - id: b
+        text: Its trajectories are a plain list of messages, which suits fine-tuning or RL without overfitting to one scaffold
+        correct: true
+      - id: c
+        text: It needs no sandbox, because bash commands cannot do harm
+        why: Bash can delete files or reach the network; real runs go in a container.
+      - id: d
+        text: It guarantees higher scores than any agent with special tools
+        why: It is competitive, with no guarantee of beating agents with special tools.
+    why: >-
+      With almost no scaffold, results reflect the model and runs compare models
+      fairly, and plain trajectories make good training data.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: apply
+    topics: [Static workflows]
+    section: "Workflow or agent?"
+    prompt: >-
+      A bug-fixing system always runs three stages in code: an LLM picks the files,
+      an LLM writes a patch, then the tests run. What is it?
+    options:
+      - id: a
+        text: A static workflow, since the developer fixed the order
+        correct: true
+      - id: b
+        text: A coding agent, because it runs the tests as a tool
+        why: Workflows can call tools too; the developer still chose every step.
+      - id: c
+        text: A coding agent, because an LLM writes the patch
+        why: Writing code is not enough; an agent's LLM chooses its next step from feedback.
+      - id: d
+        text: Code completion, because the LLM only writes code
+        why: Code completion is one call with nothing run; this pipeline has several steps and runs tests.
+    why: >-
+      Who decides the next step is what counts. Here code fixes the sequence, so
+      it is a workflow even though it calls a tool.
+
+  - id: new
+    type: truefalse
+    difficulty: medium
+    level: understand
+    topics: [Coding Agent]
+    section: "Tools: everything is a shell command"
+    statement: >-
+      In mini-swe-agent, an environment variable set with export in one step is
+      still set in the next step.
+    answer: false
+    why: >-
+      Each action runs as an independent subprocess, so no shell state carries
+      over. The documentation says to prefix cd or export to every command.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Coding Agent, Docker]
+    section: "Tools: everything is a shell command"
+    prompt: How is mini-swe-agent run safely in a sandbox?
+    options:
+      - id: a
+        text: Each command is run with docker exec in a container instead of subprocess.run on the host
+        correct: true
+      - id: b
+        text: No sandbox is used, since bash commands cannot change anything outside the repository
+        why: Bash can delete files or reach the network, and locally nothing keeps the agent in its folder.
+      - id: c
+        text: The model is fine-tuned to refuse harmful commands
+        why: No model is trained by mini-swe-agent; safety comes from where commands run.
+      - id: d
+        text: History processors remove dangerous commands from the context
+        why: mini-swe-agent has no history processors, and removing text would not stop a command.
+    why: >-
+      Because every action is an independent process, swapping subprocess.run for
+      docker exec puts every command inside a container.
+
+  - id: new
+    type: match
+    difficulty: medium
+    level: apply
+    topics: [Coding Agent]
+    section: "A coding agent in the course's terms"
+    prompt: Map each part of a coding agent onto the concept of the course it belongs to.
+    targets:
+      - Agent loop
+      - Tools
+      - Memory
+      - Protocols
+    pairs:
+      - id: a
+        text: Thought, bash command, command output, repeated until it submits
+        target: Agent loop
+      - id: b
+        text: Bash, file editing, test running, search
+        target: Tools
+      - id: c
+        text: The message history of the run, appended after every step
+        target: Memory
+      - id: d
+        text: MCP to reach an issue tracker, A2A to delegate to another agent
+        target: Protocols
+      - id: e
+        text: Compacting a long history into a summary
+        target: Memory
+    why: >-
+      The loop is ReAct and the tools are bash and the like. Memory is the context
+      of the run, and MCP and A2A connect tools and other agents.

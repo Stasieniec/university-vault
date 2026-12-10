@@ -1,9 +1,9 @@
-# Starter questions: LLM agents, memory and planning, multi-agent frameworks, deployment risks.
+# Starter questions: LLM agents (ReAct, tool calls) and Generative Agents.
 # Sources: Yao et al., ReAct (ICLR 2023, arXiv 2210.03629); Park et al.,
-# Generative Agents (UIST 2023, arXiv 2304.03442); Wu et al., AutoGen
-# (arXiv 2308.08155); Schroeder et al., "How malicious AI swarms can threaten
-# democracy" (Science 2026, arXiv 2506.06299).
-# LangGraph and interaction protocols are left out: no named reading covers them.
+# Generative Agents (UIST 2023, arXiv 2304.03442).
+# The bank follows the final's mock and structure (2026-12-10): questions on
+# AutoGen (Wu et al.) and AI swarms (Schroeder et al.), which the final does
+# not cover, are retired.
 course: AGAI
 lecture: AGAI-starter-llm-agents
 title: "Starter: LLM agents"
@@ -63,11 +63,12 @@ questions:
         text: the tokenizer
         why: The tokenizer turns text into tokens. It executes nothing.
     why: >-
-      The model never runs a tool itself. It proposes a call, the application (in
-      AutoGen, for example, a user proxy agent) executes it, and the result goes
-      back into the conversation.
+      The model never runs a tool itself. It proposes a call, the application
+      (the agent's harness) executes it, and the result goes back into the
+      conversation.
 
   - id: agai-upydan
+    status: retired
     type: single
     difficulty: easy
     level: remember
@@ -221,6 +222,7 @@ questions:
       is a colleague, which supports a better answer.
 
   - id: agai-aq24jk
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -233,6 +235,7 @@ questions:
       or in natural language, such as replying TERMINATE.
 
   - id: agai-jkh7gg
+    status: retired
     type: multi
     difficulty: medium
     level: understand
@@ -257,6 +260,7 @@ questions:
       warn that code execution can change external environments in risky ways.
 
   - id: agai-9r9d3t
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -269,6 +273,7 @@ questions:
       independence that collective intelligence depends on.
 
   - id: agai-kuksnb
+    status: retired
     type: single
     difficulty: hard
     level: apply

@@ -1,18 +1,18 @@
-# Lecture 12 (guest lecture, agentic societies): Schelling's model against
-# generative agent-based modelling, orchestration against simulation, Social
-# Simulacra, Generative Agents (retrieval terms, reflection, planning and
-# reacting, dialogue), Concordia (Game Master, grounded variables, components,
-# sequential and quasi-simultaneous timelines), what the modeller specifies in
-# ABMs, RL and generative simulations, S³ memory and validation, OASIS exposure
-# and scale, survey and interview personas, persona failure modes, verification,
-# calibration, robustness and validation, equifinality, the evidence-to-claim
-# table, the minimal validation requirement, PIMMUR, exploration against
-# decision-making.
-# Source: the lecture note named below. The bank follows the note as rescoped
-# for the final exam (2026-12-09); every active question is answerable from its
-# body. Deliberately avoided: study years and percentages, the believability
-# ranking's exact order, the Isabella score values, Park et al.'s weights and
-# decay factor, Concordia's update equations, and the party attendance count.
+# Lecture 12 (guest lecture, agentic societies). The bank follows the final's
+# mock and structure (2026-12-10): agent societies get three multiple-choice
+# questions, mostly on the two bibliography papers. Generative Agents (Park et
+# al., 2023): Smallville, natural language, no training, memory stream and
+# retrieval terms, reflection, top-down planning and reacting, the unscripted
+# Valentine's Day party, the interviews and ablations. OASIS (Yang et al.,
+# 2024): X and Reddit, the recommender feed and exposure, the time engine, and
+# its findings on polarisation, herd effect, misinformation and scale. Shorter
+# coverage of generative against classic ABMs, Social Simulacra, Concordia's
+# Game Master, S³, persona failures, validation, equifinality and PIMMUR.
+# Retired: Schelling's threshold arithmetic, S³'s authenticity ranking and
+# Concordia's components and timeline questions, which the final is unlikely to ask.
+# Source: the lecture note named below; every active question is answerable
+# from its body. Deliberately avoided: study numbers and percentages, Park et
+# al.'s weights and decay factor, OASIS's action count and hardware.
 course: AGAI
 lecture: AGAI-L12
 title: "L12 Agentic societies"
@@ -42,6 +42,7 @@ questions:
       a rule f to an LLM policy π acting from a text persona.
 
   - id: agai-vdb2a8
+    status: retired
     type: single
     difficulty: medium
     level: understand
@@ -65,6 +66,7 @@ questions:
       neighbours alike and moves as soon as 30% are from the other group.
 
   - id: agai-tswqb3
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -288,6 +290,7 @@ questions:
       what agents observe, decides effects and resolves conflicts.
 
   - id: agai-nhbjp5
+    status: retired
     type: single
     difficulty: medium
     level: apply
@@ -312,6 +315,7 @@ questions:
       them in randomised order, so nobody systematically acts first.
 
   - id: agai-4swxm4
+    status: retired
     type: truefalse
     difficulty: easy
     level: remember
@@ -326,6 +330,7 @@ questions:
       the next slot.
 
   - id: agai-b9htwu
+    status: retired
     type: truefalse
     difficulty: medium
     level: understand
@@ -383,6 +388,7 @@ questions:
       and retrieving from the full stream.
 
   - id: agai-368329
+    status: retired
     type: cloze
     difficulty: medium
     level: remember
@@ -754,3 +760,252 @@ questions:
     why: >-
       The bar rises from exploration (world building, hypotheses, prototypes) to
       decision-making (policy prediction, replacing human experiments).
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [Generative Agent-Based Modelling]
+    section: "OASIS: a million agents and a feed"
+    prompt: Which findings does OASIS (Yang et al., 2024) report?
+    options:
+      - id: a
+        text: "Group polarisation: opinions became more extreme through interaction, more so with uncensored models"
+        correct: true
+      - id: b
+        text: The agents were more susceptible to the herd effect than people
+        correct: true
+      - id: c
+        text: The results with 100 agents and with 100,000 agents were the same
+        why: Scale changed the results; a clear herd effect only appeared with many agents.
+      - id: d
+        text: Larger groups of agents led to stronger group dynamics and more diverse opinions
+        correct: true
+      - id: e
+        text: Posts with misinformation never spread more than posts with official news
+        why: OASIS found the opposite; misinformation drew more posts than the official news.
+    why: >-
+      OASIS reproduced polarisation, stronger with uncensored models, and a herd
+      effect stronger than in people. Larger groups gave stronger dynamics and
+      more diverse, more helpful opinions.
+
+  - id: new
+    type: multi
+    difficulty: medium
+    level: remember
+    topics: [Generative Agents]
+    section: "Generative Agents (2023): interactive simulacra"
+    prompt: Which statements about Generative Agents (Park et al., 2023) are correct?
+    options:
+      - id: a
+        text: The agents were trained with reinforcement learning to maximise a social reward
+        why: Nothing is trained; a chat model is prompted through memory, retrieval, reflection and planning.
+      - id: b
+        text: News of a Valentine's Day party spread from agent to agent without being scripted
+        correct: true
+      - id: c
+        text: Twenty-five agents live in a sandbox town, Smallville, and describe their plans and actions in natural language
+        correct: true
+      - id: d
+        text: "Agents plan top-down: a plan for the day is recursively broken down into shorter actions"
+        correct: true
+      - id: e
+        text: Removing reflection and planning made the agents more believable
+        why: The ablations made the agents less believable; the full architecture was judged most believable.
+    why: >-
+      Isabella was only given the intention to hold a party; the invitations,
+      dates and attendance emerged. Everything is natural language, and day plans
+      are decomposed recursively.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: remember
+    topics: [Generative Agents]
+    section: "Generative Agents (2023): interactive simulacra"
+    prompt: Where does the behaviour of the agents in Generative Agents come from?
+    options:
+      - id: a
+        text: A prompted chat model, with memory, retrieval, reflection and planning around it
+        correct: true
+      - id: b
+        text: Reinforcement learning with a reward for believable social behaviour
+        why: There is no reward and no reinforcement learning in Generative Agents.
+      - id: c
+        text: Fine-tuning a language model on logs of people playing The Sims
+        why: Smallville is inspired by The Sims, but no model is fine-tuned.
+      - id: d
+        text: Behaviour rules written by the authors for each of the 25 agents
+        why: Hand-written rules are what a classic agent-based model uses.
+    why: >-
+      Park et al. prompt gpt-3.5-turbo through their architecture. Nothing is
+      trained: behaviour comes from the model's pre-training plus the agent's
+      memories and plans.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Generative Agents]
+    section: "Did it work? Interviews and ablations"
+    prompt: >-
+      Park et al. interviewed their agents and had people rank the answers'
+      believability, with parts of the architecture removed. What did they find?
+    options:
+      - id: a
+        text: Each removed part (reflection, planning, observation) made agents less believable
+        correct: true
+      - id: b
+        text: Agents without reflection were more believable, because reflections add invented details
+        why: Removing reflection lowered believability; the full architecture ranked first.
+      - id: c
+        text: Removing parts made no difference, since believability comes from the language model
+        why: The ablated conditions ranked clearly lower; the architecture matters.
+      - id: d
+        text: Human crowdworkers writing in the agents' role ranked above every agent condition
+        why: The full architecture ranked above the crowdworkers' answers.
+    why: >-
+      Observation, planning and reflection each contribute to believability. The
+      full architecture was judged most believable, ahead of human crowdworkers.
+
+  - id: new
+    type: single
+    difficulty: easy
+    level: understand
+    topics: [Generative Agents]
+    section: "Planning, reacting and dialogue"
+    prompt: How does a generative agent in Smallville plan its day?
+    options:
+      - id: a
+        text: It writes a rough plan for the day and recursively decomposes it into shorter actions
+        correct: true
+      - id: b
+        text: It picks short actions one at a time and merges them into a day plan afterwards
+        why: Planning is top-down; the day sketch comes first.
+      - id: c
+        text: It follows a daily schedule the authors wrote for each agent
+        why: The agent's LLM writes the plan; the authors only give each agent a short identity description.
+      - id: d
+        text: It searches over action sequences for the one with the highest reward
+        why: There is no reward in Generative Agents.
+    why: >-
+      A rough day sketch is recursively broken into shorter actions. Plans are
+      stored in memory and adapted when the agent decides to react.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Generative Agents]
+    section: "Nudging and emergence"
+    statement: >-
+      In Generative Agents, the invitations to Isabella's Valentine's Day party
+      were scripted by the authors.
+    answer: false
+    why: >-
+      Only Isabella's intention to throw the party was seeded. The news spread in
+      conversation, agents asked each other on dates, and several came at the
+      right time.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Generative Agent-Based Modelling]
+    section: "OASIS: a million agents and a feed"
+    prompt: In OASIS, how did LLM agents compare with people on the herd effect?
+    options:
+      - id: a
+        text: Agents were more susceptible; after an early dislike they kept disliking
+        correct: true
+      - id: b
+        text: People were more susceptible; agents judged each comment on its merits
+        why: It was the other way round; people were more critical.
+      - id: c
+        text: Agents showed no herd effect at all, at any scale
+        why: Agents showed a clear herd effect, most visibly with many agents.
+      - id: d
+        text: Agents and people reacted the same to an early like and to an early dislike
+        why: After an early dislike they differed; agents piled on while people pushed back.
+    why: >-
+      OASIS reports agents more inclined to the herd effect, while people have a
+      stronger critical mind and more often push a disliked comment back up.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Generative Agent-Based Modelling]
+    section: "OASIS: a million agents and a feed"
+    statement: >-
+      In OASIS, group polarisation was stronger with an uncensored model than
+      with an aligned one.
+    answer: true
+    why: >-
+      Agents' opinions drifted to the extreme through interaction, and the drift
+      was strongest with the model whose safety guardrails were removed.
+
+  - id: new
+    type: truefalse
+    difficulty: easy
+    level: remember
+    topics: [Generative Agent-Based Modelling]
+    section: "OASIS: a million agents and a feed"
+    statement: >-
+      In OASIS, posts of official news drew more reactions than look-alike
+      misinformation.
+    answer: false
+    why: >-
+      Misinformation drew more posts than the official news, for every topic
+      tested.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: understand
+    topics: [Generative Agent-Based Modelling]
+    section: "OASIS: a million agents and a feed"
+    prompt: >-
+      OASIS places the same core agents in networks of different sizes. What
+      happens in the larger networks?
+    options:
+      - id: a
+        text: Group dynamics get stronger, and opinions more diverse and more helpful
+        correct: true
+      - id: b
+        text: The results stay the same, which shows scale does not matter
+        why: Scale changed the results; a clear herd effect only appeared with many agents.
+      - id: c
+        text: Opinions converge, so the population becomes less diverse
+        why: Opinions became more diverse in larger networks.
+      - id: d
+        text: Posts become more truthful, so more scale means more truth
+        why: Whether more scale means more truth is left open.
+    why: >-
+      Larger groups gave stronger group dynamics and more diverse, more helpful
+      opinions. Whether that brings the simulation closer to the truth is open.
+
+  - id: new
+    type: single
+    difficulty: medium
+    level: remember
+    topics: [Generative Agent-Based Modelling]
+    section: "OASIS: a million agents and a feed"
+    prompt: In OASIS, which component decides which agents act at a given moment?
+    options:
+      - id: a
+        text: The time engine, which activates agents with a probability from their activity profile
+        correct: true
+      - id: b
+        text: The recommender system, which picks the agents with the most relevant posts
+        why: The recommender builds each agent's feed; it does not decide who is active.
+      - id: c
+        text: The environment server, which lets every agent act at every step
+        why: The environment server stores the shared platform state, and not every agent is active at once.
+      - id: d
+        text: A Game Master agent that resolves the actions in random order
+        why: The Game Master belongs to Concordia.
+    why: >-
+      Not everyone is online at once, so a time engine activates agents
+      probabilistically. The recommender, a separate part, decides what each
+      active agent sees.
