@@ -52,7 +52,7 @@ How often the model thinks depends on the task:
 - **Reasoning-heavy tasks** (question answering): Thought, Action, Observation strictly alternate (dense thoughts).
 - **Decision tasks with many steps** (a household game of 50+ actions): thoughts appear only where they matter, and the model decides when to think (sparse thoughts). In the game a thought is typed as a `think: ...` action and the environment replies `OK.`
 
-The program around the model does the acting: the model writes "Thought n ... Action n", the program parses the action, calls the tool and pastes the result back as "Observation n". The paper gives no pseudocode; [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] writes this loop out ("ReAct loop with text actions").
+The program around the model does the acting: the model writes "Thought n ... Action n", the program parses the action, calls the tool and pastes the result back as "Observation n". The paper gives no pseudocode; [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] writes this loop out in four steps.
 
 The authors stress that ReAct is easy to design (annotators just type their thoughts next to their actions), general, and **interpretable**: a person can tell which information came from the model's internal knowledge and which from the environment, and can inspect the reasoning behind each action.
 
@@ -237,9 +237,6 @@ One more limit is not on the ReAct paper's list, though [[AGAI-L10 - ReAct, Refl
 > [!card]- What is ReAct's most frequent failure mode on HotpotQA?
 > Reasoning errors, including loops that repeat earlier thoughts and actions.
 
-> [!card]- What do the authors suspect causes ReAct's loops?
-> Greedy decoding.
-
 > [!card]- What happens to ReAct after a search that returns nothing useful?
 > Its reasoning is derailed, and it struggles to reformulate the search.
 
@@ -251,9 +248,6 @@ One more limit is not on the ReAct paper's list, though [[AGAI-L10 - ReAct, Refl
 
 > [!card]- How does prompted ReAct do on small models?
 > Worst of the four prompting methods; fine-tuned, it becomes the best.
-
-> [!card]- What did ReAct-IM's thoughts lack, compared with ReAct's?
-> Judging when a subgoal is done, choosing the next one, commonsense about locations.
 
 > [!card]- How can a human correct a ReAct agent mid-task?
 > By editing its thoughts.

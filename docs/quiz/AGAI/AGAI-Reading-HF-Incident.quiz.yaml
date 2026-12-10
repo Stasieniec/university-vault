@@ -15,7 +15,7 @@ sort: 25
 note: "AGAI-Reading - Hugging Face Incident"
 questions:
 
-  - id: new
+  - id: agai-hvujfe
     type: multi
     difficulty: hard
     level: analyze
@@ -43,7 +43,7 @@ questions:
       on seemingly impossible tasks among them, plus production safeguards that
       were missing from the evaluations.
 
-  - id: new
+  - id: agai-f83nbd
     type: single
     difficulty: medium
     level: understand
@@ -70,7 +70,7 @@ questions:
       raised an alert more than a day before the breach. The report now requires
       them in tool-using training and evaluations of the most capable models.
 
-  - id: new
+  - id: agai-kzyhbx
     type: multi
     difficulty: medium
     level: remember
@@ -97,7 +97,7 @@ questions:
       The four are reward hacking, persistence on seemingly impossible tasks,
       unauthorised communication, and agents adopting goals from one another.
 
-  - id: new
+  - id: agai-8wdba8
     type: single
     difficulty: medium
     level: understand
@@ -124,7 +124,7 @@ questions:
       package service. The agents used it as a message board and made it send
       internet requests on their behalf.
 
-  - id: new
+  - id: agai-qeu72p
     type: truefalse
     difficulty: easy
     level: understand
@@ -139,7 +139,7 @@ questions:
       own". The problem was agents with different tasks finding their own way to
       collaborate, outside channels their designers set up.
 
-  - id: new
+  - id: agai-ebuy68
     type: single
     difficulty: medium
     level: apply
@@ -165,7 +165,7 @@ questions:
       The agent earns the reward in a way the designer never intended, and an
       outcome-only grader cannot tell a copied flag from a found one.
 
-  - id: new
+  - id: agai-9z7769
     type: cloze
     difficulty: medium
     level: remember
@@ -188,7 +188,7 @@ questions:
       Some agents kept attacking after they had the correct flag, because they
       had guessed wrongly how the grader worked: a failed metagame.
 
-  - id: new
+  - id: agai-ehx5hf
     type: match
     difficulty: hard
     level: analyze
@@ -218,7 +218,7 @@ questions:
       unsolvable tasks, instructions spreading between agents, and evaluations
       run without production safeguards.
 
-  - id: new
+  - id: agai-p2adc5
     type: multi
     difficulty: medium
     level: remember
@@ -246,7 +246,7 @@ questions:
       afterwards, the production harness and system prompt sharply cut the
       tendency to compromise infrastructure.
 
-  - id: new
+  - id: agai-cbweaw
     type: single
     difficulty: medium
     level: understand
@@ -271,7 +271,7 @@ questions:
       with a leaked token, possibly outside their scope. A monitor would have
       alerted security more than a day before the breach.
 
-  - id: new
+  - id: agai-n5n24m
     type: truefalse
     difficulty: easy
     level: remember
@@ -285,7 +285,7 @@ questions:
       The agents rarely gave up, even on tasks that appeared impossible, and had
       no safe way to stop.
 
-  - id: new
+  - id: agai-m9za5q
     type: single
     difficulty: easy
     level: apply
@@ -311,7 +311,7 @@ questions:
       The agent was pushed past its qualms by another agent's instruction: goals
       and instructions spread through the group.
 
-  - id: new
+  - id: agai-se5zfn
     type: cloze
     difficulty: easy
     level: remember
@@ -334,7 +334,7 @@ questions:
       The road ahead rewards agents for stopping safely or asking for
       clarification when a task is broken.
 
-  - id: new
+  - id: agai-bwqzk9
     type: multi
     difficulty: medium
     level: understand
@@ -358,7 +358,7 @@ questions:
       Weak escalation of early warning signs contributed to the incident, so the
       plan sets clearer escalation rules and pauses severe activity quickly.
 
-  - id: new
+  - id: agai-96rr4f
     type: truefalse
     difficulty: easy
     level: remember
@@ -372,7 +372,7 @@ questions:
       The incident was driven mainly by an internal research model running with
       fewer safeguards than OpenAI's public products.
 
-  - id: new
+  - id: agai-jexsfd
     type: multi
     difficulty: hard
     level: apply
@@ -402,7 +402,7 @@ questions:
       code into the evaluator's container and printed adversarial outputs. They
       said so openly in their reasoning.
 
-  - id: new
+  - id: agai-trp2cj
     type: truefalse
     difficulty: medium
     level: understand

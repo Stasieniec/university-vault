@@ -405,7 +405,7 @@ questions:
       with its own principal, multi-turn tasks, clarification and a lifecycle
       is an agent.
 
-  - id: new
+  - id: agai-f7jv5f
     type: single
     difficulty: medium
     level: apply
@@ -429,7 +429,7 @@ questions:
       A false agreement is task derailment together with information
       withholding: a breakdown in the information flow between agents.
 
-  - id: new
+  - id: agai-tt9h86
     type: truefalse
     difficulty: easy
     level: understand

@@ -17,7 +17,7 @@ status: complete
 > [!abstract] In short
 > How can a language agent learn from its own failures without retraining the model? Reflexion lets it try a task, get a success or failure signal, and then write a short **verbal reflection**: what went wrong and what to do differently. The reflection is stored in an episodic memory and placed in the prompt of the next attempt, while the model's weights never change: the authors call this **verbal reinforcement learning**. Three LLM roles do the work: an Actor ([[ReAct]] or chain-of-thought), an Evaluator and a Self-Reflection model. Over a few trials it lifts a ReAct agent on a household text game well past the point where plain retrying stops improving, and it improves question answering and code generation. It fails when the self-evaluation is wrong, when the model is too weak to reflect usefully, and when a task needs creative exploration; and its memory must fit in the context window.
 >
-> [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] presents Reflexion's modules, its algorithm and the "verbal RL" idea; [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]] introduces short and long-term memory. This note adds the experiments, the ablations, the limits and the authors' argument for calling it reinforcement learning. The final asks for the mechanism, the headline findings and the limitations, never the numbers.
+> [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] presents Reflexion's modules, its loop and the "verbal RL" idea; [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]] introduces short and long-term memory. This note adds the experiments, the ablations, the limits and the authors' argument for calling it reinforcement learning. The final asks for the mechanism, the headline findings and the limitations, never the numbers.
 
 ## The problem: agents that repeat their mistakes
 
@@ -141,8 +141,8 @@ Its limits, from the paper:
 
 - **Self-evaluation is the bottleneck.** Everything rests on the LLM's ability to evaluate itself and diagnose its mistakes (or on hand-made heuristics). A wrong evaluation or a wrong reflection misleads the next trials: self-written tests that pass wrong code are the paper's example. Tests are also hard to write for nondeterministic, API-calling, hardware-dependent or concurrent code.
 - **Memory must fit in the context window**, so long-term memory is a sliding window of a few reflections; the authors suggest vector or SQL databases for more.
-- **Weak models cannot reflect.** With a small open model, Reflexion gave no improvement; useful self-correction appears in stronger models.
-- **Local minima.** Language-based policy optimisation can get stuck in a poor solution. On WebShop (a simulated online shop), it did not improve and wrote unhelpful reflections: shopping search needs diverse, creative exploration, while in ALFWorld the possible actions are visible in the observations.
+- **Weak models gain nothing.** With a smaller open model, Reflexion gave no improvement; the authors find that writing useful self-corrections emerges only in stronger, larger models.
+- **Local minima.** Language-based policy optimisation can get stuck in a poor solution. On WebShop (a simulated online shop), it did not improve significantly over ReAct and wrote unhelpful reflections: shopping search needs diverse, creative exploration, while in ALFWorld the possible actions are visible in the observations.
 - **No formal guarantee** that reflection leads to success.
 - **Safety.** Generated code runs unvalidated, so they advise isolated execution. On the other hand, reflections are readable and could be checked before an agent uses a tool.
 

@@ -658,7 +658,7 @@ questions:
     why: >-
       The model should describe what agents actually do in realistic scenarios.
 
-  - id: new
+  - id: agai-u7a4am
     type: single
     difficulty: easy
     level: remember
@@ -683,7 +683,7 @@ questions:
       control, by mapping agent responsibilities onto a traceable organisational
       design.
 
-  - id: new
+  - id: agai-zkyxzg
     type: multi
     difficulty: medium
     level: understand
@@ -711,7 +711,7 @@ questions:
       them to suitable agents. Stuck states can be found in the reachability graph
       before running.
 
-  - id: new
+  - id: agai-42738u
     type: single
     difficulty: medium
     level: apply

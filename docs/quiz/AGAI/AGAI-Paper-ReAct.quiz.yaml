@@ -432,7 +432,7 @@ questions:
       Only ReAct, reading live Wikipedia during the task, found the up-to-date
       answer.
 
-  - id: new
+  - id: agai-mr6eym
     type: multi
     difficulty: medium
     level: understand
@@ -456,7 +456,7 @@ questions:
       Chain-of-thought is a closed box: it cannot check or update a fact, so a
       made-up fact enters the chain and the rest builds on it.
 
-  - id: new
+  - id: agai-333v2k
     type: single
     difficulty: medium
     level: understand
@@ -477,7 +477,7 @@ questions:
       Interleaving observations grounds ReAct in retrieved facts but constrains
       how it reasons, which is why combining the two methods works best.
 
-  - id: new
+  - id: agai-hdvmvf
     type: truefalse
     difficulty: easy
     level: understand

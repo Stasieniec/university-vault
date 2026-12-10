@@ -263,9 +263,6 @@ The loop (open-loop against ReAct): the information appears only by acting. The 
 > [!card]- Name two costs of ReAct compared with an open-loop plan.
 > One LLM call per step, and a growing context (also: loops, need for a stop condition).
 
-> [!card]- When is an open-loop plan enough?
-> When the world is fully known and predictable, so every argument is known in advance.
-
 > [!card]- In Lab 4's ReAct agent, which Lab 3 ingredient is the context of the last 6 steps?
 > Memory: Lab 3's trim strategy.
 
@@ -305,9 +302,6 @@ The loop (open-loop against ReAct): the information appears only by acting. The 
 > [!card]- What is Reflexion, in one line?
 > After a failure, the agent writes a lesson in words and retries with it in its prompt.
 
-> [!card]- What are the three MAST categories of multi-agent failure?
-> System design, inter-agent misalignment, task verification.
-
 > [!card]- Why do two assistants without roles duplicate work?
 > Same instructions, and neither sees what the other has done.
 
@@ -331,9 +325,6 @@ The loop (open-loop against ReAct): the information appears only by acting. The 
 
 > [!card]- An agreed schedule that breaks a deadline: which MAST category?
 > Inter-agent misalignment: task derailment and information withholding.
-
-> [!card]- Why can an open-loop plan not recover from a wrong move?
-> The plan never sees the consequences of its actions.
 
 > [!card]- What does A2A standardise, compared with MCP?
 > Agent-to-agent communication; MCP standardises agent-to-tool.

@@ -728,7 +728,7 @@ questions:
       ground the next thought in retrieved facts. Each half covers the other's
       failure.
 
-  - id: new
+  - id: agai-mdf3e3
     type: single
     difficulty: easy
     level: apply
@@ -755,7 +755,7 @@ questions:
       The record describes something that happened: when, what the agent did
       and how it turned out. That is episodic memory.
 
-  - id: new
+  - id: agai-hvj6ae
     type: single
     difficulty: medium
     level: apply
@@ -782,7 +782,7 @@ questions:
       Procedural memory is memory for how to perform skills, such as stored
       lessons on how to handle a situation.
 
-  - id: new
+  - id: agai-5afqeq
     type: single
     difficulty: easy
     level: apply
@@ -809,7 +809,7 @@ questions:
       Keeping the system prompt plus the last N steps is trimming, which some
       references call truncation: the recent part stays, older steps go.
 
-  - id: new
+  - id: agai-cnxhe3
     type: single
     difficulty: medium
     level: apply
@@ -836,7 +836,7 @@ questions:
       Summarisation keeps more history per token, at the price of what the
       summary leaves out or gets wrong.
 
-  - id: new
+  - id: agai-9xrqje
     type: single
     difficulty: medium
     level: apply
@@ -865,7 +865,7 @@ questions:
       structured state. It is targeted, but someone has to decide what to
       store.
 
-  - id: new
+  - id: agai-xk7uja
     type: single
     difficulty: medium
     level: understand
@@ -892,7 +892,7 @@ questions:
       The system prompt is the first message of the conversation. Cutting by
       age removes it first, and with it the rules.
 
-  - id: new
+  - id: agai-wtrr32
     type: multi
     difficulty: medium
     level: understand
@@ -920,7 +920,7 @@ questions:
       how to retrieve it into the prompt. Its risk is outdated or misplaced
       memories.
 
-  - id: new
+  - id: agai-hnceca
     type: multi
     difficulty: medium
     level: understand
@@ -945,7 +945,7 @@ questions:
       and calls whose results lower the loss on the following text are kept
       for fine-tuning.
 
-  - id: new
+  - id: agai-sbjce7
     type: multi
     difficulty: hard
     level: analyze
@@ -973,7 +973,7 @@ questions:
       model. Its limits: no chaining, no interactive use, sensitivity to
       wording, and no cost awareness.
 
-  - id: new
+  - id: agai-b2u376
     type: single
     difficulty: hard
     level: analyze
@@ -998,7 +998,7 @@ questions:
       The baseline without the result makes sure it is the tool's answer that
       helps.
 
-  - id: new
+  - id: agai-eetn82
     type: multi
     difficulty: medium
     level: understand
@@ -1026,7 +1026,7 @@ questions:
       tool messages. The model keeps nothing between requests, so tools and
       messages are sent each time.
 
-  - id: new
+  - id: agai-5mz7z3
     type: single
     difficulty: easy
     level: remember
@@ -1050,7 +1050,7 @@ questions:
       The host is the AI application, it holds one client per server, and each
       server exposes tools, resources and prompts.
 
-  - id: new
+  - id: agai-9uarxe
     type: match
     difficulty: medium
     level: understand
@@ -1081,7 +1081,7 @@ questions:
       calls the LLM. It creates one client per server, which sends the
       requests, and the server exposes and executes the tools.
 
-  - id: new
+  - id: agai-9v3ngg
     type: order
     difficulty: hard
     level: analyze
@@ -1107,7 +1107,7 @@ questions:
       Discovery comes before use, the LLM only writes the call, the client
       sends it, and the host feeds the result back to the model.
 
-  - id: new
+  - id: agai-bp9pyt
     type: single
     difficulty: medium
     level: understand
@@ -1131,7 +1131,7 @@ questions:
       The server answers the client's tools/call, and the host turns the
       answer into a tool message for the next LLM call.
 
-  - id: new
+  - id: agai-ursw78
     type: multi
     difficulty: medium
     level: understand

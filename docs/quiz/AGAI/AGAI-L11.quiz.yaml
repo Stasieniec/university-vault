@@ -728,7 +728,7 @@ questions:
       The Leaderboard Illusion names best-of-N reporting, unequal data access and
       overfitting to the leaderboard; AI Agents That Matter adds unreported costs.
 
-  - id: new
+  - id: agai-xpgdpc
     type: single
     difficulty: easy
     level: remember
@@ -754,7 +754,7 @@ questions:
       SWE-bench gives a codebase and a real issue; the patch is checked by the
       repository's tests and the score is the issue resolution rate.
 
-  - id: new
+  - id: agai-bmad2p
     type: multi
     difficulty: medium
     level: remember
@@ -778,7 +778,7 @@ questions:
       The paper names selective score reporting (best-of-N), unequal access to
       the arena's data, and overfitting to the leaderboard.
 
-  - id: new
+  - id: agai-zup4g7
     type: single
     difficulty: easy
     level: apply
@@ -802,7 +802,7 @@ questions:
       At least one of the four attempts succeeded, so pass@4 = 1. Not all four
       did, so pass^4 = 0.
 
-  - id: new
+  - id: agai-wf4w4h
     type: single
     difficulty: hard
     level: apply
@@ -828,7 +828,7 @@ questions:
       Two tasks had at least one success (pass@4 of 1, 1, 0) and one had all
       four (pass^4 of 1, 0, 0). Averaging gives 2/3 and 1/3.
 
-  - id: new
+  - id: agai-47f4h7
     type: single
     difficulty: medium
     level: apply
@@ -851,7 +851,7 @@ questions:
       For deployment, reliability matters: a user gets one attempt, so pass@1
       (or pass^k over repeated runs) is more relevant than pass@k.
 
-  - id: new
+  - id: agai-v8rgbj
     type: multi
     difficulty: medium
     level: remember
@@ -876,7 +876,7 @@ questions:
       HAL's log analysis found agents looking up answers, and more reasoning
       effort often did not raise accuracy.
 
-  - id: new
+  - id: agai-4mtwab
     type: multi
     difficulty: medium
     level: understand
@@ -903,7 +903,7 @@ questions:
       Cost with accuracy (a Pareto frontier), reliability and behaviour,
       held-out tasks, and the harness all change how good an agent really is.
 
-  - id: new
+  - id: agai-hsykjd
     type: multi
     difficulty: hard
     level: apply
@@ -930,7 +930,7 @@ questions:
       An agent is on the frontier if no other agent beats it on both accuracy
       and cost. A is cheapest; B is most accurate; C and D lose to A on both.
 
-  - id: new
+  - id: agai-qexcjz
     type: match
     difficulty: easy
     level: remember
@@ -959,7 +959,7 @@ questions:
       GAIA tests assistance questions, OSWorld whole-OS workflows, HLE expert
       knowledge, and τ-bench airline and retail customer service.
 
-  - id: new
+  - id: agai-syqqpj
     type: truefalse
     difficulty: medium
     level: remember

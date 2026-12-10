@@ -836,7 +836,7 @@ questions:
       The open challenges are reliability, sensitivity to the prompt, collecting
       better rewards (also at intermediate steps) and verbosity.
 
-  - id: new
+  - id: agai-7jspa3
     type: single
     difficulty: easy
     level: understand
@@ -862,7 +862,7 @@ questions:
       Kojima et al. found that "Let's think step by step", with no examples,
       already improves reasoning: zero-shot chain-of-thought.
 
-  - id: new
+  - id: agai-phbdbd
     type: multi
     difficulty: hard
     level: apply
@@ -891,7 +891,7 @@ questions:
       few-shot CoT is one prompt with demonstrations. Loops, samples and search
       need several.
 
-  - id: new
+  - id: agai-2b4qqm
     type: multi
     difficulty: hard
     level: analyze
@@ -917,7 +917,7 @@ questions:
       at the end, and GRPO compares answers within a group instead of training
       a critic.
 
-  - id: new
+  - id: agai-tc2tre
     type: single
     difficulty: hard
     level: analyze
@@ -944,7 +944,7 @@ questions:
       written. Without written steps it must track the room, its doors and the
       route internally; with them, it only reads the state it just wrote.
 
-  - id: new
+  - id: agai-neajx6
     type: single
     difficulty: easy
     level: apply
@@ -973,7 +973,7 @@ questions:
       then carry it out step by step, in a single call. It targets skipped
       steps, calculation errors and misunderstanding the problem.
 
-  - id: new
+  - id: agai-qvsp66
     type: single
     difficulty: easy
     level: apply
@@ -1000,7 +1000,7 @@ questions:
       In Self-Refine one LLM improves its own output: it writes a draft,
       critiques it, and revises it. Lab 3's version is exactly these two calls.
 
-  - id: new
+  - id: agai-jkuf9n
     type: multi
     difficulty: medium
     level: remember
@@ -1028,7 +1028,7 @@ questions:
       every role. Across diverse tasks its outputs beat one-step generation, and
       even GPT-4 improved at test time.
 
-  - id: new
+  - id: agai-a8u849
     type: multi
     difficulty: easy
     level: remember
@@ -1056,7 +1056,7 @@ questions:
       step-by-step reasoning, improving several kinds of reasoning tasks, and
       that the ability emerges in sufficiently large models.
 
-  - id: new
+  - id: agai-tdt27g
     type: multi
     difficulty: hard
     level: analyze
@@ -1085,7 +1085,7 @@ questions:
       backtracking. It beat chain-of-thought on tasks that need planning or
       search, such as the Game of 24.
 
-  - id: new
+  - id: agai-fc56kr
     type: single
     difficulty: hard
     level: analyze

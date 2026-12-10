@@ -492,7 +492,7 @@ questions:
       With native tool calling the command comes back in a structured field, so
       no regular expression has to dig it out of the text.
 
-  - id: new
+  - id: agai-88njra
     type: multi
     difficulty: medium
     level: understand
@@ -519,7 +519,7 @@ questions:
       A workflow is predictable and cheap but cannot adapt. An agent lets the LLM
       choose each step: more flexible, less predictable, more costly.
 
-  - id: new
+  - id: agai-e7pzqm
     type: multi
     difficulty: medium
     level: remember
@@ -543,7 +543,7 @@ questions:
       Bash as the one tool, a linear history that is the trajectory, and every
       action in its own subprocess keep mini-swe-agent minimal.
 
-  - id: new
+  - id: agai-2rkc2a
     type: multi
     difficulty: medium
     level: understand
@@ -567,7 +567,7 @@ questions:
       With almost no scaffold, results reflect the model and runs compare models
       fairly, and plain trajectories make good training data.
 
-  - id: new
+  - id: agai-sptdcj
     type: single
     difficulty: medium
     level: apply
@@ -593,7 +593,7 @@ questions:
       Who decides the next step is what counts. Here code fixes the sequence, so
       it is a workflow even though it calls a tool.
 
-  - id: new
+  - id: agai-h8vg3y
     type: truefalse
     difficulty: medium
     level: understand
@@ -607,7 +607,7 @@ questions:
       Each action runs as an independent subprocess, so no shell state carries
       over. The documentation says to prefix cd or export to every command.
 
-  - id: new
+  - id: agai-vqhsz9
     type: single
     difficulty: medium
     level: understand
@@ -631,7 +631,7 @@ questions:
       Because every action is an independent process, swapping subprocess.run for
       docker exec puts every command inside a container.
 
-  - id: new
+  - id: agai-t4n75p
     type: match
     difficulty: medium
     level: apply

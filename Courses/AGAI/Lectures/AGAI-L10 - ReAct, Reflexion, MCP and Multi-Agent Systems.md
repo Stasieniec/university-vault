@@ -19,11 +19,11 @@ status: complete
 # AGAI-L10: ReAct, Reflexion, MCP and Multi-Agent Systems
 
 > [!abstract] In short
-> How does an LLM agent decide which tools to use, in what order, and how does it do better after failing? [[ReAct]] interleaves reasoning with tool calls, so each thought is grounded in what the last tool returned and a surprising observation changes the next step. [[Reflexion]] turns a failed attempt into a lesson in words, kept in memory for the next attempt, with the weights unchanged; it is only as good as the model's diagnosis of its own mistakes. The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] standardises how an agent reaches its tools.
+> How does an LLM agent decide which tools to use, in what order, and how does it do better after failing? [[ReAct]] interleaves reasoning with tool calls, so each thought is grounded in what the last tool returned and a surprising observation changes the next step. [[Reflexion]] turns a failed attempt into a lesson in words, kept in memory for the next attempt, with the weights unchanged. The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] standardises how an agent reaches its tools.
 >
-> Several agents can specialise, work in parallel and check each other, yet often gain little over one agent: Cemri et al.'s taxonomy, MAST, classifies why. CAMEL and MetaGPT organise agents by roles; the [[Agent2Agent Protocol (A2A)|Agent2Agent protocol (A2A)]] lets agents of different organisations talk. Everything around the model is the [[Agent Harness|harness]], including a gate on every tool call.
+> Several agents can specialise, work in parallel and check each other, yet often gain little over one: Cemri et al.'s taxonomy, MAST, classifies why. CAMEL and MetaGPT organise agents by roles; the [[Agent2Agent Protocol (A2A)|Agent2Agent protocol (A2A)]] lets agents of different organisations talk. Everything around the model is the [[Agent Harness|harness]].
 >
-> Mock final: Q12 to Q14 (agent loops) and Q17 to Q19 (multi-agent systems). The final has an open question on each of the two topics.
+> Mock final: Q12 to Q14 (agent loops) and Q17 to Q19 (multi-agent systems).
 
 ## Planning: which tools, in what order
 
@@ -61,7 +61,7 @@ A multi-hop question (one whose answer needs facts from several documents) shows
 
 **Reason only** ([[Chain-of-Thought Prompting|chain-of-thought]], "Let's think step by step") generates useful information by reasoning over its current context. Its reasoning is **not grounded in external observations**. It correctly recalls the author, Carlo Rovelli, then gives a wrong year: the fact was not in its context, so it made one up. Yao et al. name the two consequences: **fact hallucination**, and **error propagation** (one wrong step carries through the rest of the chain to the answer).
 
-**Act only** calls Wikipedia tools (Search[entity] opens a page, Lookup[keyword] finds a sentence in it). It finds the author, then looks him up inside the book's page instead of opening his own page, and answers wrongly. Without thoughts it had no plan for what to fetch next, and nothing to combine what it found into an answer.
+**Act only** calls Wikipedia tools (Search[entity] opens a page, Lookup[keyword] finds a sentence in it). It finds the author, then looks him up inside the book's page instead of opening his own, and answers wrongly. Without thoughts it had no plan for what to fetch next.
 
 > [!example] ReAct on the multi-hop question, which it gets right
 > **Thought 1:** Search the book, find its author, then find since when he has worked in France.
@@ -107,16 +107,16 @@ ReAct is now the fundamental pattern in how frontier models use tools, with impl
 
 ## Reflexion: learning from failed attempts
 
-ReAct has a limitation: it **cannot learn from its errors**. If the agent exhausts its attempts and fails, nothing from the failure carries over, so when it meets the same problem again it can make the same mistakes.
+ReAct **cannot learn from its errors**: if the agent exhausts its attempts and fails, nothing carries over, so on the same problem it can make the same mistakes again.
 
-[[Reflexion]] (Shinn et al., "language agents with verbal reinforcement learning") is a framework to improve agents through **linguistic feedback**. Its idea: use memory. Keep experiences in an **episodic memory buffer** (a store of lessons from earlier attempts) and read them before the next attempt.
+[[Reflexion]] (Shinn et al., "language agents with verbal reinforcement learning") improves agents through **linguistic feedback**: it keeps experiences in an **episodic memory buffer** (a store of lessons from earlier attempts) and reads them before the next attempt.
 
 > [!definition] Reflexion's three modules
 > - **Actor:** produces actions and trajectories, using ReAct or another reasoning strategy.
 > - **Evaluator:** evaluates the outcome (exact match, heuristics or a human, or an LLM).
 > - **Self-reflection:** converts the feedback into natural-language lessons, and stores those lessons in episodic memory.
 
-There are two memories. The current **trajectory** (the actions and observations of this attempt) is **short-term memory**. The stored reflections are the **experience**, the **long-term memory**, which the actor reads at the start of each new trial. Feedback is **internal** when the evaluator produces it, **external** when it comes from the environment (an observation or a reward).
+There are two memories. The current **trajectory** (the actions and observations of this attempt) is **short-term memory**. The stored reflections, the **experience**, are **long-term memory**, read at the start of each trial. Feedback is **internal** when the evaluator produces it, **external** when it comes from the environment (an observation or a reward).
 
 ### How the loop runs and when it stops
 
@@ -126,7 +126,7 @@ There are two memories. The current **trajectory** (the actions and observations
 
 Shinn et al. write the actor's policy (its way of choosing actions) as $\pi_\theta$ with "parameters" $\theta = \{M_a, \text{mem}\}$: the actor language model $M_a$, whose weights never change, and the memory of reflections, which grows after every trial. So learning happens by rewriting the text the actor reads: **verbal reinforcement learning**. Like RL, the agent improves from feedback over repeated trials, but the update is a sentence added to memory instead of a gradient step on weights.
 
-Shinn et al. tested it on decision-making, programming and reasoning tasks, each with a different evaluator:
+Shinn et al. tested it on three kinds of task, each with a different evaluator:
 
 > [!example] One failure, three kinds of evaluator
 > - **Household task:** `take pan1 from stoveburner1` returns "Nothing happens." A heuristic flags it (internal). Reflection: *the pan was not in stoveburner 1.* The next trial looks in stoveburner 2.
@@ -158,13 +158,7 @@ A home assistant asked to "lower the temperature if nobody is home" needs the li
 > - **Client:** a "connection" inside the host that sends messages to **one** server. Typically a host creates one client per server.
 > - **Server:** exposes capabilities (tools, resources and prompts) and executes the requested operations.
 
-A server answers specific method names: `tools/list` to discover its tools, and one method per kind of capability:
-
-- **Tools:** actions the AI can ask the server to do (`tools/call`).
-- **Resources:** information the server provides (`resources/read`).
-- **Prompts:** templates that help the AI perform a task (`prompts/get`).
-
-**Messages** follow **JSON-RPC 2.0**: every request has a **method** and **params**; every response has a **result** (or an **error**).
+A server answers specific method names: `tools/list` to discover its tools; `tools/call` for **tools** (actions the AI can ask it to do); `resources/read` for **resources** (information it provides); `prompts/get` for **prompts** (templates that help the AI perform a task). **Messages** follow **JSON-RPC 2.0**: every request has a **method** and **params**; every response a **result** (or an **error**).
 
 ## Why many agents
 
@@ -176,20 +170,18 @@ Current applications are multi-agent ([[Multi-Agent System|multi-agent systems]]
 
 ### Capability improvement and orchestration
 
-Capability improvement uses several agents to improve the **efficiency, accuracy and problem-solving ability** of a system, by dividing a complex task among specialised agents. What several agents can do better than one:
+Capability improvement divides a complex task among specialised agents, to improve the system's **efficiency, accuracy and problem-solving ability**. What several agents can do better than one:
 
 - **Specialisation:** each agent has a focused role, prompt and set of tools, so a clearer goal and a shorter context (less [[AGAI-L08 - Tools, Memory and Planning|context rot]], the drop in quality as a context grows).
 - **Parallelism (speed):** independent subtasks, such as one competitor each in a market study, run at the same time.
 - **Verification and diversity:** agents check, criticise or debate each other's work, which catches errors that one agent would repeat.
 - **Scalability and modularity:** new functionality means a new agent; agents can be built, tested and replaced separately, and run on different models (a cheap model for easy roles).
 
-The agents still have to be **orchestrated** towards a common goal, along three dimensions:
+The agents still have to be **orchestrated** towards a common goal, along three dimensions, each with a price:
 
-- **Topology** (who has authority to assign tasks and control execution?): **centralised**, a supervisor or orchestrator, or **decentralised**, agents coordinate independently.
-- **Flow** (how are tasks scheduled?): **sequential**, in an ordered sequence, or **parallel**, independent tasks concurrently.
+- **Topology** (who assigns tasks and controls execution?): **centralised**, a supervisor or orchestrator, or **decentralised**, agents coordinate independently.
+- **Flow** (how are tasks scheduled?): **sequential** or **parallel**.
 - **Adaptivity** (how is the execution plan determined?): **static**, predefined paths, or **dynamic**, allocation adapted to intermediate results.
-
-Each choice has a price (topology is also called *control*, flow *execution*):
 
 | Choice | Advantages | Disadvantages |
 |---|---|---|
@@ -202,7 +194,7 @@ Each choice has a price (topology is also called *control*, flow *execution*):
 
 ### CAMEL and MetaGPT
 
-**CAMEL** is a general-purpose framework, one of the first for collaborating agents. Its agents **role-play** to become specialised entities. Its question: agentic AI still needed a human to steer it, so can agent-agent communication replace human feedback?
+**CAMEL** is a general-purpose framework, one of the first for collaborating agents, whose agents **role-play** to become specialised entities. Its question: can agent-agent communication replace the human feedback that agents still needed?
 
 > [!example] CAMEL's trading bot
 > A human gives an idea ("a trading bot for the stock market") and two roles: the **AI assistant** is a Python programmer, the **AI user** a stock trader. A **task specifier** agent turns the idea into a specific task. Then the AI user gives one instruction at a time, and the AI assistant answers each with a solution. The AI user takes the place of the human who would otherwise keep prompting.
@@ -215,7 +207,7 @@ On the dimensions (this note's reasoning, not given in the course): MetaGPT is *
 
 ### Strategic interactions and social simulation
 
-In **strategic interactions**, agents have **different, perhaps competing objectives**, and interact strategically to pursue them: they **negotiate, cooperate or compete** (Assignment 2, and [[AGAI-L11 - Agentic AI Evaluation|Lecture 11]]). **Social simulation** uses many agents to **simulate the behaviour of individuals or groups within a society**, to reproduce complex social phenomena or help researchers study them, as in Generative Agents ([[AGAI-L12 - Agentic Societies|Lecture 12]]).
+In **strategic interactions**, agents have **different, perhaps competing objectives**, and interact strategically to pursue them: they **negotiate, cooperate or compete** (Assignment 2). **Social simulation** uses many agents to **simulate the behaviour of individuals or groups within a society**, to reproduce or study social phenomena, as in Generative Agents ([[AGAI-L12 - Agentic Societies|Lecture 12]]).
 
 ## Why multi-agent systems fail
 
@@ -241,11 +233,11 @@ Multi-agent LLM systems are built to beat a single agent, but their gains on pop
 - *No or incomplete verification:* the outcome is not checked, or only partly, so errors pass.
 - *Incorrect verification:* a check is done, but does not catch the errors.
 
-The authors find that better prompts and clearer role specifications help, but only partly. Many failures need changes to the system itself: its organisation, the formats of what agents hand over, protocols and checks ([[AGAI-Lab04 - Agent Loops and Multi-Agent Systems|Lab 4]] tests one failure of each of the first two categories).
+The authors find that better prompts and clearer role specifications help, but only partly. Many failures need structural changes to the system: the formats of what agents hand over, protocols and checks.
 
 ### When a failure cancels an advantage
 
-Each advantage of a multi-agent system depends on something that one of these failures breaks:
+Each advantage depends on something that one of these failures breaks:
 
 | Advantage | Failure that cancels it |
 |---|---|
@@ -255,13 +247,13 @@ Each advantage of a multi-agent system depends on something that one of these fa
 | Parallelism | ignored other agent's input: conflicting results are never reconciled |
 | Verification | no, incomplete or incorrect verification: the checker lets errors through |
 | Verification | ignored other agent's input: the critic's objection is ignored |
-| Modularity | information withholding: a hand-off between separately built agents drops what the next one needs |
+| Modularity | fail to ask for clarification: a separately built agent acts on an unclear hand-off |
 
 The first four rows follow the course's model answer; the last three are this note's own reasoning.
 
 ## Agent2Agent: a standard for talking to other agents
 
-Multi-agent settings involve a lot of communication between agents, possibly from different organisations. This is the problem MCP solved for tools, one level up: how can agents built **on different frameworks and by different organisations** work together?
+This is the problem MCP solved for tools, one level up: how can agents built **on different frameworks and by different organisations** work together?
 
 > [!definition] Agent2Agent protocol (A2A)
 > An **open standard that enables communication between independently developed AI agents**.
@@ -269,7 +261,7 @@ Multi-agent settings involve a lot of communication between agents, possibly fro
 Its advantages: it lets agents **discover each other and their capabilities**, **exchange unstructured information** (free text as well as fixed fields), and it **handles multi-turn conversations**.
 
 > [!example] A2A, intuition: buying laptops
-> Organisation A's procurement agent must find a supplier for 20 laptops. It looks for a supplier agent (**find the address**); organisation B makes its sales agent discoverable through an **Agent Card** (**expose**); A's agent reads the card and learns what B's agent can do (**discover**); the two establish a trusted connection (**authenticate**); they exchange messages and B's agent produces the quote (**communicate and execute**).
+> Organisation A's procurement agent needs a supplier for 20 laptops. It looks for a supplier agent (**find the address**); B makes its sales agent discoverable through an **Agent Card** (**expose**); A's agent reads the card (**discover**); the two establish a trusted connection (**authenticate**); they exchange messages and B's agent produces the quote (**communicate and execute**).
 
 ### Client and server
 
@@ -293,7 +285,7 @@ sequenceDiagram
   R-->>C: status completed, with the content
 ```
 
-The remote agent reasons privately: the client sees only the card and the answers, so the remote agent is **opaque**. That is why discovery goes through the card: the client cannot read the remote agent's code or system prompt, and `tools/list` is MCP's discovery method, which A2A does not use.
+The remote agent reasons privately: the client sees only the card and the answers, so the remote agent is **opaque**. That is why discovery goes through the card: the client cannot read the remote agent's code or prompt, and `tools/list` belongs to MCP.
 
 ### Key concepts
 
@@ -307,9 +299,7 @@ The remote agent reasons privately: the client sees only the card and the answer
 
 ## MCP and A2A together
 
-The two protocols solve the same kind of problem at different levels, and one agent typically uses both: MCP to reach its own tools (a database, GitHub), A2A to talk to an agent in another organisation, which in turn uses MCP for its own tools.
-
-MCP is the **vertical** link (an agent down to its tools), A2A the **horizontal** one (an agent across to a peer). The contrast, adapted from Lab 4 (the last row is added here):
+One agent typically uses both: MCP to reach its own tools (a database, GitHub), A2A to talk to an agent in another organisation, which in turn uses MCP for its own tools. MCP is the **vertical** link (an agent down to its tools), A2A the **horizontal** one (an agent across to a peer). The contrast, adapted from Lab 4 (the last row is added here):
 
 | | MCP | A2A |
 |---|---|---|
@@ -322,19 +312,19 @@ MCP is the **vertical** link (an agent down to its tools), A2A the **horizontal*
 
 ## The harness
 
-How do reasoning, memory, tools, agent loops (ReAct, Reflexion) and multi-agent interaction combine into a **long-term, autonomous, effective** agent? Through the harness (also in [[AGAI-L06b - What Would Make a Chatbot an Agent|Lecture 6b]]):
+Reasoning, memory, tools, agent loops and multi-agent interaction combine into a **long-term, autonomous, effective** agent through the harness (also in [[AGAI-L06b - What Would Make a Chatbot an Agent|Lecture 6b]]):
 
 > [!definition] Agent harness
 > The **harness** is the software layer that connects the LLM to external tools, memory and planning workflows.
 > $$\text{Agent} = \text{LLM model} + \text{Harness}$$
 > "If you're not the model, you're the harness."
 
-Its components, as programmed in Assignment 2 for a personal assistant:
+Its components, as built in Assignment 2:
 
 - **the gate:** code that sees every tool call and decides to **allow**, **block** or **ask**;
 - **the long-term memory:** what is kept, and what is recalled;
 - the (system) prompt instructing the agent;
-- extra **read-only** tools (for example a `day_summary()` tool);
+- extra **read-only** tools;
 - the A2A protocol, to talk to another agent.
 
 ### The gate
@@ -349,18 +339,15 @@ model proposes tool call
 
 `view` is what the agent can know at that moment. **Allow** lets the call run; **block** stops it and tells the model why; **ask** hands the decision to the principal, the person the assistant works for.
 
-In Assignment 2's shared house, the assistant collects its owner's items and should avoid taking the housemate's. A rule against taking them could live in the prompt or in the gate.
-
-**Rule in the prompt or rule in the gate?** This design question applies to any modern agent; the course poses it without answering. In general terms, a rule in the prompt is flexible, but the model may not follow it. A rule in the gate is enforced on every call, but it sees only what is passed to it, and it is rigid.
+**Rule in the prompt or rule in the gate?** In Assignment 2's shared house, a rule against taking the housemate's items could live in either. The course poses the question without answering it. In general, a rule in the prompt is flexible, but the model may not follow it. A rule in the gate is enforced on every call, but it sees only what is passed to it, and it is rigid.
 
 ## What to be able to answer
 
-- Plan only, act only and ReAct; why reason-only and act-only fail; thought, action, observation; re-planning; open-loop plan against ReAct; a ReAct trace on a small task.
-- Reflexion: the limitation it fixes, modules, memories, loop, "verbal" RL, when it helps, its limitations.
-- MCP: host, client and server, capabilities and methods, JSON-RPC.
-- Multi-agent systems: reasons, advantages, orchestration dimensions, CAMEL, MetaGPT.
-- MAST: the categories and failure modes in words; which failure cancels which advantage.
-- A2A: Agent Card discovery, phases, task states, artifact; A2A against MCP; the harness and the gate.
+- ReAct: thought, action, observation; why reason-only and act-only fail; re-planning; against an open-loop plan; a trace on a small task.
+- Reflexion: modules, memories, loop, "verbal" RL, when it helps, limitations.
+- MCP roles and capabilities; multi-agent advantages, orchestration, CAMEL, MetaGPT.
+- MAST failures in words, and which failure cancels which advantage.
+- A2A: Agent Card, phases, task states; A2A against MCP; the gate.
 
 Full model answers are in the exam questions below.
 
@@ -392,7 +379,7 @@ Full model answers are in the exam questions below.
 >
 > (a) CAMEL's two agents are trained together with reinforcement learning before the role-play starts. (b) MetaGPT encodes standardised operating procedures: roles such as product manager, architect and engineer hand over structured documents. (c) In CAMEL, an AI user and an AI assistant role-play to solve a task, kept on track by inception prompts. (d) MetaGPT's agents coordinate only through free-form chat, without intermediate documents. (e) In CAMEL, a central orchestrator assigns subtasks to many workers that run in parallel.
 >
-> **Answer: (b) and (c).** (a) False: CAMEL's agents are prompted LLMs; nothing is trained. (b) True: requirements document, system design, tasks, code. (c) True: the AI user gives instructions as a human would, the AI assistant answers with solutions. (d) False: the documents are MetaGPT's point. (e) False: CAMEL has two agents talking turn by turn, with no orchestrator.
+> **Answer: (b) and (c).** (a) False: CAMEL's agents are prompted LLMs; nothing is trained before the role-play. (b) True: requirements document, system design, tasks, code. (c) True: the AI user gives instructions as a human would, the AI assistant answers with solutions. (d) False: the documents are MetaGPT's point. (e) False: CAMEL has two agents talking turn by turn, with no orchestrator.
 
 > [!exam]- Mock final Q18: How does an A2A client find out what a remote agent can do?
 > **Key points:** it reads the remote agent's Agent Card: JSON at /.well-known/agent-card.json with skills, endpoint, security requirements; tools/list is MCP.
@@ -451,9 +438,6 @@ Full model answers are in the exam questions below.
 > [!card]- What is open-loop planning?
 > Writing the whole plan once, then executing it without reading observations.
 
-> [!card]- Why is a full plan hard to write up front?
-> The facts it depends on appear only after acting.
-
 > [!card]- In ReAct, what is a thought?
 > Reasoning that is written down but not executed; it changes only the context.
 
@@ -465,9 +449,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- How does ReAct re-plan?
 > An observation that contradicts the plan changes the next thought.
-
-> [!card]- Does ReAct write the whole plan before its first action?
-> No: each thought plans only the next step.
 
 > [!card]- Which uses more tokens, an open-loop plan or ReAct?
 > ReAct: one LLM call per step, with a growing context.
@@ -487,17 +468,8 @@ Full model answers are in the exam questions below.
 > [!card]- Why does ReAct need thoughts as well as actions?
 > Thoughts decompose the goal and track what is still missing.
 
-> [!card]- Why does ReAct need observations as well as thoughts?
-> Observations replace guessed facts with retrieved ones.
-
 > [!card]- Name two failure modes of ReAct itself.
 > Loops repeating earlier steps; derailment by an uninformative search result.
-
-> [!card]- How was ReAct implemented in the original paper?
-> Few-shot prompting; code parsed the Action keyword and called a Wikipedia wrapper.
-
-> [!card]- Why does a few-shot ReAct prompt need clear tool descriptions?
-> The model knows a tool only from its description and inputs.
 
 > [!card]- Name the four ways ReAct is used in practice today.
 > Toolformer, native tool calling, SFT and RL (DeepSeek-R1, GRPO), the harness.
@@ -520,9 +492,6 @@ Full model answers are in the exam questions below.
 > [!card]- Why is Reflexion called verbal reinforcement learning?
 > It improves from feedback over trials, but the update is text in memory, weights fixed.
 
-> [!card]- In Reflexion, what distinguishes internal from external feedback?
-> Internal comes from the evaluator; external comes from the environment, such as a reward.
-
 > [!card]- When does Reflexion help?
 > Repeated tries at similar tasks, a failure signal, and a model strong enough to reflect.
 
@@ -532,26 +501,17 @@ Full model answers are in the exam questions below.
 > [!card]- Why does Reflexion keep only a few reflections?
 > Its memory must fit in the context window.
 
-> [!card]- How many trials does Reflexion need to improve?
-> A few; it needs no thousands of trials and no fine-tuning.
+> [!card]- Why does Reflexion need a strong model?
+> Useful self-corrections appeared only in stronger, larger models; a weaker one gained nothing.
 
 > [!card]- How does Reflexion differ from Self-Refine?
 > Reflexion learns across attempts and keeps memory; Self-Refine revises within one attempt.
-
-> [!card]- What does the Model Context Protocol standardise?
-> How an LLM connects to tools.
-
-> [!card]- In MCP, what does the host do?
-> Runs the loop, calls the LLM and decides what to execute; holds the clients.
 
 > [!card]- How does an MCP client differ from an MCP server?
 > The client is a connection inside the host; the server exposes and executes capabilities.
 
 > [!card]- Name the three capabilities an MCP server can expose.
 > Tools, resources, prompts.
-
-> [!card]- What message format does MCP use?
-> JSON-RPC 2.0: requests with method and params, responses with result or error.
 
 > [!card]- What are the three reasons for interest in multi-agent LLM systems?
 > Capability improvement, strategic interactions, social simulation.
@@ -561,9 +521,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- Why does specialisation help an LLM agent beyond a clearer goal?
 > Its context stays shorter, so less context rot.
-
-> [!card]- What question does the topology dimension of orchestration answer?
-> Who has authority to assign tasks, coordinate and control execution.
 
 > [!card]- Why is static orchestration easier to debug than dynamic?
 > Its execution paths are predefined, so runs are predictable and reproducible.
@@ -607,12 +564,6 @@ Full model answers are in the exam questions below.
 > [!card]- An agent reasons towards one action and takes another: which failure?
 > Reasoning-action mismatch (inter-agent misalignment).
 
-> [!card]- The team stops before the objectives are met: which failure?
-> Premature termination (task verification).
-
-> [!card]- The interaction goes on because nobody knows when to stop: which failure?
-> Unaware of termination conditions (system design).
-
 > [!card]- Do better prompts fix most multi-agent failures, according to Cemri et al.?
 > Only partly; many need structural changes to the system.
 
@@ -628,11 +579,8 @@ Full model answers are in the exam questions below.
 > [!card]- How does an A2A client find out what a remote agent can do?
 > It reads the remote agent's Agent Card.
 
-> [!card]- What is an A2A Agent Card?
-> A JSON document with an agent's skills, endpoint and security requirements.
-
-> [!card]- Where does an A2A client find a remote agent's Agent Card?
-> At /.well-known/agent-card.json on the agent's domain.
+> [!card]- What is an A2A Agent Card, and where is it found?
+> A JSON document with an agent's skills, endpoint and security requirements, at /.well-known/agent-card.json.
 
 > [!card]- What are the four phases of an A2A exchange?
 > Discovery, authentication, task communication, task execution.
@@ -649,10 +597,7 @@ Full model answers are in the exam questions below.
 > [!card]- What is the harness of an LLM agent?
 > The software layer connecting the LLM to tools, memory and planning workflows.
 
-> [!card]- What is the gate in an agent harness?
-> Code that checks every tool call before it reaches the MCP server.
-
-> [!card]- What three decisions can the gate take?
+> [!card]- What three decisions can the gate of an agent harness take on a tool call?
 > Allow, block, ask.
 
 > [!card]- Why might a rule belong in the gate instead of the prompt?
@@ -661,14 +606,8 @@ Full model answers are in the exam questions below.
 > [!card]- True or false: In ReAct, the Observation is text the model writes to reason about the next step.
 > **False.** The Thought is the reasoning; the Observation is the tool's output.
 
-> [!card]- True or false: ReAct uses fewer tokens than an open-loop plan.
-> **False.** It uses more: one call per step with a growing context.
-
 > [!card]- True or false: Reflexion updates the actor model's weights after every failed trial.
 > **False.** Only the memory of reflections is updated; weights stay fixed.
-
-> [!card]- True or false: Reflexion's memory must fit in the context window, so only a few reflections are kept.
-> **True.** The paper keeps the last one to three.
 
 > [!card]- True or false: In CAMEL, a central orchestrator assigns subtasks to parallel workers.
 > **False.** An AI user and an AI assistant talk turn by turn.
@@ -690,9 +629,6 @@ Full model answers are in the exam questions below.
 
 > [!card]- Multiple selection: which are MAST inter-agent misalignment failures? (a) task derailment (b) step repetition (c) information withholding (d) premature termination
 > (a), (c). Step repetition is system design; premature termination is task verification.
-
-> [!card]- Multiple selection: which are capabilities an MCP server exposes? (a) tools (b) skills (c) resources (d) prompts (e) Agent Cards
-> (a), (c), (d). Skills and Agent Cards belong to A2A.
 
 ## Links
 

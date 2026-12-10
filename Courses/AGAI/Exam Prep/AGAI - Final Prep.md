@@ -116,7 +116,7 @@ Don't mix up: Agent Card, task and artifact are A2A; actor, evaluator and self-r
 
 ## Multi-agent systems (2 MC, 1 open)
 
-- **CAMEL**: an AI user and an AI assistant role-play to solve a task, kept on track by inception prompts. No training, no central orchestrator.
+- **CAMEL**: an AI user and an AI assistant role-play to solve a task, kept on track by inception prompts (system prompts given once at the start that assign the roles and the task). Nothing is trained before the role-play, and there is no central orchestrator.
 - **MetaGPT**: encodes standardised operating procedures: roles such as product manager, architect and engineer hand over structured documents.
 - **A2A**: a client finds out what a remote agent can do by reading its **Agent Card**, a JSON document (e.g. at `/.well-known/agent-card.json`) with its skills, endpoint and security requirements. `tools/list` is MCP.
 

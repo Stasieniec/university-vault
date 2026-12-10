@@ -430,7 +430,7 @@ questions:
       Only process evaluation of the trajectories separates the two, and
       reliability needs several runs per agent.
 
-  - id: new
+  - id: agai-ybcsz3
     type: truefalse
     difficulty: easy
     level: understand

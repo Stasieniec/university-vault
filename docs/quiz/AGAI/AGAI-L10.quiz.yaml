@@ -417,6 +417,7 @@ questions:
       an error.
 
   - id: agai-gv4gmx
+    status: retired
     type: single
     difficulty: hard
     level: analyze
@@ -470,7 +471,7 @@ questions:
         why: Agents in a multi-agent system still use tools.
       - id: d
         text: Avoiding communication between agents
-        why: Multi-agent systems involve a lot of communication, which is why A2A exists.
+        why: Agents in a multi-agent system communicate a lot; A2A exists to standardise it.
     why: >-
       The three reasons are capability improvement, strategic interactions and
       social simulation.
@@ -782,7 +783,7 @@ questions:
       Individual welfare is the blue agent's reward (effectiveness); social
       welfare adds the red agent's reward (safety).
 
-  - id: new
+  - id: agai-uqg93g
     type: single
     difficulty: easy
     level: understand
@@ -806,7 +807,7 @@ questions:
       Chain-of-thought reasons over its current context only. A missing fact
       gets made up, and the rest of the chain builds on it.
 
-  - id: new
+  - id: agai-2b97dk
     type: multi
     difficulty: hard
     level: analyze
@@ -831,7 +832,7 @@ questions:
       wrong diagnosis stays in memory, and the context window bounds how many
       lessons fit.
 
-  - id: new
+  - id: agai-5hd5ng
     type: multi
     difficulty: hard
     level: analyze
@@ -858,7 +859,7 @@ questions:
       Each thought reads the last observation, so surprises change the plan.
       Thoughts only change the context; actions reach the world.
 
-  - id: new
+  - id: agai-vcy5re
     type: single
     difficulty: easy
     level: understand
@@ -882,7 +883,7 @@ questions:
       open-loop plan is cheaper and suffices only when every argument is known
       in advance.
 
-  - id: new
+  - id: agai-246tu7
     type: single
     difficulty: hard
     level: apply
@@ -904,7 +905,7 @@ questions:
       Reflexion needs another try, an evaluator to say the attempt failed, and
       a model strong enough to write a useful lesson.
 
-  - id: new
+  - id: agai-hssmz8
     type: multi
     difficulty: medium
     level: understand
@@ -920,7 +921,7 @@ questions:
         correct: true
       - id: c
         text: CAMEL's two agents are trained together with RL before the role-play starts
-        why: CAMEL's agents are prompted LLMs. Nothing is trained.
+        why: CAMEL's agents are prompted LLMs. Nothing is trained before the role-play.
       - id: d
         text: MetaGPT's agents coordinate only through free-form chat, without documents
         why: The structured documents (requirements, design, tasks, code) are MetaGPT's point.
@@ -931,7 +932,7 @@ questions:
       CAMEL replaces the prompting human with an AI user; MetaGPT copies a
       software company's procedures, with each role passing a document on.
 
-  - id: new
+  - id: agai-q5bm4n
     type: single
     difficulty: easy
     level: remember
@@ -955,7 +956,7 @@ questions:
       The Agent Card, for example at /.well-known/agent-card.json, lists the
       agent's skills, endpoint and security requirements.
 
-  - id: new
+  - id: agai-6kexzk
     type: multi
     difficulty: medium
     level: understand
@@ -976,13 +977,13 @@ questions:
         text: A guarantee that no information is lost between steps
         why: Hand-offs between agents can lose information. Information withholding is a known failure.
       - id: e
-        text: Fewer LLM calls than one agent doing the same task
-        why: Several agents usually make more calls than one, and duplicated work adds even more.
+        text: No need for orchestration, since the agents organise themselves
+        why: The agents still have to be orchestrated (topology, flow, adaptivity), each choice with a price.
     why: >-
       Modularity is a fourth advantage: agents can be built, tested and
       replaced separately, and run on different models.
 
-  - id: new
+  - id: agai-n4scj2
     type: match
     difficulty: medium
     level: understand
@@ -1014,7 +1015,7 @@ questions:
       misalignment from information flow between agents, verification from
       checking the result.
 
-  - id: new
+  - id: agai-tgu5dw
     type: single
     difficulty: hard
     level: apply
@@ -1041,7 +1042,7 @@ questions:
       An agent does not share information another agent needs: an inter-agent
       misalignment that cancels the gain of having a specialist.
 
-  - id: new
+  - id: agai-hdk6un
     type: single
     difficulty: hard
     level: analyze
@@ -1064,7 +1065,7 @@ questions:
       Running in parallel pays off only if the agents split the work. Without
       ownership they repeat each other's steps.
 
-  - id: new
+  - id: agai-b8denc
     type: truefalse
     difficulty: easy
     level: understand
@@ -1076,4 +1077,4 @@ questions:
     answer: false
     why: >-
       Better prompts help only partly. Many failures need changes to the system
-      itself: its organisation, formats, protocols and checks.
+      itself: the formats of what agents hand over, protocols and checks.

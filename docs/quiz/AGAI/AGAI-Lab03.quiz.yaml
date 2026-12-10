@@ -482,7 +482,7 @@ questions:
       only the first line of each description then drops the valid values
       altogether.
 
-  - id: new
+  - id: agai-f6q3fz
     type: match
     difficulty: medium
     level: apply
@@ -511,7 +511,7 @@ questions:
       Trim and truncate keep the recent part; a summary compresses it. Notes
       extract facts, and long-term memory stores records outside the episode.
 
-  - id: new
+  - id: agai-wchvmu
     type: single
     difficulty: medium
     level: understand
@@ -534,7 +534,7 @@ questions:
       The episode ends only on its budget of 16 steps or 30 LLM calls. A reply
       without a tool call counts as an error, and the loop goes on.
 
-  - id: new
+  - id: agai-azrp6p
     type: single
     difficulty: easy
     level: understand

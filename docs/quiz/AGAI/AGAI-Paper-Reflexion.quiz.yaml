@@ -393,7 +393,7 @@ questions:
       and carries a concrete fact into the next attempt. Trial 2 then succeeds in
       three actions.
 
-  - id: new
+  - id: agai-y3qksh
     type: multi
     difficulty: hard
     level: analyze
@@ -417,7 +417,7 @@ questions:
       Everything rests on the LLM evaluating and diagnosing itself, and the
       lessons live in the prompt, which bounds how many fit.
 
-  - id: new
+  - id: agai-fs3wf4
     type: single
     difficulty: medium
     level: understand

@@ -841,7 +841,7 @@ questions:
       With costs, every consulted expert is paid for, collective coverage is
       rewarded and redundancy penalised.
 
-  - id: new
+  - id: agai-zd2tnn
     type: single
     difficulty: easy
     level: remember
@@ -866,7 +866,7 @@ questions:
       the gold answer, 1 or 0. Search behaviour, reformulation and
       self-verification emerge from it.
 
-  - id: new
+  - id: agai-fq9wey
     type: multi
     difficulty: easy
     level: understand
@@ -891,7 +891,7 @@ questions:
       can cite the retrieved text so they can be checked. Neither guarantees a
       correct answer.
 
-  - id: new
+  - id: agai-kkeeew
     type: truefalse
     difficulty: medium
     level: understand
@@ -903,7 +903,7 @@ questions:
       SEARCH-R1 trains on question-answer pairs only. RL from the exact-match
       outcome reward teaches it when to search; no trajectories are labelled.
 
-  - id: new
+  - id: agai-ungj2h
     type: multi
     difficulty: hard
     level: analyze
@@ -931,7 +931,7 @@ questions:
       writes a query, retrieved text is masked from the loss, and a budget of B
       searches stops endless loops.
 
-  - id: new
+  - id: agai-em5t72
     type: truefalse
     difficulty: hard
     level: analyze
@@ -945,7 +945,7 @@ questions:
       The passages stay in the context and shape the next tokens. Masking only
       stops them from receiving gradients, since the model did not write them.
 
-  - id: new
+  - id: agai-8wwp2j
     type: multi
     difficulty: medium
     level: remember
@@ -969,7 +969,7 @@ questions:
       R1-Zero showed that pure RL on verifiable tasks teaches reasoning. R1
       still answers from its weights only, so it hallucinates missing facts.
 
-  - id: new
+  - id: agai-5jrkpg
     type: single
     difficulty: easy
     level: apply

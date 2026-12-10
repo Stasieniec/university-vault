@@ -761,7 +761,7 @@ questions:
       The bar rises from exploration (world building, hypotheses, prototypes) to
       decision-making (policy prediction, replacing human experiments).
 
-  - id: new
+  - id: agai-fqpxud
     type: multi
     difficulty: medium
     level: remember
@@ -789,7 +789,7 @@ questions:
       effect stronger than in people. Larger groups gave stronger dynamics and
       more diverse, more helpful opinions.
 
-  - id: new
+  - id: agai-nx5qh2
     type: multi
     difficulty: medium
     level: remember
@@ -817,7 +817,7 @@ questions:
       dates and attendance emerged. Everything is natural language, and day plans
       are decomposed recursively.
 
-  - id: new
+  - id: agai-sy3896
     type: single
     difficulty: easy
     level: remember
@@ -842,7 +842,7 @@ questions:
       trained: behaviour comes from the model's pre-training plus the agent's
       memories and plans.
 
-  - id: new
+  - id: agai-v9jtey
     type: single
     difficulty: medium
     level: understand
@@ -868,7 +868,7 @@ questions:
       Observation, planning and reflection each contribute to believability. The
       full architecture was judged most believable, ahead of human crowdworkers.
 
-  - id: new
+  - id: agai-ukfndz
     type: single
     difficulty: easy
     level: understand
@@ -892,7 +892,7 @@ questions:
       A rough day sketch is recursively broken into shorter actions. Plans are
       stored in memory and adapted when the agent decides to react.
 
-  - id: new
+  - id: agai-exbacm
     type: truefalse
     difficulty: easy
     level: remember
@@ -907,7 +907,7 @@ questions:
       conversation, agents asked each other on dates, and several came at the
       right time.
 
-  - id: new
+  - id: agai-fjszcw
     type: single
     difficulty: medium
     level: understand
@@ -931,7 +931,7 @@ questions:
       OASIS reports agents more inclined to the herd effect, while people have a
       stronger critical mind and more often push a disliked comment back up.
 
-  - id: new
+  - id: agai-zrvvhb
     type: truefalse
     difficulty: easy
     level: remember
@@ -945,7 +945,7 @@ questions:
       Agents' opinions drifted to the extreme through interaction, and the drift
       was strongest with the model whose safety guardrails were removed.
 
-  - id: new
+  - id: agai-8s4tpp
     type: truefalse
     difficulty: easy
     level: remember
@@ -959,7 +959,7 @@ questions:
       Misinformation drew more posts than the official news, for every topic
       tested.
 
-  - id: new
+  - id: agai-g69cyt
     type: single
     difficulty: medium
     level: understand
@@ -985,7 +985,7 @@ questions:
       Larger groups gave stronger group dynamics and more diverse, more helpful
       opinions. Whether that brings the simulation closer to the truth is open.
 
-  - id: new
+  - id: agai-ny5kgg
     type: single
     difficulty: medium
     level: remember
